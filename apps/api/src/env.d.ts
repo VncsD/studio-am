@@ -4,4 +4,6 @@ interface Env {
   ACCESS_TEAM_DOMAIN?: string
   /** Production only: the "Application Audience (AUD) Tag" of the Access application. */
   ACCESS_AUD?: string
+  /** The secret part of the calendar address. Changing it cuts off everyone who has the old one. */
+  ICS_TOKEN?: string
 }

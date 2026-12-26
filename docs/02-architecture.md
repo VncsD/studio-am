@@ -25,7 +25,7 @@
                    backups)     (parsing, vision)
 ```
 
-The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*` runs the Worker; any other path is a file, or `index.html`.
+The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*` and `/calendar/*` run the Worker; any other path is a file, or `index.html`.
 
 ## Stack
 
@@ -101,6 +101,7 @@ The PWA calls it through Hono RPC (`AppType`). Bodies are validated with the sch
 | `PATCH /api/orders/:id/payments` | correct or remove payments |
 | `POST /api/orders/:id/{deliver,complete,cancel,reopen}` | change the status; `deliver` and `complete` need `payment` (`null` when nothing was received) |
 | `GET /api/customers` | every customer, to choose from in the order form |
+| `GET /api/calendar` | path of the calendar feed, for the Settings screen |
 | `GET /api/receivables` | delivered orders, not fully paid |
 
 Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_taken`. The front end turns the code into a pt-BR message.
@@ -141,7 +142,7 @@ Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_take
 
 ### `.ics` feed and periods
 
-She works with **periods**, not times. In the feed, each order becomes an event in its period block (configurable):
+She works with **periods**, not times. In the feed, each order becomes an event in its period block:
 
 | Period | Calendar block |
 |---|---|
@@ -149,7 +150,7 @@ She works with **periods**, not times. In the feed, each order becomes an event 
 | Afternoon (tarde) | 13:00–18:00 |
 | Evening (noite) | 18:00–21:00 |
 
-Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when to refresh a subscribed calendar, so an order logged at short notice may arrive late; the daily summary covers that case. Test alerts on her iPhone in part 0. Event title: `🎂 Carla · Bolo + 100 docinhos`. Cancelled orders leave the feed; completed ones stay as history.
+Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when to refresh a subscribed calendar, so an order logged at short notice may arrive late; the daily summary covers that case. Test alerts on her iPhone in part 0. Event title: `🎂 Carla · Bolo + 100 docinhos`. Each event keeps the order's id, so a change updates it instead of adding another. Cancelled orders leave the feed; delivered and completed ones stay as history, without the alert. The feed has no phones and no amounts, since anyone with the address can read it.
 
 ## Security
 
@@ -160,7 +161,7 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
 - **Public paths:** `/webhook/*` and `/calendar/*` must stay outside the Access login, because Meta and the iPhone Calendar cannot sign in. They have their own protection (signature and secret token).
 - **Bot:** phone allowlist (`prod`: hers only; `dev`: the developer's + Meta's test number).
 - **Webhook:** HMAC signature check with Meta's App Secret.
-- **`.ics` feed:** URL with a long random token that can be rotated.
+- **`.ics` feed:** `/calendar/<ICS_TOKEN>.ics`. A wrong or missing token gets `404`, and so does everything while `ICS_TOKEN` is not set or has fewer than 32 characters. Production does not log requests, nor errors of this path, because the address is the secret. To rotate it, change the secret and subscribe again.
 - **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
@@ -178,5 +179,5 @@ To test the webhook locally: `cloudflared tunnel` in front of `wrangler dev`.
 
 ## Backup and data export
 
-- **Weekly cron** (from the first production release): exports D1 to JSON/CSV in R2.
+- **Weekly cron** (postponed, ADR 058): exports D1 to JSON/CSV in R2.
 - **Export screen** in the app: downloads orders and cash-book entries as CSV (opens in Excel/Numbers).

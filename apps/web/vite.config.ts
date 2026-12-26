@@ -12,6 +12,6 @@ export default defineConfig({
   ],
   server: {
     // In dev the front end and the Worker run on different ports; the proxy makes them one origin.
-    proxy: { '/api': 'http://localhost:8787' },
+    proxy: { '/api': 'http://localhost:8787', '/calendar': 'http://localhost:8787' },
   },
 })

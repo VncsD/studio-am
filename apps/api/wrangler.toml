@@ -10,6 +10,8 @@ send_metrics = false
 # The settings up here are for `wrangler dev` and the tests: a local database and no login.
 [vars]
 ACCESS = "off"
+# Not a secret: it only opens the local calendar. Production has its own, in `wrangler secret`.
+ICS_TOKEN = "local-calendar-token-not-a-secret"
 
 [[d1_databases]]
 binding = "DB"
@@ -19,22 +21,27 @@ migrations_dir = "migrations"
 
 # Production: `wrangler deploy --env prod`. Nothing above about variables or databases applies here.
 # With ACCESS on, the API refuses everyone until these secrets exist (src/access.ts):
-# ACCESS_TEAM_DOMAIN and ACCESS_AUD.
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD. The calendar is off until ICS_TOKEN exists.
 [env.prod]
 name = "studio-am"
 workers_dev = true
 preview_urls = false
 vars = { ACCESS = "on" }
 
-# The app itself. Unknown paths get index.html, where TanStack Router takes over; only the API runs
-# the Worker.
+# The app itself. Unknown paths get index.html, where TanStack Router takes over; only the API and
+# the calendar run the Worker.
 [env.prod.assets]
 directory = "../web/dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/calendar/*"]
 
 [env.prod.observability]
 enabled = true
+
+# Our own messages and errors only. A log of every request would keep the secret calendar address.
+[env.prod.observability.logs]
+enabled = true
+invocation_logs = false
 
 [[env.prod.d1_databases]]
 binding = "DB"

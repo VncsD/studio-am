@@ -1,5 +1,5 @@
 import type { CreateOrder, ListOrders, OrderCustomer, SOURCES } from '@studio-am/shared'
-import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, isNull, lte, ne, sql } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
@@ -103,6 +103,23 @@ export function listOrders(db: Db, { from, to, status }: ListOrders) {
       )
   )
 }
+
+/** Every order that was not cancelled, past ones included: the calendar is also a history. */
+export const listCalendarOrders = (db: Db) =>
+  db
+    .select({
+      id: orders.id,
+      customerName: customers.name,
+      description: orders.description,
+      dueDate: orders.dueDate,
+      duePeriod: orders.duePeriod,
+      status: orders.status,
+      updatedAt: orders.updatedAt,
+    })
+    .from(orders)
+    .innerJoin(customers, eq(customers.id, orders.customerId))
+    .where(ne(orders.status, 'cancelled'))
+    .orderBy(asc(orders.dueDate), asc(orders.id))
 
 export async function findOrder(db: Db, id: string) {
   const reversals = alias(ledgerEntries, 'reversals')

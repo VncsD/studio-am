@@ -90,15 +90,15 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
 
 ### 1.2 Calendar (after 1.3: the iPhone needs a public address to subscribe to)
-- [ ] `GET /calendar/:token.ics`: non-cancelled orders as period blocks, with `VALARM` 48 hours before
-- [ ] Settings screen with the subscribe link
+- [x] `GET /calendar/:token.ics`: non-cancelled orders as period blocks, with `VALARM` 48 hours before
+- [x] Settings screen with the subscribe link
 - [ ] **AC:** a new order shows up in her iPhone Calendar with its alert
 
 ### 1.3 Deploy
 - [x] Cloudflare Access in front of the app; the API checks the login too
 - [x] `prod` environment (D1, secrets, real brand from `brand/`)
 - [ ] `/calendar/*` reachable without the Access login
-- [ ] Weekly D1 backup to R2
+- [ ] Weekly D1 backup to R2 (postponed, ADR 058)
 - [ ] Automatic deploy from `main`
 - [ ] **AC:** she uses it in production for one week
 

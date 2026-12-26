@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react'
 import { ptBR } from '../i18n/pt-BR'
 
 /** Goes to the previous screen as it was, filter included. Opened from a link, goes to the list. */
-export function BackButton({ fallback }: { fallback: '/orders' | '/receivables' }) {
+export function BackButton({ fallback }: { fallback: '/' | '/orders' | '/receivables' }) {
   const router = useRouter()
   const canGoBack = useCanGoBack()
 

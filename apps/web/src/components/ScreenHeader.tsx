@@ -5,7 +5,7 @@ export interface ScreenHeaderProps {
   title: string
   subtitle?: string
   /** Shows a back button beside the title. Opened from a link, it goes to this path. */
-  backTo?: '/orders' | '/receivables'
+  backTo?: '/' | '/orders' | '/receivables'
   /** Extra content: below the title on a phone, beside it on wider screens. */
   children?: ReactNode
 }
