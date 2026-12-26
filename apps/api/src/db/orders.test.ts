@@ -7,6 +7,7 @@ import {
   updateOrderSchema,
 } from '@studio-am/shared'
 import { eq } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cancel,
@@ -25,8 +26,11 @@ const db = createDb(env.DB)
 
 const NOW = new Date('2026-12-15T15:00:00.000Z')
 
+let lastPhone = 900000100
+const newPhone = () => `+5500${++lastPhone}`
+
 const newOrder = (o: Partial<CreateOrder> = {}): CreateOrder => ({
-  customer: { name: `Cliente Fictício ${crypto.randomUUID()}` },
+  customer: { name: `Cliente Fictício ${crypto.randomUUID()}`, phone: newPhone() },
   description: 'Bolo fictício',
   dueDate: '2026-12-15',
   duePeriod: 'morning',
@@ -163,7 +167,7 @@ describe('saving orders', () => {
   })
 
   it('refuses a repeated customer name and leaves nothing behind', async () => {
-    await createOrder(db, newOrder({ customer: { name: 'Carla Teste' } }), 'app')
+    await createOrder(db, newOrder({ customer: { name: 'Carla Teste', phone: newPhone() } }), 'app')
     const count = async () => [
       (await db.select().from(customers)).length,
       (await db.select().from(orders)).length,
@@ -172,11 +176,29 @@ describe('saving orders', () => {
     const before = await count()
 
     // Parsed like a route would: the schema evens out the spaces, the database ignores the case.
-    const repeated = createOrderSchema.parse(newOrder({ customer: { name: ' carla  TESTE ' } }))
+    const repeated = createOrderSchema.parse(
+      newOrder({ customer: { name: ' carla  TESTE ', phone: newPhone() } }),
+    )
     await expect(createOrder(db, repeated, 'app')).rejects.toThrow(
       new OrderError('customer_name_taken'),
     )
     expect(await count()).toEqual(before)
+  })
+
+  it('asks for the phone a customer is missing, and never replaces a saved one', async () => {
+    const id = ulid()
+    await db.insert(customers).values({ id, name: 'Cliente Sem Número' })
+    const phone = newPhone()
+    const savedPhone = async () =>
+      (await db.select().from(customers).where(eq(customers.id, id)))[0]?.phone
+
+    await expect(createOrder(db, newOrder({ customer: { id } }), 'app')).rejects.toThrow(
+      new OrderError('customer_phone_required'),
+    )
+    await createOrder(db, newOrder({ customer: { id, phone } }), 'app')
+    expect(await savedPhone()).toBe(phone)
+    await createOrder(db, newOrder({ customer: { id, phone: newPhone() } }), 'app')
+    expect(await savedPhone()).toBe(phone)
   })
 })
 
@@ -278,7 +300,7 @@ describe('editing an order', () => {
   it('moves the order to a new customer, along with the other details', async () => {
     const id = await createOrder(db, newOrder(), 'app')
     const name = `Cliente Nova ${crypto.randomUUID()}`
-    await editOrder(id, { customer: { name }, description: 'Torta fictícia' })
+    await editOrder(id, { customer: { name, phone: newPhone() }, description: 'Torta fictícia' })
 
     const order = await load(id)
     expect(order).toMatchObject({ status: 'open', description: 'Torta fictícia' })
@@ -287,13 +309,13 @@ describe('editing an order', () => {
   })
 
   it('saves nothing when the new customer repeats a name', async () => {
-    await createOrder(db, newOrder({ customer: { name: 'Bruna Teste' } }), 'app')
+    await createOrder(db, newOrder({ customer: { name: 'Bruna Teste', phone: newPhone() } }), 'app')
     const id = await createOrder(db, newOrder(), 'app')
     const before = await load(id)
     const customersBefore = await db.select().from(customers)
 
     const details = updateOrderSchema.parse({
-      customer: { name: ' bruna  TESTE ' },
+      customer: { name: ' bruna  TESTE ', phone: newPhone() },
       description: 'Torta fictícia',
     })
     await expect(editOrder(id, details)).rejects.toThrow(new OrderError('customer_name_taken'))

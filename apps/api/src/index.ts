@@ -10,6 +10,7 @@ import { orderRoutes } from './routes/orders'
 const ERROR_STATUS = {
   order_not_found: 404,
   customer_not_found: 422,
+  customer_phone_required: 422,
   payment_not_found: 422,
   nothing_received: 422,
   customer_name_taken: 409,

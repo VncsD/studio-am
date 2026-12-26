@@ -85,6 +85,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] PWA: manifest and icons
 - [x] Tablet and desktop layouts (`05-design.md`, Breakpoints)
 - [ ] Install on the iPhone home screen (after the deploy)
+- [x] Customer autocomplete in the order form; a new customer needs a phone
 - [ ] Edit a customer, e.g. to add a missing phone
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
 

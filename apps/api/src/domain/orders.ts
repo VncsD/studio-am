@@ -17,6 +17,8 @@ export type OrderErrorCode =
   | 'customer_not_found'
   | 'customer_name_taken'
   | 'customer_phone_taken'
+  /** The customer has no phone saved, and none came with the order. */
+  | 'customer_phone_required'
   | 'payment_not_found'
   /** The order is not in a status that allows this action. */
   | 'invalid_status'

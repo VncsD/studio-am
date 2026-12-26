@@ -57,7 +57,7 @@ export const ptBR = {
     suggestions: 'Clientes já cadastrados',
     knownCustomer: 'Cliente já cadastrado',
     withoutPhone: 'sem número',
-    phone: 'WhatsApp (opcional)',
+    phone: 'WhatsApp',
     phonePlaceholder: '(00) 00000-0000',
     description: 'Pedido',
     descriptionPlaceholder: 'Ex.: bolo + 100 docinhos',
@@ -73,7 +73,7 @@ export const ptBR = {
     saving: 'Salvando…',
     errors: {
       customerName: 'Informe o nome do cliente.',
-      phone: 'Confira o número, com DDD.',
+      phone: 'Informe o número, com DDD.',
       description: 'Informe o que foi pedido.',
       dueDate: 'Escolha o dia da entrega.',
       duePeriod: 'Escolha o período.',
@@ -138,6 +138,7 @@ export const ptBR = {
     customer_not_found: 'Cliente não encontrado. Escolha de novo.',
     customer_name_taken: 'Já existe um cliente com esse nome. Escolha na lista.',
     customer_phone_taken: 'Esse número já é de outro cliente.',
+    customer_phone_required: 'Esse cliente está sem número. Informe o WhatsApp.',
     payment_not_found: 'Um dos valores não existe mais. Confira e tente de novo.',
     // Trying again is safe: the API recognizes a repeated request.
     unknownResult: 'Não deu para saber se salvou. Tente de novo.',

@@ -16,9 +16,30 @@ const CUSTOMER_ERRORS = {
   'FOREIGN KEY': 'customer_not_found',
 } satisfies Record<string, OrderErrorCode>
 
-/** The id to store in the order, plus the insert when the customer is new. */
-function resolveCustomer(db: Db, customer: OrderCustomer): { customerId: string; writes: Write[] } {
-  if ('id' in customer) return { customerId: customer.id, writes: [] }
+/** The id to store in the order, plus what to save about the customer: a new one or a missing phone. */
+async function resolveCustomer(
+  db: Db,
+  customer: OrderCustomer,
+): Promise<{ customerId: string; writes: Write[] }> {
+  if ('id' in customer) {
+    const { id: customerId, phone } = customer
+    const [saved] = await db
+      .select({ phone: customers.phone })
+      .from(customers)
+      .where(eq(customers.id, customerId))
+    if (!saved) throw new OrderError('customer_not_found')
+    if (saved.phone) return { customerId, writes: [] }
+    if (!phone) throw new OrderError('customer_phone_required')
+    return {
+      customerId,
+      writes: [
+        db
+          .update(customers)
+          .set({ phone })
+          .where(and(eq(customers.id, customerId), isNull(customers.phone))),
+      ],
+    }
+  }
   const customerId = ulid()
   return {
     customerId,
@@ -34,7 +55,7 @@ export async function createOrder(db: Db, input: CreateOrder, source: Source): P
     const [saved] = await db.select({ id: orders.id }).from(orders).where(eq(orders.id, input.id))
     if (saved) return saved.id
   }
-  const { customerId, writes } = resolveCustomer(db, customer)
+  const { customerId, writes } = await resolveCustomer(db, customer)
 
   writes.push(db.insert(orders).values({ ...fields, id, customerId, source }))
   if (deposit) {
@@ -129,7 +150,7 @@ export async function changeOrder(
   const { status, details, payment, corrections, reverseSale, sale, ...timestamps } = decide(order)
   const { customer, ...fields } = details ?? {}
   const { customerId, writes } = customer
-    ? resolveCustomer(db, customer)
+    ? await resolveCustomer(db, customer)
     : { customerId: undefined, writes: [] as Write[] }
 
   // D1 has no interactive transactions, so another request (a double tap on "Finalizar") may have

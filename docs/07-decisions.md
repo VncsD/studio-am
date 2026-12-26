@@ -59,6 +59,7 @@
 | 053 | 2026-12-26 | **No service worker for now**, only a static manifest (instead of vite-plugin-pwa) | installing on the iPhone does not need one, the app is useless without the API, and a cached page could hide the Cloudflare Access login; to be added with web push (part 4) |
 | 054 | 2026-12-26 | **Deploy before the calendar** | the iPhone needs a public address to subscribe to, and she can start using the app sooner |
 | 055 | 2026-12-26 | **Responsive: phone, tablet (768px) and desktop (1024px)**, still mobile first. On desktop, an order opens beside its list, and the URL says which one | she may also use a tablet or a computer; going through several orders needs no going back |
+| 056 | 2026-12-26 | **A new customer needs a phone** (tightens 008). A customer saved without one is asked for it on the next order; a saved phone is never replaced from an order. The form suggests customers with Base UI's Autocomplete, which shadcn/ui is built on | without a phone she cannot reach who owes her; showing the phones tells apart people with similar names |
 
 ## Open questions
 

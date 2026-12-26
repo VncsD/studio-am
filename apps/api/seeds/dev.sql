@@ -12,7 +12,9 @@ WITH seed(id, name, phone, notes) AS (VALUES
   ('01JG0000000000000000000C05', 'Lívia',   NULL,             NULL),
   ('01JG0000000000000000000C06', 'Marcos',  '+5500900000006', NULL),
   ('01JG0000000000000000000C07', 'Sônia',   '+5500900000007', NULL),
-  ('01JG0000000000000000000C08', 'Beatriz', '+5500900000008', NULL)
+  ('01JG0000000000000000000C08', 'Beatriz', '+5500900000008', NULL),
+  -- No orders yet: here so that typing "Carla" finds two people.
+  ('01JG0000000000000000000C09', 'Carla Souza', '+5500900000009', NULL)
 )
 INSERT INTO customers (id, name, phone, notes, created_at, updated_at)
 SELECT id, name, phone, notes,

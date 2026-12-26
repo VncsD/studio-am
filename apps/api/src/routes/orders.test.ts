@@ -17,9 +17,12 @@ const send = (method: string, path: string, body?: unknown) =>
 
 const get = async <T>(path: string) => (await app.request(path, {}, env)).json<T>()
 
+let lastPhone = 900000500
+const newPhone = () => `+5500${++lastPhone}`
+
 async function newOrder(o: object = {}) {
   const response = await send('POST', '/api/orders', {
-    customer: { name: `Cliente Fictício ${crypto.randomUUID()}` },
+    customer: { name: `Cliente Fictício ${crypto.randomUUID()}`, phone: newPhone() },
     description: 'Bolo fictício',
     dueDate: '2026-12-15',
     duePeriod: 'morning',
@@ -32,7 +35,8 @@ async function newOrder(o: object = {}) {
 const payment = { amountCents: 9000, paidOn: '2026-12-15' }
 
 it('takes an order from creation to completed, through the collections list', async () => {
-  const id = await newOrder({ customer: { name: 'Carla Fictícia' }, deposit: payment })
+  const customer = { name: 'Carla Fictícia', phone: newPhone() }
+  const id = await newOrder({ customer, deposit: payment })
   const ids = async () => (await get<{ id: string }[]>('/api/receivables')).map((o) => o.id)
 
   expect(await ids()).not.toContain(id)
@@ -44,7 +48,7 @@ it('takes an order from creation to completed, through the collections list', as
   const order = await get(`/api/orders/${id}`)
   expect(order).toMatchObject({
     status: 'completed',
-    customer: { name: 'Carla Fictícia', phone: null },
+    customer,
     receivedCents: 18000,
     payments: [{ kind: 'deposit' }, { kind: 'final' }],
   })
@@ -116,7 +120,7 @@ it('refuses a form submitted by another site', async () => {
 
 it('creates one order when the same request arrives twice', async () => {
   const id = ulid()
-  const customer = { name: 'Dora Fictícia' }
+  const customer = { name: 'Dora Fictícia', phone: newPhone() }
   expect(await newOrder({ id, customer, deposit: payment })).toBe(id)
   expect(await newOrder({ id, customer, deposit: payment })).toBe(id)
 

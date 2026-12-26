@@ -9,6 +9,8 @@ import {
 } from './orders'
 
 const CUSTOMER_ID = '01JG0000000000000000000001'
+const PHONE = '+5500900000001'
+const newCustomer = { name: 'Carla', phone: PHONE }
 const payment = { amountCents: 9000, paidOn: '2026-12-26' }
 const order = {
   customer: { id: CUSTOMER_ID },
@@ -20,7 +22,8 @@ const order = {
 describe('createOrderSchema', () => {
   it.each([
     ['an existing customer and nothing paid', order],
-    ['a new customer and a deposit', { ...order, customer: { name: 'Carla' }, deposit: payment }],
+    ['a new customer and a deposit', { ...order, customer: newCustomer, deposit: payment }],
+    ['a phone for an existing customer', { ...order, customer: { id: CUSTOMER_ID, phone: PHONE } }],
   ])('accepts %s', (_, input) => {
     expect(createOrderSchema.parse(input)).toEqual(input)
   })
@@ -31,7 +34,9 @@ describe('createOrderSchema', () => {
     { source: 'app' },
     { deposit: { ...payment, kind: 'final' } },
     // An existing customer or a new one, never a mix of the two.
-    { customer: { id: CUSTOMER_ID, name: 'Carla' } },
+    { customer: { id: CUSTOMER_ID, ...newCustomer } },
+    // A new customer needs a phone.
+    { customer: { name: 'Carla' } },
   ])('refuses %j', (change) => {
     expect(createOrderSchema.safeParse({ ...order, ...change }).success).toBe(false)
   })
