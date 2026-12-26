@@ -7,7 +7,7 @@ export const Route = createFileRoute('/settings')({ component: SettingsPage })
 
 function SettingsPage() {
   return (
-    <Screen title={ptBR.settings.title} backTo="/">
+    <Screen title={ptBR.settings.title}>
       <CalendarSettings />
     </Screen>
   )

@@ -7,6 +7,7 @@ export const ptBR = {
     orders: 'Pedidos',
     receivables: 'A cobrar',
     newOrder: 'Novo',
+    settings: 'Ajustes',
   },
   home: { title: 'Início', empty: 'O resumo financeiro vai aparecer aqui.' },
   settings: {
