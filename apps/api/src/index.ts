@@ -6,6 +6,7 @@ import { createDb } from './db/client'
 import { listCustomers } from './db/customers'
 import { listOrders } from './db/orders'
 import { OrderError, type OrderErrorCode } from './domain/orders'
+import { calendarFeed, calendarRoutes } from './routes/calendar'
 import { orderRoutes } from './routes/orders'
 
 const ERROR_STATUS = {
@@ -27,6 +28,8 @@ const app = new Hono<{ Bindings: Env }>()
   .use('/api/*', requireAccess)
   .get('/api/health', (c) => c.json({ ok: true }))
   .route('/api/orders', orderRoutes)
+  .route('/api/calendar', calendarRoutes)
+  .route('/calendar', calendarFeed)
   .get('/api/customers', async (c) => c.json(await listCustomers(createDb(c.env.DB)), 200))
   // Collections: delivered and not fully paid. Only what was received, never a balance.
   .get('/api/receivables', async (c) =>
@@ -39,7 +42,8 @@ app.onError((error, c) => {
   if (error instanceof HTTPException) {
     return c.json({ error: error.status === 403 ? 'forbidden' : 'invalid_input' }, error.status)
   }
-  console.error(error)
+  // Cloudflare may store the address along with the message, and the calendar's address is a secret.
+  if (!c.req.path.startsWith('/calendar/')) console.error(error)
   return c.json({ error: 'internal' }, 500)
 })
 

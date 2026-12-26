@@ -9,6 +9,25 @@ export const ptBR = {
     newOrder: 'Novo',
   },
   home: { title: 'Início', empty: 'O resumo financeiro vai aparecer aqui.' },
+  settings: {
+    title: 'Ajustes',
+    calendar: {
+      title: 'Calendário do iPhone',
+      description:
+        'Os pedidos aparecem no seu Calendário, com um aviso 48 horas antes de cada entrega.',
+      subscribe: 'Assinar no Calendário',
+      copy: 'Copiar link',
+      copied: 'Link copiado',
+      copyFailed: 'Não foi possível copiar. Use o botão Assinar.',
+      notes: [
+        'Você só precisa assinar uma vez. Os pedidos novos aparecem sozinhos.',
+        'Se aparecer a opção de remover alarmes, deixe desligada.',
+        'O iPhone pode levar algumas horas para mostrar uma mudança.',
+        'Não compartilhe o link: quem tiver ele vê os seus pedidos.',
+      ],
+      off: 'O calendário ainda não foi ativado.',
+    },
+  },
   orders: {
     title: 'Pedidos',
     days: 'Próximos sete dias',

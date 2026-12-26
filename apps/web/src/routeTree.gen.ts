@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as NewOrderRouteImport } from './routes/new-order'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ReceivablesRouteImport } from './routes/receivables'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as ReceivablesIndexRouteImport } from './routes/receivables.index'
@@ -37,6 +38,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const ReceivablesRoute = ReceivablesRouteImport.update({
   id: '/receivables',
   path: '/receivables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/new-order': typeof NewOrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/receivables': typeof ReceivablesRouteWithChildren
+  '/settings': typeof SettingsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders/': typeof OrdersIndexRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/new-order': typeof NewOrderRoute
+  '/settings': typeof SettingsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders': typeof OrdersIndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/new-order': typeof NewOrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/receivables': typeof ReceivablesRouteWithChildren
+  '/settings': typeof SettingsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders/': typeof OrdersIndexRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/new-order'
     | '/orders'
     | '/receivables'
+    | '/settings'
     | '/orders/$orderId'
     | '/receivables/$orderId'
     | '/orders/'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/new-order'
+    | '/settings'
     | '/orders/$orderId'
     | '/receivables/$orderId'
     | '/orders'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/new-order'
     | '/orders'
     | '/receivables'
+    | '/settings'
     | '/orders/$orderId'
     | '/receivables/$orderId'
     | '/orders/'
@@ -136,6 +148,7 @@ export interface RootRouteChildren {
   NewOrderRoute: typeof NewOrderRoute
   OrdersRoute: typeof OrdersRouteWithChildren
   ReceivablesRoute: typeof ReceivablesRouteWithChildren
+  SettingsRoute: typeof SettingsRoute
   OrdersOrderIdEditRoute: typeof OrdersOrderIdEditRoute
 }
 
@@ -167,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/receivables'
       fullPath: '/receivables'
       preLoaderRoute: typeof ReceivablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewOrderRoute: NewOrderRoute,
   OrdersRoute: OrdersRouteWithChildren,
   ReceivablesRoute: ReceivablesRouteWithChildren,
+  SettingsRoute: SettingsRoute,
   OrdersOrderIdEditRoute: OrdersOrderIdEditRoute,
 }
 export const routeTree = rootRouteImport

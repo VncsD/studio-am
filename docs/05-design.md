@@ -80,7 +80,8 @@ The menu has four options: **Início**, **Pedidos**, **A cobrar** and **Novo**.
 4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.
 5. **Novo pedido (New order)**, `/new-order`: customer (typing lists the matching ones, with their phones), WhatsApp (asked, and required, when the customer is new or has no phone), description, date + period, amount already paid (optional).
 6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.
-7. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
+7. **Ajustes (Settings)**, `/settings`, opened from Início: subscribe to the calendar or copy its link; later, CSV export.
+8. **Clientes (Customers)**.
 
 ## Breakpoints
 

@@ -38,6 +38,12 @@ The order matters: Access can only be turned on for a Worker that already exists
 5. `wrangler secret put ACCESS_TEAM_DOMAIN --env prod` (only the host, `<team>.cloudflareaccess.com`, without `https://`) and `ACCESS_AUD` (the application's AUD tag). The API starts to answer signed-in requests.
 6. Check that a private window gets the login page, then `pnpm deploy:prod` with the real logo.
 
+### Turn the calendar on (step 1.2)
+
+1. Create the token without showing it: `openssl rand -hex 32 | pnpm --filter @studio-am/api exec wrangler secret put ICS_TOKEN --env prod`.
+2. Zero Trust → Access controls → Applications → the app → Edit → Destinations → **Manage public paths**: add `/calendar/*`, apply and **save the application**. Only this path skips the login.
+3. In a private window, the app must still ask for the login, and `/calendar/x.ics` must answer `404`.
+
 ## Costs
 
 | Item | Cost | When |

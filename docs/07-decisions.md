@@ -61,6 +61,8 @@
 | 055 | 2026-12-26 | **Responsive: phone, tablet (768px) and desktop (1024px)**, still mobile first. On desktop, an order opens beside its list, and the URL says which one | she may also use a tablet or a computer; going through several orders needs no going back |
 | 056 | 2026-12-26 | **A new customer needs a phone** (tightens 008). A customer saved without one is asked for it on the next order; a saved phone is never replaced from an order. The form suggests customers with Base UI's Autocomplete, which shadcn/ui is built on | without a phone she cannot reach who owes her; showing the phones tells apart people with similar names |
 | 057 | 2026-12-26 | **The API checks the Access login by itself**, and refuses everyone when it cannot | one wrong setting in the dashboard would otherwise put customer names and phones on the open internet; Access can only be turned on after the first deploy |
+| 058 | 2026-12-26 | **No weekly backup yet** (postpones 028) | it is an MVP with one user, and D1 can already go back to any minute of the last 7 days; to be done before the app is relied on every day |
+| 059 | 2026-12-26 | **The calendar shows only customer, order and period**, and alerts only for open orders | the iPhone cannot sign in, so a leaked link must reveal as little as possible; a delivered order needs no reminder |
 
 ## Open questions
 
