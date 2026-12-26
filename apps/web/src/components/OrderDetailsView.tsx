@@ -5,6 +5,7 @@ import { ApiError } from '../lib/api'
 import { shortDay } from '../lib/dates'
 import { CancelOrder } from './CancelOrder'
 import { LoadError } from './LoadError'
+import { OrderActions } from './OrderActions'
 import { OrderPayments } from './OrderPayments'
 import { StatusBadge } from './StatusBadge'
 
@@ -33,7 +34,14 @@ export function OrderDetailsView({ id }: { id: string }) {
         </p>
       </section>
       <OrderPayments payments={order.payments} receivedCents={order.receivedCents} />
-      <CancelOrder id={order.id} receivedCents={order.receivedCents} isAllowed={canCancel(order)} />
+      <div className="flex flex-col gap-2.5">
+        <OrderActions id={order.id} status={order.status} receivedCents={order.receivedCents} />
+        <CancelOrder
+          id={order.id}
+          receivedCents={order.receivedCents}
+          isAllowed={canCancel(order)}
+        />
+      </div>
     </>
   )
 }
