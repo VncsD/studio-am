@@ -87,6 +87,25 @@ studio-am/
 
 **Transactions:** D1 rejects `BEGIN TRANSACTION`, so Drizzle's `db.transaction()` fails. Read first, compute in `domain/`, then write everything in one atomic `db.batch([...])`.
 
+## App API
+
+The PWA calls it through Hono RPC (`AppType`). Bodies are validated with the schemas from `packages/shared`.
+
+| Route | Action |
+|---|---|
+| `GET /api/orders?from&to&status` | list, by due date and period |
+| `POST /api/orders` | create |
+| `GET /api/orders/:id` | details and payments |
+| `PATCH /api/orders/:id` | edit details |
+| `POST /api/orders/:id/payments` | register a payment |
+| `PATCH /api/orders/:id/payments` | correct or remove payments |
+| `POST /api/orders/:id/{deliver,complete,cancel,reopen}` | change the status; `deliver` and `complete` need `payment` (`null` when nothing was received) |
+| `GET /api/receivables` | delivered orders, not fully paid |
+
+Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_taken`. The front end turns the code into a pt-BR message.
+
+**Batch reads:** inside `db.batch()`, D1 returns rows as objects, so a join that selects two columns with the same name loses one of them. Use separate queries there.
+
 ## WhatsApp webhook flow
 
 1. Meta calls `POST /webhook/whatsapp`.

@@ -44,9 +44,12 @@ export const updateOrderSchema = z
     error: 'Expected at least one change',
   })
 
-/** For both "deliver" and "complete": she may receive money at that moment, or not. */
+/**
+ * For both "deliver" and "complete": she may receive money at that moment, or not (`null`).
+ * It must be said either way, so a request that lost its body cannot close an order without the money.
+ */
 export const closeOrderSchema = z.strictObject({
-  payment: paymentSchema.optional(),
+  payment: paymentSchema.nullable(),
 })
 
 /** A payment gets a new amount (and maybe a new date) or is removed, e.g. when registered twice. */

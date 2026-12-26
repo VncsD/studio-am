@@ -1,5 +1,5 @@
-import type { CreateOrder, OrderCustomer, SOURCES } from '@studio-am/shared'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import type { CreateOrder, ListOrders, OrderCustomer, SOURCES } from '@studio-am/shared'
+import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
@@ -43,10 +43,53 @@ export async function createOrder(db: Db, input: CreateOrder, source: Source): P
   return id
 }
 
+const customerSummary = { id: customers.id, name: customers.name, phone: customers.phone }
+
+/** Orders for the agenda and the collections list, in delivery order. */
+export function listOrders(db: Db, { from, to, status }: ListOrders) {
+  return (
+    db
+      .select({
+        id: orders.id,
+        description: orders.description,
+        dueDate: orders.dueDate,
+        duePeriod: orders.duePeriod,
+        status: orders.status,
+        customer: customerSummary,
+        receivedCents: sql<number>`coalesce(sum(${orderPayments.amountCents}), 0)`,
+      })
+      .from(orders)
+      .innerJoin(customers, eq(customers.id, orders.customerId))
+      // Left join: orders with nothing paid must show up too.
+      .leftJoin(orderPayments, eq(orderPayments.orderId, orders.id))
+      .where(
+        and(
+          from ? gte(orders.dueDate, from) : undefined,
+          to ? lte(orders.dueDate, to) : undefined,
+          status ? eq(orders.status, status) : undefined,
+        ),
+      )
+      .groupBy(orders.id)
+      .orderBy(
+        asc(orders.dueDate),
+        // Alphabetical order would put the afternoon before the morning.
+        sql`CASE ${orders.duePeriod} WHEN 'morning' THEN 1 WHEN 'afternoon' THEN 2 ELSE 3 END`,
+        asc(orders.id),
+      )
+  )
+}
+
 export async function findOrder(db: Db, id: string) {
   const reversals = alias(ledgerEntries, 'reversals')
-  const [[order], payments, [sale]] = await db.batch([
+  const [[order], [customer], payments, [sale]] = await db.batch([
     db.select().from(orders).where(eq(orders.id, id)),
+    // On its own: in a batch, D1 returns rows as objects, so two selected columns called `id` would
+    // overwrite each other.
+    db
+      .select(customerSummary)
+      .from(customers)
+      .innerJoin(orders, eq(orders.customerId, customers.id))
+      .where(eq(orders.id, id)),
     db.select().from(orderPayments).where(eq(orderPayments.orderId, id)).orderBy(orderPayments.id),
     // The sale nobody reversed. The join finds the reversal of each sale; none means it still counts.
     db
@@ -62,7 +105,7 @@ export async function findOrder(db: Db, id: string) {
         and(eq(ledgerEntries.orderId, id), eq(ledgerEntries.kind, 'sale'), isNull(reversals.id)),
       ),
   ])
-  return order && { ...order, payments, sale }
+  return order && customer && { ...order, customer, payments, sale }
 }
 
 export type OrderWithPayments = NonNullable<Awaited<ReturnType<typeof findOrder>>>
