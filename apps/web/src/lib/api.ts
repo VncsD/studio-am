@@ -21,10 +21,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Whether the API said no, so nothing was saved. With no answer or a server failure (5xx) the change
+ * may have been saved anyway, and she should look before repeating it.
+ */
+export const isRefusal = (error: Error): error is ApiError =>
+  error instanceof ApiError && error.status < 500
+
 /** The pt-BR message for an error thrown by a query or mutation. */
 export function errorMessage(error: Error): string {
+  if (!isRefusal(error)) return ptBR.errors.unknownResult
   const messages: Record<string, string> = ptBR.errors
-  return (error instanceof ApiError && messages[error.code]) || ptBR.errors.default
+  return messages[error.code] ?? ptBR.errors.default
 }
 
 /** `fetch` does not fail on a 4xx or 5xx, and TanStack Query only knows about thrown errors. */

@@ -1,5 +1,5 @@
 export * from './dates'
 export * from './domain'
 export * from './fields'
-export { formatCents } from './money'
+export { formatCents, parseCents } from './money'
 export * from './orders'

@@ -12,6 +12,7 @@ interface SheetProps {
  */
 export function Sheet({ title, onClose, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
 
   // showModal() only exists on the real DOM element, which React has created by the time the effect
@@ -19,6 +20,9 @@ export function Sheet({ title, onClose, children }: SheetProps) {
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
+    // Otherwise the browser focuses the first field or button: on the iPhone the keyboard would
+    // cover the sheet before she reads it.
+    titleRef.current?.focus()
     return () => dialog?.close()
   }, [])
 
@@ -31,9 +35,9 @@ export function Sheet({ title, onClose, children }: SheetProps) {
         event.preventDefault()
         onClose()
       }}
-      className="mx-auto mt-auto mb-0 w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-background px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground backdrop:bg-foreground/55 open:flex"
+      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-background px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground backdrop:bg-foreground/55 open:flex"
     >
-      <h2 id={titleId} className="text-[21px]">
+      <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-[21px] outline-none">
         {title}
       </h2>
       {children}

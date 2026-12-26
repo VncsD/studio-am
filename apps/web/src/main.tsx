@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ApiError } from './lib/api'
+import { isRefusal } from './lib/api'
 import { routeTree } from './routeTree.gen'
 import './styles.css'
 
@@ -12,8 +12,7 @@ const queryClient = new QueryClient({
     queries: {
       // Trying again helps with a bad connection or a server failure, not when the API refused
       // the request (4xx, e.g. order not found).
-      retry: (failures, error) =>
-        !(error instanceof ApiError && error.status < 500) && failures < 3,
+      retry: (failures, error) => !isRefusal(error) && failures < 3,
     },
     // By default a change made offline waits and is sent when the signal returns, maybe long after
     // she gave up on it. Fail right away instead.

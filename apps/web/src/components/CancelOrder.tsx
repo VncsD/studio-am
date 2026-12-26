@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useCancelOrder } from '../hooks/useCancelOrder'
 import { ptBR } from '../i18n/pt-BR'
 import { errorMessage } from '../lib/api'
+import { Button } from './Button'
 import { Sheet } from './Sheet'
 
 interface CancelOrderProps {
@@ -51,8 +52,8 @@ export function CancelOrder({ id, receivedCents, isAllowed }: CancelOrderProps) 
             </p>
           )}
           {isAllowed && (
-            <button
-              type="button"
+            <Button
+              variant="danger"
               // Blocked while the request is running, so a double tap sends it once.
               disabled={cancelOrder.isPending}
               onClick={() =>
@@ -61,19 +62,13 @@ export function CancelOrder({ id, receivedCents, isAllowed }: CancelOrderProps) 
                   onSuccess: () => navigate({ to: '/orders', replace: true }),
                 })
               }
-              className="min-h-13 rounded-[14px] bg-danger px-5 font-semibold text-white disabled:opacity-60"
             >
               {cancelOrder.isPending ? ptBR.cancelOrder.pending : ptBR.cancelOrder.confirm}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            disabled={cancelOrder.isPending}
-            onClick={close}
-            className="min-h-13 rounded-[14px] border-[1.5px] border-primary bg-surface px-5 font-semibold text-primary-strong disabled:opacity-60"
-          >
+          <Button variant="secondary" disabled={cancelOrder.isPending} onClick={close}>
             {ptBR.cancelOrder.dismiss}
-          </button>
+          </Button>
         </Sheet>
       )}
     </>
