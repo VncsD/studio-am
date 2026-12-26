@@ -182,9 +182,11 @@ Every write to an order or its payments also updates the order row, checking tha
 
 If the amount did not change, the cash book is not touched. Example: 180 booked, corrected to 170 → `+180 −180 +170` = R$ 170 in the month.
 
-**Reopen a completed order** (app only, when it was not actually paid): reverse the sale entry; status goes back to `delivered`.
+**Reopen a completed order** (app only, when it was not actually paid): reverse the sale entry; status goes back to `delivered` and `delivered_at` is kept. Completing it again books the sale on the **new** completion date.
 
 **Deliver, not fully paid** (`→ delivered`): when she says money is still owed.
+
+**Edit** (any status except `cancelled`): customer, description, date or period. The cash book is not touched: a sale already booked keeps the description it had.
 
 **Cancel** (only `open`): ask for confirmation, set `cancelled`, keep `order_payments` as history. Deposits never entered the cash book, so **the cash book is untouched**. If she keeps the deposit, she can log it as `other` income.
 

@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   cancel,
   complete,
+  correctPayments,
   deliver,
+  edit,
   OrderError,
   type OrderState,
   type OrderStatus,
   registerPayment,
+  reopen,
 } from './orders'
 
 const NOW = new Date('2026-12-15T15:00:00.000Z')
@@ -16,7 +19,7 @@ const PAYMENT = { amountCents: 13000, paidOn: '2026-12-15' }
 const order = (status: OrderStatus, ...amounts: number[]): OrderState => ({
   status,
   description: 'Bolo fictício',
-  payments: amounts.map((amountCents) => ({ amountCents })),
+  payments: amounts.map((amountCents, index) => ({ id: `payment-${index}`, amountCents })),
 })
 
 describe('order transitions', () => {
@@ -77,11 +80,19 @@ describe('order transitions', () => {
     })
   })
 
+  it('edits a completed order without touching the cash book', () => {
+    const details = { description: 'Torta fictícia' }
+    expect(edit(order('completed', 5000), details)).toEqual({ status: 'completed', details })
+  })
+
   const actions = {
     registerPayment: (o: OrderState) => registerPayment(o, PAYMENT),
     deliver: (o: OrderState) => deliver(o, NOW),
     complete: (o: OrderState) => complete(o, NOW),
     cancel: (o: OrderState) => cancel(o, NOW),
+    edit: (o: OrderState) => edit(o, { description: 'Torta fictícia' }),
+    correctPayments: (o: OrderState) => correctPayments(o, [{ id: 'payment-0', ...PAYMENT }]),
+    reopen: (o: OrderState) => reopen(o),
   }
 
   it.each<[keyof typeof actions, OrderStatus[]]>([
@@ -89,11 +100,34 @@ describe('order transitions', () => {
     ['deliver', ['delivered', 'completed', 'cancelled']],
     ['complete', ['completed', 'cancelled']],
     ['cancel', ['delivered', 'completed', 'cancelled']],
+    ['edit', ['cancelled']],
+    ['correctPayments', ['cancelled']],
+    ['reopen', ['open', 'delivered', 'cancelled']],
   ])('%s refuses the statuses %j', (action, refused) => {
     for (const status of refused) {
       expect(() => actions[action](order(status, 5000)), status).toThrow(
         new OrderError('invalid_status'),
       )
     }
+  })
+})
+
+describe('payment corrections', () => {
+  const removeAll = [{ id: 'payment-0', remove: true as const }]
+
+  it('lets an open order end with nothing received, but not a completed one', () => {
+    expect(correctPayments(order('open', 5000), removeAll)).toEqual({
+      status: 'open',
+      corrections: removeAll,
+    })
+    expect(() => correctPayments(order('completed', 5000), removeAll)).toThrow(
+      new OrderError('nothing_received'),
+    )
+  })
+
+  it('refuses a payment that is not from this order', () => {
+    expect(() => correctPayments(order('open', 5000), [{ id: 'payment-9', ...PAYMENT }])).toThrow(
+      new OrderError('payment_not_found'),
+    )
   })
 })
