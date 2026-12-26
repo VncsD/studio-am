@@ -51,6 +51,7 @@
 | 045 | 2026-12-26 | **No WhatsApp buttons:** each bot question lists its options, and she answers with the text or the emoji of one of them; the code matches it, not the LLM | closer to how she already chats; an unclear answer never saves anything |
 | 046 | 2026-12-26 | **The bot handles one question at a time:** she finishes or cancels the current one before starting another | "confirmar" can only mean one thing |
 | 047 | 2026-12-26 | **A completed order can be edited** (customer, description, date, period) without touching the cash book | having to reopen it just to fix a typo would move the sale to another month |
+| 048 | 2026-12-26 | **Home is the financial summary** (blank until part 3); "Agenda" becomes "Pedidos" and takes over today's deliveries, so there is no separate "Hoje" screen | the summary is what the app should open on; one list of orders is enough |
 
 ## Open questions
 

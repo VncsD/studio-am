@@ -72,14 +72,15 @@ Screen headers are a solid `primary` band with a **scalloped lower edge**, like 
 
 ## Screens
 
-1. **Hoje (Today)**: today's deliveries by period, plus a "to collect" summary.
-2. **Agenda**: week/month, cards by status.
-3. **A cobrar (To collect)**: customer, order, amount already registered (or none), **Cobrar** button (opens the customer's chat, no text).
-4. **Pedido (Order)**: details, payments, deliver, complete, cancel; correct or reopen a completed order.
-5. **Novo pedido (New order)**: customer, description, date + period, amount already paid (optional).
+The bottom menu has four options: **Início**, **Pedidos**, **A cobrar** and **Novo**.
+
+1. **Início (Home)**, `/`: the financial summary (d3 charts). Blank until part 3.
+2. **Pedidos (Orders)**, `/orders`: the order list by day, starting today, with the days of the week on top.
+3. **A cobrar (To collect)**, `/receivables`: customer, order, amount already registered (or none), **Cobrar** button (opens the customer's chat, no text).
+4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.
+5. **Novo pedido (New order)**, `/new-order`: customer, description, date + period, amount already paid (optional).
 6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.
-7. **Dashboard**: d3 charts.
-8. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
+7. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
 
 ## Theme
 
