@@ -1,12 +1,18 @@
 import { z } from 'zod'
 import { ORDER_STATUSES, PERIODS } from './domain'
-import { amountCentsSchema, calendarDateSchema, phoneSchema, requiredText } from './fields'
+import {
+  amountCentsSchema,
+  calendarDateSchema,
+  customerNameSchema,
+  phoneSchema,
+  requiredText,
+} from './fields'
 
 // What a client may send. Objects are strict, so trying to set `status`, `source` or a payment
 // `kind` is an error: the server decides those.
 
 export const newCustomerSchema = z.strictObject({
-  name: requiredText(100),
+  name: customerNameSchema,
   phone: phoneSchema.optional(),
 })
 

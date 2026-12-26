@@ -19,6 +19,7 @@ import {
   integer,
   sqliteTable,
   text,
+  uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
 
@@ -41,15 +42,32 @@ const positiveCents = (column: AnySQLiteColumn): SQL =>
 // IS, unlike =, is false (not NULL) when one side is NULL, and a CHECK only fails on false.
 const calendarDate = (column: AnySQLiteColumn): SQL => sql`${column} IS date(${column})`
 
-export const customers = sqliteTable('customers', {
-  id: id(),
-  name: text('name').notNull(),
-  /** E.164, e.g. +5548999998888 */
-  phone: text('phone').unique(),
-  notes: text('notes'),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-})
+/**
+ * The form in which customer names are compared: "CARLA" and "Carla" are the same name.
+ * SQLite's lower() only knows A-Z, so the accented capitals used in Portuguese are replaced first.
+ * Use it on both sides when looking a customer up by name.
+ */
+export const nameKey = (name: AnySQLiteColumn | string): SQL =>
+  sql`lower(${[...'ÁÀÂÃÉÊÍÓÔÕÚÜÇ'].reduce(
+    (expression, letter) =>
+      sql`replace(${expression}, ${sql.raw(`'${letter}'`)}, ${sql.raw(`'${letter.toLowerCase()}'`)})`,
+    sql`trim(${name})`,
+  )})`
+
+export const customers = sqliteTable(
+  'customers',
+  {
+    id: id(),
+    /** Unique, ignoring case. */
+    name: text('name').notNull(),
+    /** E.164, e.g. +5548999998888 */
+    phone: text('phone').unique(),
+    notes: text('notes'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex('customers_name_unique').on(nameKey(t.name))],
+)
 
 export const orders = sqliteTable(
   'orders',

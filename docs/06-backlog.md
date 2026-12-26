@@ -49,7 +49,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Local D1 + Drizzle: `customers`, `orders`, `order_payments`, `ledger_entries`, `pending_actions`, `processed_messages`
 - [x] Zod schemas in `packages/shared` (orders; cash book and LLM schemas come with parts 3 and 2)
 - [ ] Domain (tested): create order with deposit, register payment, deliver, **complete** (books the sale in the same `db.batch()`), cancel, correct a completed order, reopen
-- [ ] Routes `/api/orders` (list by date/status, create, edit, pay, deliver, complete, cancel, correct, reopen) and `/api/receivables`
+- [ ] Routes `/api/orders` (list by date/status, create, edit, pay, deliver, complete, cancel, correct, reopen) and `/api/receivables`; a repeated customer name or phone returns a clear error
 - [ ] Fictional seed data
 - [ ] **AC:** tests cover every transition; completing creates exactly 1 sale entry with the total received; cancelling never touches the cash book; correcting 180 to 170 leaves R$ 170 in the original month
 

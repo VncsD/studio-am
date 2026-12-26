@@ -16,3 +16,10 @@ export const phoneSchema = z.string().regex(/^\+[1-9]\d{7,14}$/)
 
 /** Required text: trims first, so spaces alone do not count. */
 export const requiredText = (maxLength: number) => z.string().trim().min(1).max(maxLength)
+
+/** Customer names are unique, so stray spaces and different Unicode forms of "é" are evened out. */
+export const customerNameSchema = z
+  .string()
+  .overwrite((name) => name.normalize('NFC').replace(/\s+/g, ' ').trim())
+  .min(1)
+  .max(100)

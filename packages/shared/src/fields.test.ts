@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { amountCentsSchema, calendarDateSchema, phoneSchema, requiredText } from './fields'
+import {
+  amountCentsSchema,
+  calendarDateSchema,
+  customerNameSchema,
+  phoneSchema,
+  requiredText,
+} from './fields'
 
 describe('amountCentsSchema', () => {
   it.each([1, 9000, 18000, 10_000_000])('accepts %i cents', (value) => {
@@ -66,5 +72,19 @@ describe('requiredText', () => {
 
   it.each(['', '   ', '\n\t'])('rejects blank text %j', (value) => {
     expect(requiredText(20).safeParse(value).success).toBe(false)
+  })
+})
+
+describe('customerNameSchema', () => {
+  it.each([
+    ['Carla', 'Carla'],
+    ['  Carla   Souza ', 'Carla Souza'],
+    ['Jose\u0301', 'Jos\u00e9'],
+  ])('turns "%s" into "%s"', (input, expected) => {
+    expect(customerNameSchema.parse(input)).toBe(expected)
+  })
+
+  it.each(['', '   ', 'a'.repeat(101)])('rejects "%s"', (value) => {
+    expect(customerNameSchema.safeParse(value).success).toBe(false)
   })
 })
