@@ -46,7 +46,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ### 0.4 API and database
 - [ ] Hono "hello world" Worker + `wrangler dev`
-- [ ] D1 `dev` + Drizzle: `customers`, `orders`, `order_payments`, `ledger_entries`, `pending_actions`, `processed_messages`
+- [x] Local D1 + Drizzle: `customers`, `orders`, `order_payments`, `ledger_entries`, `pending_actions`, `processed_messages`
 - [ ] Zod schemas in `packages/shared`
 - [ ] Domain (tested): create order with deposit, register payment, deliver, **complete** (books the sale in the same `db.batch()`), cancel, correct a completed order, reopen
 - [ ] Routes `/api/orders` (list by date/status, create, edit, pay, deliver, complete, cancel, correct, reopen) and `/api/receivables`

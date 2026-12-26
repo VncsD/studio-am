@@ -4,3 +4,10 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 send_metrics = false
+
+# Local database for now; the real database_id comes when it is created on Cloudflare.
+[[d1_databases]]
+binding = "DB"
+database_name = "studio-am-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

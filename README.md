@@ -27,6 +27,7 @@ Requires Node 22.19+ and pnpm.
 
 ```sh
 pnpm install
+pnpm db:migrate # creates the local database
 pnpm dev        # web on :5173, API on :8787
 pnpm test
 pnpm lint       # pnpm format fixes what it can

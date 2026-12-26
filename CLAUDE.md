@@ -35,7 +35,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
 - **WhatsApp:** WhatsApp Cloud API (Meta) via `fetch`, no SDK
 - **Auth:** Cloudflare Access (app), phone-number allowlist (bot), secret token (`.ics` feed)
-- **Quality:** Vitest + `@cloudflare/vitest-pool-workers`, Biome
+- **Quality:** Vitest + `@cloudflare/vitest-plugin`, Biome
 - **Deploy:** Workers Builds or GitHub Actions; `dev` and `prod` environments
 
 ## Non-negotiable rules

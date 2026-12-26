@@ -15,12 +15,14 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "db:generate": "pnpm --filter @studio-am/api db:generate",
+    "db:migrate": "pnpm --filter @studio-am/api db:migrate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }
