@@ -79,12 +79,15 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Screen: Pedidos (overdue, today and coming days, with a day filter)
 - [x] Screen: Order details, with cancel
 - [x] Order details actions: register payment, deliver, complete
-- [ ] Screens: **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), New order
-- [ ] Correct or reopen a completed order (app only)
-- [ ] PWA: manifest, icons, install on the iPhone home screen
+- [x] Screens: **A cobrar** (name, phone and amount registered), New order, Edit order
+- [x] Correct or reopen a completed order (app only)
+- [x] Repeated requests never save an order or payment twice
+- [x] PWA: manifest and icons
+- [ ] Install on the iPhone home screen (after the deploy)
+- [ ] Edit a customer, e.g. to add a missing phone
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
 
-### 1.2 Calendar
+### 1.2 Calendar (after 1.3: the iPhone needs a public address to subscribe to)
 - [ ] `GET /calendar/:token.ics`: non-cancelled orders as period blocks, with `VALARM` 48 hours before
 - [ ] Settings screen with the subscribe link
 - [ ] **AC:** a new order shows up in her iPhone Calendar with its alert
@@ -113,6 +116,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `create_order` (text and forwarded): date + **period**; amount = already paid; asks about payment when missing
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
+- [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
 - [ ] Match her answer (text or emoji) to the options of the question, without the LLM
 - [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing
@@ -137,7 +141,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 3.1 Cash book
 - [ ] Domain: manual entries (expenses and other income), reversals, `is_personal` (tested)
 - [ ] Screen: Caixa (Ateliê/Pessoal filter)
-- [ ] Bot intents: `create_expense` (text), `query_receivables` ("quem tá me devendo?")
+- [ ] Bot intent: `create_expense` (text)
 - [ ] **AC:** business profit equals completed sales + other income − business expenses; personal spending shows separately; deposits on open orders never appear in the cash book
 
 ### 3.2 Receipts

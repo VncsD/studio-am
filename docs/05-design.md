@@ -76,7 +76,7 @@ The bottom menu has four options: **Início**, **Pedidos**, **A cobrar** and **N
 
 1. **Início (Home)**, `/`: the financial summary (d3 charts). Blank until part 3.
 2. **Pedidos (Orders)**, `/orders`: the order list by day, starting today, with the days of the week on top.
-3. **A cobrar (To collect)**, `/receivables`: customer, order, amount already registered (or none), **Cobrar** button (opens the customer's chat, no text).
+3. **A cobrar (To collect)**, `/receivables`: customer, order, phone, amount already registered (or none), link to the order. She contacts the customer herself.
 4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.
 5. **Novo pedido (New order)**, `/new-order`: customer, description, date + period, amount already paid (optional).
 6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.

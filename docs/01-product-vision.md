@@ -41,7 +41,7 @@ The user is a pastry chef who serves every customer over WhatsApp (Business acco
 
 ### Customers (lightweight)
 
-- Just **name + phone** (phone is optional but recommended: it is the dedupe key and powers the "Cobrar" button).
+- Just **name + phone** (phone is optional but recommended: it is the dedupe key and shows up in "A cobrar").
 - Created automatically when an order is logged ("pra Carla" → find or create Carla).
 - Editable in the app. CSV import comes later.
 

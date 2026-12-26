@@ -32,6 +32,17 @@ describe('order transitions', () => {
     }
   })
 
+  it('ignores a payment the order already has, so a repeated request never counts twice', () => {
+    const repeated = { ...PAYMENT, id: 'payment-0' }
+    const paid = order('delivered', PAYMENT.amountCents)
+
+    expect(registerPayment(paid, repeated)).toEqual({ status: 'delivered' })
+    expect(deliver(order('open', PAYMENT.amountCents), NOW, repeated).payment).toBeUndefined()
+    const completed = complete(paid, NOW, repeated)
+    expect(completed.payment).toBeUndefined()
+    expect(completed.sale?.amountCents).toBe(PAYMENT.amountCents)
+  })
+
   it('delivers with money still owed, without booking a sale', () => {
     const change = deliver(order('open', 5000), NOW, PAYMENT)
     expect(change).toEqual({

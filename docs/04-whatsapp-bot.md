@@ -34,9 +34,9 @@ bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
 | **`complete_order`** | "Entregue pedido da Carla bolo + 100 docinhos, 90 reais" (90 = paid now) |
 | **`register_payment`** | "Carla pagou os 90 que faltavam" |
 | **`cancel_order`** | "cancela o bolo da Carla de sábado" |
+| **`query_receivables`** | "quem tá me devendo?" |
 | `scan_receipt` | photo of a grocery receipt |
 | `create_expense` | "gastei 85 no mercado, leite condensado e morango" |
-| `query_receivables` | "quem tá me devendo?" |
 | `query_agenda` | "o que tenho essa semana?" |
 | `query_finance` | "quanto vendi em dezembro?" |
 | `help` | "ajuda" / anything not understood |
@@ -144,10 +144,10 @@ bot → ❌ Cancelar pedido?
 "quem tá me devendo?" →
 ```
 💸 A cobrar (2)
-• Carla · Bolo + 100 docinhos · já registrado: R$ 90,00
-• João · Bolo de cenoura · nenhum valor registrado
+• Carla · (00) 90000-0001 · Bolo + 100 docinhos · já registrado: R$ 90,00
+• João · (00) 90000-0002 · Bolo de cenoura · nenhum valor registrado
 ```
-In the app, each row has a **Cobrar** button that just **opens the chat with that customer** in her WhatsApp (`https://wa.me/<phone>`, no prefilled text). She writes in her own words. No API cost.
+Read only, so it needs no confirmation. She contacts each customer herself, in her own words: neither the bot nor the app does it for her (ADR 051). The app shows the same list.
 
 ### Receipt photo (personal vs. business)
 ```

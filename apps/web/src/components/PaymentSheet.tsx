@@ -1,9 +1,11 @@
 import { amountCentsSchema, formatCents, parseCents, saoPauloDate } from '@studio-am/shared'
-import { useId, useRef, useState } from 'react'
-import { type OrderAction, useOrderAction } from '../hooks/useOrderAction'
+import { useId, useState } from 'react'
+import { useOrderAction } from '../hooks/useOrderAction'
+import type { useRequestId } from '../hooks/useRequestId'
 import { ptBR } from '../i18n/pt-BR'
-import { errorMessage, isRefusal } from '../lib/api'
+import { errorMessage, type OrderDetails } from '../lib/api'
 import { Button } from './Button'
+import { Field } from './Field'
 import { Sheet } from './Sheet'
 
 const text = ptBR.orderActions
@@ -18,60 +20,67 @@ const text = ptBR.orderActions
 export type PaymentSheetMode = 'pay' | 'deliver' | 'settle'
 
 interface PaymentSheetProps {
-  id: string
-  receivedCents: number
+  order: OrderDetails
+  /** Lives outside the sheet, so closing and opening it again does not lose the payment's id. */
+  request: ReturnType<typeof useRequestId>
   mode: PaymentSheetMode
   onClose: () => void
 }
 
-export function PaymentSheet({ id, receivedCents, mode, onClose }: PaymentSheetProps) {
+export function PaymentSheet({ order, request, mode, onClose }: PaymentSheetProps) {
+  const { id, receivedCents, payments } = order
   const [amount, setAmount] = useState('')
   const [inputError, setInputError] = useState<string>()
+  const [sentId, setSentId] = useState<string>()
   const inputId = useId()
-  const errorId = useId()
   const orderAction = useOrderAction(id)
-  // `disabled` only takes effect when React draws again, and a second tap can arrive before that. A
-  // ref changes at once, so the same payment is never sent twice.
-  const isSending = useRef(false)
-
-  const send = (action: OrderAction) => {
-    isSending.current = true
-    orderAction.mutate(action, {
-      onSuccess: onClose,
-      onError: (error) => {
-        // The payment may have been saved, and the API would accept it twice. Typing it again makes
-        // her look first. Delivering and completing are safe: the API refuses a repeat.
-        if (action.type === 'pay' && !isRefusal(error)) setAmount('')
-      },
-      onSettled: () => {
-        isSending.current = false
-      },
-    })
-  }
 
   const close = () => {
     // Closing would not stop a request already sent, so she has to see how it ends.
     if (!orderAction.isPending) onClose()
   }
 
-  const submit = (type: OrderAction['type']) => {
-    if (isSending.current) return
+  const submit = (type: 'pay' | 'deliver' | 'complete') => {
     orderAction.reset()
     const isBlank = amount.trim() === ''
     const cents = amountCentsSchema.safeParse(parseCents(amount))
     if (!isBlank && !cents.success) return setInputError(text.invalidAmount)
     const payment = cents.success
-      ? { amountCents: cents.data, paidOn: saoPauloDate(new Date()) }
+      ? {
+          // Only from the amount: with the date, trying again after midnight would be a new payment.
+          id: request.idFor(cents.data),
+          amountCents: cents.data,
+          paidOn: saoPauloDate(new Date()),
+        }
       : null
+    setSentId(payment?.id)
+    const onSuccess = () => {
+      request.forget()
+      onClose()
+    }
 
     if (type === 'pay') {
       if (!payment) return setInputError(text.missingAmount)
-      return send({ type, payment })
+      return orderAction.save({ type, payment }, onSuccess)
     }
     if (type === 'complete' && !payment && receivedCents === 0) {
       return setInputError(text.nothingToComplete)
     }
-    send({ type, payment })
+    orderAction.save({ type, payment }, onSuccess)
+  }
+
+  // The answer was lost, but the order reloaded with the payment in it: everything was saved.
+  if (orderAction.error && payments.some((payment) => payment.id === sentId)) {
+    const done = () => {
+      request.forget()
+      onClose()
+    }
+    return (
+      <Sheet title={text.savedTitle} onClose={done}>
+        <p role="status">{text.registered(formatCents(receivedCents))}</p>
+        <Button onClick={done}>{text.close}</Button>
+      </Sheet>
+    )
   }
 
   const error = inputError ?? (orderAction.error && errorMessage(orderAction.error))
@@ -90,10 +99,11 @@ export function PaymentSheet({ id, receivedCents, mode, onClose }: PaymentSheetP
           if (mode === 'pay') submit('pay')
         }}
       >
-        <div className="flex flex-col gap-2">
-          <label htmlFor={inputId} className="font-semibold text-[15px]">
-            {mode === 'deliver' ? text.receivedNow : text.howMuch}
-          </label>
+        <Field
+          id={inputId}
+          label={mode === 'deliver' ? text.receivedNow : text.howMuch}
+          error={error ?? undefined}
+        >
           <input
             id={inputId}
             value={amount}
@@ -105,15 +115,10 @@ export function PaymentSheet({ id, receivedCents, mode, onClose }: PaymentSheetP
             autoComplete="off"
             placeholder={text.amountPlaceholder}
             aria-invalid={inputError !== undefined}
-            aria-describedby={error ? errorId : undefined}
-            className="min-h-13 rounded-[14px] border-[1.5px] border-border bg-surface px-4 text-base tabular-nums"
+            aria-describedby={error ? `${inputId}-error` : undefined}
+            className="field tabular-nums"
           />
-        </div>
-        {error && (
-          <p id={errorId} role="alert" className="font-semibold text-[15px] text-danger">
-            {error}
-          </p>
-        )}
+        </Field>
         {mode === 'pay' ? (
           <Button type="submit" disabled={orderAction.isPending}>
             {orderAction.isPending ? text.saving : text.save}

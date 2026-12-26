@@ -71,15 +71,21 @@ function requireStatus(order: OrderState, ...allowed: OrderStatus[]) {
 export const receivedCents = (payments: readonly { amountCents: number }[]): number =>
   payments.reduce((sum, { amountCents }) => sum + amountCents, 0)
 
+/** The payment, unless the order already has it: the same request sent again after a lost answer. */
+const unlessRepeated = (order: OrderState, payment?: Payment): Payment | undefined =>
+  order.payments.some(({ id }) => id === payment?.id) ? undefined : payment
+
 /** Money received before the order is closed. It never changes the status. */
 export function registerPayment(order: OrderState, payment: Payment): OrderChange {
+  if (!unlessRepeated(order, payment)) return { status: order.status }
   requireStatus(order, 'open', 'delivered')
   return { status: order.status, payment: { ...payment, kind: 'partial' } }
 }
 
 /** Delivered, but she says money is still owed. */
-export function deliver(order: OrderState, now: Date, payment?: Payment): OrderChange {
+export function deliver(order: OrderState, now: Date, received?: Payment): OrderChange {
   requireStatus(order, 'open')
+  const payment = unlessRepeated(order, received)
   return {
     status: 'delivered',
     deliveredAt: now.toISOString(),
@@ -88,8 +94,9 @@ export function deliver(order: OrderState, now: Date, payment?: Payment): OrderC
 }
 
 /** Delivered and, in her words, fully paid. The only way a sale enters the cash book. */
-export function complete(order: OrderState, now: Date, payment?: Payment): OrderChange {
+export function complete(order: OrderState, now: Date, received?: Payment): OrderChange {
   requireStatus(order, 'open', 'delivered')
+  const payment = unlessRepeated(order, received)
   const amountCents = receivedCents(payment ? [...order.payments, payment] : order.payments)
   if (amountCents === 0) throw new OrderError('nothing_received')
 

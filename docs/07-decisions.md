@@ -11,7 +11,7 @@
 | 005 | 2026-12-26 | **React + Vite + TanStack Router/Query** on the front end | close to the developer's day-job stack, with type-safe routes |
 | 006 | 2026-12-26 | *(superseded by 025)* **Main reminder through an `.ics` feed** in the iPhone Calendar | native alerts, free |
 | 007 | 2026-12-26 | **Append-only cash book** (reversals instead of edits/deletes) | trustworthy history |
-| 008 | 2026-12-26 | **Customer = name + phone** (lightweight, created from orders) | enough, no friction; the phone powers the "Cobrar" button |
+| 008 | 2026-12-26 | **Customer = name + phone** (lightweight, created from orders) | enough, no friction; the phone shows up in "A cobrar" |
 | 009 | 2026-12-26 | **Confirmation required** before saving anything the LLM interpreted | the LLM can get dates and amounts wrong |
 | 010 | 2026-12-26 | **Single user**, no multi-tenancy | simplicity; Cloudflare Access for login |
 | 011 | 2026-12-26 | **Code and docs in English, UI and bot in pt-BR** | standard practice; the glossary bridges the two |
@@ -24,7 +24,7 @@
 | 018 | 2026-12-26 | **Delivery by period** (morning/afternoon/evening), no exact time; `.ics` blocks 08–12 / 13–18 / 18–21 | she always agrees on periods |
 | 019 | 2026-12-26 | **Palette derived from her brand colors** (teal, lavender, peach) with darker text shades for AA; Montserrat + Inter; shadcn/ui | see `05-design.md` |
 | 020 | 2026-12-26 | **Name: studio_am**; **public** GitHub repository (portfolio) | showcase; see "Public repository" below |
-| 021 | 2026-12-26 | **"Cobrar" button only opens the chat** (`wa.me/<phone>`), no prefilled message | she prefers to write in her own words |
+| 021 | 2026-12-26 | ~~"Cobrar" button only opens the chat (`wa.me/<phone>`), no prefilled message~~ Replaced by 051 | she prefers to write in her own words |
 | 022 | 2026-12-26 | **Personal vs. business spending, item by item**: receipt photo → LLM lists items and suggests personal ones → she confirms → separate entries per group; personal spending excluded from profit | she buys for home and business on the same receipt |
 | 023 | 2026-12-26 | **No real logo or business name in the repo**; placeholder mark committed, real brand in git-ignored `brand/`, applied only at deploy | public repo |
 | 024 | 2026-12-26 | **Everything in the repository in English** (README, docs, code, commits) | portfolio aimed at international roles |
@@ -54,6 +54,10 @@
 | 048 | 2026-12-26 | **Home is the financial summary** (blank until part 3); "Agenda" becomes "Pedidos" and takes over today's deliveries, so there is no separate "Hoje" screen | the summary is what the app should open on; one list of orders is enough |
 | 049 | 2026-12-26 | **The bot starts on Meta's free test number**, also for daily use; a number of its own only if a real limit shows up | only two people talk to it, and the test number allows up to 5 recipients; if it stops working, the orders are safe in the database |
 | 050 | 2026-12-26 | **A delivered order with nothing paid can also be cancelled** (extends 017). Cancelled orders are hidden, never deleted | marked as delivered by mistake, it would be stuck in "A cobrar"; many orders are called off before any payment |
+| 051 | 2026-12-26 | **No "Cobrar" button:** the app and the bot list who owes, with name and phone, and she contacts them herself (replaces 021). `query_receivables` moves to part 2 | simplest for now; a read-only answer needs no confirmation |
+| 052 | 2026-12-26 | **The client chooses the id of a new order or payment**, and the API does not save the same id twice | on a bad connection the answer can be lost after saving; trying again would count the money twice |
+| 053 | 2026-12-26 | **No service worker for now**, only a static manifest (instead of vite-plugin-pwa) | installing on the iPhone does not need one, the app is useless without the API, and a cached page could hide the Cloudflare Access login; to be added with web push (part 4) |
+| 054 | 2026-12-26 | **Deploy before the calendar** | the iPhone needs a public address to subscribe to, and she can start using the app sooner |
 
 ## Open questions
 

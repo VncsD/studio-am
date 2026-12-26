@@ -1,5 +1,6 @@
 // The HTTP layer only: input, output and error codes. The order rules are tested in domain/ and db/.
 import { env } from 'cloudflare:workers'
+import { ulid } from 'ulid'
 import { expect, it } from 'vitest'
 import app from '../index'
 
@@ -111,4 +112,15 @@ it('refuses a form submitted by another site', async () => {
   expect(response.status).toBe(403)
   expect(await response.json()).toEqual({ error: 'forbidden' })
   expect(await get(`/api/orders/${id}`)).toMatchObject({ status: 'open' })
+})
+
+it('creates one order when the same request arrives twice', async () => {
+  const id = ulid()
+  const customer = { name: 'Dora Fictícia' }
+  expect(await newOrder({ id, customer, deposit: payment })).toBe(id)
+  expect(await newOrder({ id, customer, deposit: payment })).toBe(id)
+
+  expect(await get(`/api/orders/${id}`)).toMatchObject({ receivedCents: payment.amountCents })
+  const names = (await get<{ name: string }[]>('/api/customers')).map(({ name }) => name)
+  expect(names.filter((name) => name === customer.name)).toHaveLength(1)
 })

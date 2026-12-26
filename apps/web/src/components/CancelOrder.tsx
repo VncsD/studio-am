@@ -1,76 +1,25 @@
-import { formatCents } from '@studio-am/shared'
+import { canCancel, formatCents } from '@studio-am/shared'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
-import { useCancelOrder } from '../hooks/useCancelOrder'
 import { ptBR } from '../i18n/pt-BR'
-import { errorMessage } from '../lib/api'
-import { Button } from './Button'
-import { Sheet } from './Sheet'
+import type { OrderDetails } from '../lib/api'
+import { ConfirmAction } from './ConfirmAction'
 
-interface CancelOrderProps {
-  id: string
-  receivedCents: number
-  /**
-   * A prop, instead of the parent not rendering this at all: if the order changes while the sheet
-   * is open, the sheet must stay to say that nothing was cancelled.
-   */
-  isAllowed: boolean
-}
+const copy = ptBR.cancelOrder
 
-export function CancelOrder({ id, receivedCents, isAllowed }: CancelOrderProps) {
-  const [isConfirming, setIsConfirming] = useState(false)
+export function CancelOrder({ order }: { order: OrderDetails }) {
   const navigate = useNavigate()
-  const cancelOrder = useCancelOrder(id)
-
-  const close = () => {
-    // Closing would not stop a request already sent, so she has to see how it ends.
-    if (cancelOrder.isPending) return
-    setIsConfirming(false)
-    cancelOrder.reset()
-  }
+  const { id, receivedCents } = order
 
   return (
-    <>
-      {isAllowed && (
-        <button
-          type="button"
-          onClick={() => setIsConfirming(true)}
-          className="min-h-11 font-semibold text-[15px] text-danger"
-        >
-          {ptBR.cancelOrder.action}
-        </button>
-      )}
-      {isConfirming && (
-        <Sheet title={ptBR.cancelOrder.title} onClose={close}>
-          <p>
-            {ptBR.cancelOrder.text}
-            {receivedCents > 0 && ` ${ptBR.cancelOrder.paid(formatCents(receivedCents))}`}
-          </p>
-          {cancelOrder.isError && (
-            <p role="alert" className="font-semibold text-[15px] text-danger">
-              {errorMessage(cancelOrder.error)}
-            </p>
-          )}
-          {isAllowed && (
-            <Button
-              variant="danger"
-              // Blocked while the request is running, so a double tap sends it once.
-              disabled={cancelOrder.isPending}
-              onClick={() =>
-                cancelOrder.mutate(undefined, {
-                  // `replace`: going back must not return to a cancelled order.
-                  onSuccess: () => navigate({ to: '/orders', replace: true }),
-                })
-              }
-            >
-              {cancelOrder.isPending ? ptBR.cancelOrder.pending : ptBR.cancelOrder.confirm}
-            </Button>
-          )}
-          <Button variant="secondary" disabled={cancelOrder.isPending} onClick={close}>
-            {ptBR.cancelOrder.dismiss}
-          </Button>
-        </Sheet>
-      )}
-    </>
+    <ConfirmAction
+      id={id}
+      type="cancel"
+      copy={copy}
+      text={receivedCents > 0 ? `${copy.text} ${copy.paid(formatCents(receivedCents))}` : copy.text}
+      isAllowed={canCancel(order)}
+      isDone={order.status === 'cancelled'}
+      // `replace`: going back must not return to a cancelled order.
+      onDone={() => navigate({ to: '/orders', replace: true })}
+    />
   )
 }

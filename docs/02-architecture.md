@@ -39,7 +39,7 @@ The front end (`apps/web`) is served as static assets by the same Worker (or Pag
 | Forms | React Hook Form + Zod | schemas from `packages/shared` |
 | Dates | date-fns + pt-BR locale | |
 | Charts | d3 | financial dashboard |
-| PWA | vite-plugin-pwa | manifest, icons, service worker, push |
+| PWA | static manifest + icons | no service worker for now (ADR 053) |
 
 ### Back end: `apps/api`
 | Piece | Choice | Notes |
@@ -100,9 +100,12 @@ The PWA calls it through Hono RPC (`AppType`). Bodies are validated with the sch
 | `POST /api/orders/:id/payments` | register a payment |
 | `PATCH /api/orders/:id/payments` | correct or remove payments |
 | `POST /api/orders/:id/{deliver,complete,cancel,reopen}` | change the status; `deliver` and `complete` need `payment` (`null` when nothing was received) |
+| `GET /api/customers` | every customer, to choose from in the order form |
 | `GET /api/receivables` | delivered orders, not fully paid |
 
 Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_taken`. The front end turns the code into a pt-BR message.
+
+**Repeated requests:** the client chooses the id (ULID) of a new order or payment. Sent again after a lost answer, the same id is not saved twice (ADR 052).
 
 **Batch reads:** inside `db.batch()`, D1 returns rows as objects, so a join that selects two columns with the same name loses one of them. Use separate queries there.
 

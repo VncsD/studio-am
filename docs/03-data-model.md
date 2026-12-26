@@ -42,7 +42,7 @@
 |---|---|---|
 | id | text PK | |
 | name | text, unique | required; compared ignoring case and extra spaces (accents count: "Julia" ≠ "Júlia"). Two people with the same name need something to tell them apart ("Carla Souza") |
-| phone | text, unique, nullable | E.164 (`+5548999998888`); powers the "Cobrar" button (`https://wa.me/5548999998888`, no text) |
+| phone | text, unique, nullable | E.164 (`+5548999998888`); shown in "A cobrar" |
 | notes | text, nullable | |
 
 ### `orders`
