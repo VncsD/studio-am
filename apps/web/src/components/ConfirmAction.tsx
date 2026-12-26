@@ -44,7 +44,7 @@ export function ConfirmAction(props: ConfirmActionProps) {
         <button
           type="button"
           onClick={() => setIsConfirming(true)}
-          className="min-h-11 font-semibold text-[15px] text-danger"
+          className="min-h-11 font-semibold text-[15px] text-danger md:basis-full"
         >
           {copy.action}
         </button>

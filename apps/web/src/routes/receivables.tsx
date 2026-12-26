@@ -1,14 +1,22 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Outlet, useParams } from '@tanstack/react-router'
 import { ReceivableList } from '../components/ReceivableList'
-import { Screen } from '../components/Screen'
+import { SplitScreen } from '../components/SplitScreen'
 import { ptBR } from '../i18n/pt-BR'
 
 export const Route = createFileRoute('/receivables')({ component: ReceivablesPage })
 
 function ReceivablesPage() {
+  const { orderId } = useParams({ strict: false })
+
   return (
-    <Screen title={ptBR.receivables.title} subtitle={ptBR.receivables.subtitle}>
-      <ReceivableList />
-    </Screen>
+    <SplitScreen
+      title={ptBR.receivables.title}
+      subtitle={ptBR.receivables.subtitle}
+      path="/receivables"
+      isOrderOpen={orderId !== undefined}
+      list={<ReceivableList />}
+    >
+      <Outlet />
+    </SplitScreen>
   )
 }

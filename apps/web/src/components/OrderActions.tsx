@@ -7,7 +7,12 @@ import { CancelOrder } from './CancelOrder'
 import { ConfirmAction } from './ConfirmAction'
 import { PaymentSheet, type PaymentSheetMode } from './PaymentSheet'
 
-export function OrderActions({ order }: { order: OrderDetails }) {
+interface OrderActionsProps {
+  order: OrderDetails
+  listPath: '/orders' | '/receivables'
+}
+
+export function OrderActions({ order, listPath }: OrderActionsProps) {
   const { id, status } = order
   const request = useRequestId()
   // Holds the mode from when the sheet opened. If the order changes meanwhile, the sheet stays as it
@@ -15,17 +20,25 @@ export function OrderActions({ order }: { order: OrderDetails }) {
   const [mode, setMode] = useState<PaymentSheetMode>()
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
       {status === 'open' && (
         <>
-          <Button onClick={() => setMode('deliver')}>{ptBR.orderActions.deliver}</Button>
-          <Button variant="secondary" onClick={() => setMode('pay')}>
+          <Button className="md:grow md:basis-56" onClick={() => setMode('deliver')}>
+            {ptBR.orderActions.deliver}
+          </Button>
+          <Button
+            variant="secondary"
+            className="md:grow md:basis-56"
+            onClick={() => setMode('pay')}
+          >
             {ptBR.orderActions.pay}
           </Button>
         </>
       )}
       {status === 'delivered' && (
-        <Button onClick={() => setMode('settle')}>{ptBR.orderActions.pay}</Button>
+        <Button className="md:grow md:basis-56" onClick={() => setMode('settle')}>
+          {ptBR.orderActions.pay}
+        </Button>
       )}
       {mode && (
         <PaymentSheet
@@ -35,7 +48,7 @@ export function OrderActions({ order }: { order: OrderDetails }) {
           onClose={() => setMode(undefined)}
         />
       )}
-      <CancelOrder order={order} />
+      <CancelOrder order={order} listPath={listPath} />
       <ConfirmAction
         id={id}
         type="reopen"

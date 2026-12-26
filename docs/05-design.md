@@ -72,15 +72,29 @@ Screen headers are a solid `primary` band with a **scalloped lower edge**, like 
 
 ## Screens
 
-The bottom menu has four options: **Início**, **Pedidos**, **A cobrar** and **Novo**.
+The menu has four options: **Início**, **Pedidos**, **A cobrar** and **Novo**.
 
 1. **Início (Home)**, `/`: the financial summary (d3 charts). Blank until part 3.
 2. **Pedidos (Orders)**, `/orders`: the order list by day, starting today, with the days of the week on top.
-3. **A cobrar (To collect)**, `/receivables`: customer, order, phone, amount already registered (or none), link to the order. She contacts the customer herself.
+3. **A cobrar (To collect)**, `/receivables` (an order opened from it is `/receivables/<id>`): customer, order, phone, amount already registered (or none), link to the order. She contacts the customer herself.
 4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.
 5. **Novo pedido (New order)**, `/new-order`: customer, description, date + period, amount already paid (optional).
 6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.
 7. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
+
+## Breakpoints
+
+Mobile first: the base classes are the phone, `md:` and `lg:` change it for wider screens. The private prototype has every screen in the three sizes.
+
+| | Phone | Tablet (`md`, 768px) | Desktop (`lg`, 1024px) |
+|---|---|---|---|
+| Menu | bottom | narrow bar on the left | wide bar on the left, "Novo pedido" as the main button, count of orders to collect |
+| Pedidos, A cobrar | one column | cards in two columns | list on the left, open order on the right |
+| Pedido | its own screen | its own screen | beside the list |
+| Forms | one column | two columns | two columns |
+| Confirmations | bottom sheet | centered window | centered window |
+
+An iPad held sideways is 1024px or more, so it gets the desktop layout.
 
 ## Theme
 

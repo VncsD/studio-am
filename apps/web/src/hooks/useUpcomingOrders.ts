@@ -19,3 +19,9 @@ export function useUpcomingOrders(today: string) {
     },
   })
 }
+
+type UpcomingOrders = NonNullable<ReturnType<typeof useUpcomingOrders>['data']>
+
+/** What the list shows: a single day, or everything (overdue orders included) without one. */
+export const ofDay = (orders: UpcomingOrders, day: string | undefined): UpcomingOrders =>
+  day ? { overdue: [], upcoming: orders.upcoming.filter((order) => order.dueDate === day) } : orders

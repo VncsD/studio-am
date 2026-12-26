@@ -9,7 +9,13 @@ import { OrderActions } from './OrderActions'
 import { OrderPayments } from './OrderPayments'
 import { StatusBadge } from './StatusBadge'
 
-export function OrderDetailsView({ id }: { id: string }) {
+interface OrderDetailsViewProps {
+  id: string
+  /** The list it was opened from. */
+  listPath: '/orders' | '/receivables'
+}
+
+export function OrderDetailsView({ id, listPath }: OrderDetailsViewProps) {
   const { data: order, isPending, error, refetch } = useOrder(id)
 
   if (isPending) return <p className="text-muted-foreground">{ptBR.loading}</p>
@@ -48,7 +54,7 @@ export function OrderDetailsView({ id }: { id: string }) {
         )}
       </section>
       <OrderPayments order={order} />
-      <OrderActions order={order} />
+      <OrderActions order={order} listPath={listPath} />
     </>
   )
 }

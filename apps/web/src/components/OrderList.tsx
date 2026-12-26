@@ -1,4 +1,4 @@
-import { useUpcomingOrders } from '../hooks/useUpcomingOrders'
+import { ofDay, useUpcomingOrders } from '../hooks/useUpcomingOrders'
 import { ptBR } from '../i18n/pt-BR'
 import { dayTitle, shortDay } from '../lib/dates'
 import { LoadError } from './LoadError'
@@ -18,8 +18,7 @@ export function OrderList({ today, day }: OrderListProps) {
   // With data already on screen, a failed refresh keeps showing it.
   if (isError && !data) return <LoadError onRetry={() => refetch()} />
 
-  const orders = day ? data.upcoming.filter((order) => order.dueDate === day) : data.upcoming
-  const overdue = day ? [] : data.overdue
+  const { overdue, upcoming: orders } = ofDay(data, day)
   // The API already sorts by day and period, so the groups come out in order.
   const days = Map.groupBy(orders, (order) => order.dueDate)
 

@@ -25,7 +25,7 @@ export function ReceivableCard({ order }: { order: OrderSummary }) {
           : ptBR.orderActions.nothingRegistered}
       </p>
       <Link
-        to="/orders/$orderId"
+        to="/receivables/$orderId"
         params={{ orderId: order.id }}
         className="grid min-h-13 place-items-center rounded-[14px] border-[1.5px] border-primary font-semibold text-primary-strong"
       >

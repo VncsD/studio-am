@@ -24,6 +24,8 @@ interface OrderFormProps {
   order?: Pick<OrderFormOutput, 'description' | 'dueDate' | 'duePeriod'> & { customer: Customer }
   isPending: boolean
   error: Error | null
+  /** Without saving. */
+  onLeave: () => void
   /** `changed` has the fields that differ from the order being edited. */
   onSubmit: (
     values: OrderFormOutput,
@@ -37,7 +39,7 @@ interface NewCustomer {
   phone?: string
 }
 
-export function OrderForm({ order, isPending, error, onSubmit }: OrderFormProps) {
+export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderFormProps) {
   const id = useId()
   const customers = useCustomers().data ?? (order ? [order.customer] : [])
   // React Hook Form keeps the values in the inputs themselves, so typing does not redraw the whole
@@ -89,7 +91,7 @@ export function OrderForm({ order, isPending, error, onSubmit }: OrderFormProps)
   return (
     <form
       noValidate
-      className="flex flex-col gap-5"
+      className="flex w-full flex-col gap-5 md:mx-auto md:grid md:max-w-200 md:grid-cols-2 md:gap-6 md:rounded-[20px] md:border md:border-border md:bg-surface md:p-8"
       onSubmit={handleSubmit((values) =>
         onSubmit(
           values,
@@ -129,7 +131,10 @@ export function OrderForm({ order, isPending, error, onSubmit }: OrderFormProps)
         )}
         {customer && (
           <p className="text-[15px] text-muted-foreground">
-            {text.knownCustomer(customer.phone && formatPhone(customer.phone))}
+            {text.knownCustomer} ·{' '}
+            <span className="whitespace-nowrap">
+              {customer.phone ? formatPhone(customer.phone) : text.withoutPhone}
+            </span>
           </p>
         )}
       </Field>
@@ -148,6 +153,7 @@ export function OrderForm({ order, isPending, error, onSubmit }: OrderFormProps)
         id={fields.description.input.id}
         label={text.description}
         error={fields.description.error}
+        className="md:col-span-2"
       >
         <textarea
           {...fields.description.input}
@@ -199,10 +205,23 @@ export function OrderForm({ order, isPending, error, onSubmit }: OrderFormProps)
           />
         </Field>
       )}
-      {error && <FieldError>{errorMessage(error)}</FieldError>}
-      <Button type="submit" disabled={isPending}>
-        {isPending ? text.saving : text.save}
-      </Button>
+      <div className="flex flex-col gap-4 md:col-span-2">
+        {error && <FieldError>{errorMessage(error)}</FieldError>}
+        <div className="flex flex-col md:flex-row md:justify-end md:gap-2.5">
+          {/* A phone has the menu or the back button for this. */}
+          <Button
+            variant="secondary"
+            className="hidden md:block"
+            disabled={isPending}
+            onClick={onLeave}
+          >
+            {text.leave}
+          </Button>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? text.saving : text.save}
+          </Button>
+        </div>
+      </div>
     </form>
   )
 }

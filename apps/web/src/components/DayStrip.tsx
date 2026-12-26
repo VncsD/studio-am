@@ -7,7 +7,7 @@ export function DayStrip({ today, selected }: { today: string; selected: string 
   const days = Array.from({ length: 7 }, (_, index) => plusDays(today, index))
 
   return (
-    <nav aria-label={ptBR.orders.days} className="mt-3.5 flex gap-1">
+    <nav aria-label={ptBR.orders.days} className="flex gap-1 md:gap-1.5">
       {days.map((day) => {
         const isSelected = day === selected
         return (
@@ -19,7 +19,7 @@ export function DayStrip({ today, selected }: { today: string; selected: string 
             replace
             aria-label={longDay(day)}
             aria-current={isSelected ? 'date' : undefined}
-            className={`flex min-h-15 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] font-medium text-[13px] ${
+            className={`flex min-h-15 flex-1 flex-col md:w-16 md:flex-none items-center justify-center gap-1 rounded-[14px] font-medium text-[13px] ${
               isSelected ? 'bg-background text-primary-strong' : 'bg-primary-strong text-white'
             }`}
           >

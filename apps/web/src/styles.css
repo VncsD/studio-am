@@ -29,6 +29,10 @@
 }
 
 @layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
   }

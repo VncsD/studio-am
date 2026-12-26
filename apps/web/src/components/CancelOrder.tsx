@@ -6,7 +6,12 @@ import { ConfirmAction } from './ConfirmAction'
 
 const copy = ptBR.cancelOrder
 
-export function CancelOrder({ order }: { order: OrderDetails }) {
+interface CancelOrderProps {
+  order: OrderDetails
+  listPath: '/orders' | '/receivables'
+}
+
+export function CancelOrder({ order, listPath }: CancelOrderProps) {
   const navigate = useNavigate()
   const { id, receivedCents } = order
 
@@ -19,7 +24,7 @@ export function CancelOrder({ order }: { order: OrderDetails }) {
       isAllowed={canCancel(order)}
       isDone={order.status === 'cancelled'}
       // `replace`: going back must not return to a cancelled order.
-      onDone={() => navigate({ to: '/orders', replace: true })}
+      onDone={() => navigate({ to: listPath, replace: true })}
     />
   )
 }

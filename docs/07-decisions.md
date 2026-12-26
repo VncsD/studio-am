@@ -58,6 +58,7 @@
 | 052 | 2026-12-26 | **The client chooses the id of a new order or payment**, and the API does not save the same id twice | on a bad connection the answer can be lost after saving; trying again would count the money twice |
 | 053 | 2026-12-26 | **No service worker for now**, only a static manifest (instead of vite-plugin-pwa) | installing on the iPhone does not need one, the app is useless without the API, and a cached page could hide the Cloudflare Access login; to be added with web push (part 4) |
 | 054 | 2026-12-26 | **Deploy before the calendar** | the iPhone needs a public address to subscribe to, and she can start using the app sooner |
+| 055 | 2026-12-26 | **Responsive: phone, tablet (768px) and desktop (1024px)**, still mobile first. On desktop, an order opens beside its list, and the URL says which one | she may also use a tablet or a computer; going through several orders needs no going back |
 
 ## Open questions
 
