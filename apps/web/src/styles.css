@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/montserrat/latin-600.css";
+@import "@fontsource/montserrat/latin-700.css";
+
+/* Tokens from docs/05-design.md. Each one becomes a set of classes: bg-primary, text-primary… */
+@theme {
+  --color-brand-teal: #58afad;
+  --color-primary: #2e7472;
+  --color-primary-strong: #245b5a;
+  --color-primary-soft: #eaf5f4;
+  --color-brand-lavender: #857bab;
+  --color-lavender-text: #5e548a;
+  --color-lavender-soft: #efedf6;
+  --color-brand-peach: #f2a98d;
+  --color-peach-text: #94401f;
+  --color-peach-soft: #fdf0ea;
+  --color-background: #fffbf7;
+  --color-surface: #ffffff;
+  --color-foreground: #2b2a33;
+  --color-muted-foreground: #6b6875;
+  --color-border: #e8e3de;
+  --color-danger: #b42318;
+
+  --font-sans: "Inter", sans-serif;
+  --font-heading: "Montserrat", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-bold font-heading;
+  }
+}
+
+/* The scalloped lower edge of the screen header, like cake icing. */
+@utility icing {
+  height: 14px;
+  background:
+    radial-gradient(circle at 13px 0, var(--color-primary) 12.5px, transparent 13px) 0 0 / 26px 14px
+    repeat-x;
+}

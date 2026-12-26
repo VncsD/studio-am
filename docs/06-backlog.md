@@ -72,9 +72,10 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 1.1 Order screens
 - [x] Clickable prototype of the five screens (private design canvas)
 - [x] User feedback on the prototype
-- [ ] Vite + React + TanStack Router/Query + Tailwind + shadcn/ui with the tokens from `05-design.md`
-- [ ] Montserrat + Inter (`@fontsource`); pt-BR strings in `src/i18n/pt-BR.ts`
-- [ ] Screens: Hoje, Agenda, **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), Order details, New order
+- [x] App shell: TanStack Router + Tailwind with the tokens from `05-design.md`, bottom menu, blank screens
+- [ ] TanStack Query + Hono RPC client; shadcn/ui with the first component that needs it
+- [x] Montserrat + Inter (`@fontsource`); pt-BR strings in `src/i18n/pt-BR.ts`
+- [ ] Screens: Pedidos, **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), Order details, New order
 - [ ] Correct or reopen a completed order (app only)
 - [ ] PWA: manifest, icons, install on the iPhone home screen
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
@@ -144,7 +145,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] Screen: receipt details with items
 
 ### 3.3 Dashboard (d3)
-- [ ] Prototype of the Caixa and Dashboard screens
+- [ ] Prototype of the Caixa screen and the Início summary
 - [ ] Aggregation endpoints (by month, by category, to collect, deposits on hand)
 - [ ] Charts: completed sales vs. expenses by month, spending by category, profit, to collect, deposits on hand
 - [ ] Orders per month and average ticket (orders are descriptive, so there is no product ranking)
