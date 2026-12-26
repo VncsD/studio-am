@@ -16,6 +16,7 @@ export function EditOrder({ id, onDone }: { id: string; onDone: () => void }) {
       order={order}
       isPending={orderAction.isPending}
       error={orderAction.error}
+      onLeave={onDone}
       onSubmit={(values, customer, changed) => {
         // Only what she changed: the rest may have been edited elsewhere since this screen opened.
         const details = {

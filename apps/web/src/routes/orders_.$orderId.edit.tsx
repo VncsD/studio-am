@@ -3,8 +3,8 @@ import { EditOrder } from '../components/EditOrder'
 import { Screen } from '../components/Screen'
 import { ptBR } from '../i18n/pt-BR'
 
-// The _ after $orderId keeps this a screen of its own, instead of one drawn inside the details.
-export const Route = createFileRoute('/orders/$orderId_/edit')({ component: EditOrderPage })
+// The _ after orders keeps this a screen of its own, instead of one drawn beside the list.
+export const Route = createFileRoute('/orders_/$orderId/edit')({ component: EditOrderPage })
 
 function EditOrderPage() {
   const { orderId } = Route.useParams()
@@ -12,7 +12,7 @@ function EditOrderPage() {
   const canGoBack = useCanGoBack()
 
   return (
-    <Screen title={ptBR.order.edit} canGoBack>
+    <Screen title={ptBR.order.edit} backTo="/orders">
       <EditOrder
         id={orderId}
         onDone={() =>

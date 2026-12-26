@@ -7,7 +7,7 @@ interface SheetProps {
 }
 
 /**
- * A panel over the bottom of the screen. It is a native <dialog>: the browser keeps the focus
+ * A panel over the bottom of the screen on a phone, a window in the middle of it on wider ones. It is a native <dialog>: the browser keeps the focus
  * inside, blocks the rest of the page and closes on Escape. Render it only while it is open.
  */
 export function Sheet({ title, onClose, children }: SheetProps) {
@@ -35,7 +35,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
         event.preventDefault()
         onClose()
       }}
-      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-background px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground backdrop:bg-foreground/55 open:flex"
+      className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-lg flex-col gap-4 rounded-t-3xl md:mb-auto md:max-w-115 md:rounded-3xl md:pb-6 bg-background px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground backdrop:bg-foreground/55 open:flex"
     >
       <h2 id={titleId} ref={titleRef} tabIndex={-1} className="text-[21px] outline-none">
         {title}

@@ -6,12 +6,13 @@ interface FieldProps {
   id: string
   label: string
   error?: string | false
+  className?: string
   children: ReactNode
 }
 
-export function Field({ id, label, error, children }: FieldProps) {
+export function Field({ id, label, error, className = '', children }: FieldProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col gap-2 ${className}`}>
       <label htmlFor={id} className="font-semibold text-[15px]">
         {label}
       </label>

@@ -83,6 +83,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Correct or reopen a completed order (app only)
 - [x] Repeated requests never save an order or payment twice
 - [x] PWA: manifest and icons
+- [x] Tablet and desktop layouts (`05-design.md`, Breakpoints)
 - [ ] Install on the iPhone home screen (after the deploy)
 - [ ] Edit a customer, e.g. to add a missing phone
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone

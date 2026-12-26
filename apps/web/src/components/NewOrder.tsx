@@ -13,6 +13,7 @@ export function NewOrder() {
     <OrderForm
       isPending={isPending}
       error={error}
+      onLeave={() => navigate({ to: '/orders' })}
       onSubmit={(values, customer) => {
         const { description, dueDate, duePeriod, deposit } = values
         save(

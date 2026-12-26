@@ -1,5 +1,6 @@
 /** Every UI string lives here (pt-BR). */
 export const ptBR = {
+  appName: 'studio_am',
   nav: {
     label: 'Principal',
     home: 'Início',
@@ -27,6 +28,7 @@ export const ptBR = {
     received: 'Recebido',
     nothingReceived: 'Nenhum valor registrado.',
     notFound: 'Pedido não encontrado.',
+    none: 'Nenhum pedido para mostrar.',
   },
   orderActions: {
     deliver: 'Marcar como entregue',
@@ -53,8 +55,8 @@ export const ptBR = {
     customer: 'Cliente',
     customerPlaceholder: 'Nome',
     suggestions: 'Clientes já cadastrados',
-    knownCustomer: (phone: string | null) =>
-      phone ? `Cliente já cadastrado · ${phone}` : 'Cliente já cadastrado, sem número.',
+    knownCustomer: 'Cliente já cadastrado',
+    withoutPhone: 'sem número',
     phone: 'WhatsApp (opcional)',
     phonePlaceholder: '(00) 00000-0000',
     description: 'Pedido',
@@ -67,6 +69,7 @@ export const ptBR = {
     yesDeposit: 'Sim',
     deposit: 'Quanto?',
     save: 'Salvar pedido',
+    leave: 'Voltar sem salvar',
     saving: 'Salvando…',
     errors: {
       customerName: 'Informe o nome do cliente.',

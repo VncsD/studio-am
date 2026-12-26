@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NewOrderRouteImport } from './routes/new-order'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ReceivablesRouteImport } from './routes/receivables'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
-import { Route as OrdersOrderIdEditRouteImport } from './routes/orders.$orderId_.edit'
+import { Route as ReceivablesIndexRouteImport } from './routes/receivables.index'
+import { Route as ReceivablesOrderIdRouteImport } from './routes/receivables.$orderId'
+import { Route as OrdersOrderIdEditRouteImport } from './routes/orders_.$orderId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,23 +29,38 @@ const NewOrderRoute = NewOrderRouteImport.update({
   path: '/new-order',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReceivablesRoute = ReceivablesRouteImport.update({
   id: '/receivables',
   path: '/receivables',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
-  id: '/orders/',
-  path: '/orders/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => OrdersRoute,
 } as any)
 const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
-  id: '/orders/$orderId',
-  path: '/orders/$orderId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => OrdersRoute,
+} as any)
+const ReceivablesIndexRoute = ReceivablesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReceivablesRoute,
+} as any)
+const ReceivablesOrderIdRoute = ReceivablesOrderIdRouteImport.update({
+  id: '/$orderId',
+  path: '/$orderId',
+  getParentRoute: () => ReceivablesRoute,
 } as any)
 const OrdersOrderIdEditRoute = OrdersOrderIdEditRouteImport.update({
-  id: '/orders/$orderId_/edit',
+  id: '/orders_/$orderId/edit',
   path: '/orders/$orderId/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
@@ -50,61 +68,74 @@ const OrdersOrderIdEditRoute = OrdersOrderIdEditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/new-order': typeof NewOrderRoute
-  '/receivables': typeof ReceivablesRoute
+  '/orders': typeof OrdersRouteWithChildren
+  '/receivables': typeof ReceivablesRouteWithChildren
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders/': typeof OrdersIndexRoute
+  '/receivables/': typeof ReceivablesIndexRoute
   '/orders/$orderId/edit': typeof OrdersOrderIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/new-order': typeof NewOrderRoute
-  '/receivables': typeof ReceivablesRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders': typeof OrdersIndexRoute
+  '/receivables': typeof ReceivablesIndexRoute
   '/orders/$orderId/edit': typeof OrdersOrderIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/new-order': typeof NewOrderRoute
-  '/receivables': typeof ReceivablesRoute
+  '/orders': typeof OrdersRouteWithChildren
+  '/receivables': typeof ReceivablesRouteWithChildren
   '/orders/$orderId': typeof OrdersOrderIdRoute
+  '/receivables/$orderId': typeof ReceivablesOrderIdRoute
   '/orders/': typeof OrdersIndexRoute
-  '/orders/$orderId_/edit': typeof OrdersOrderIdEditRoute
+  '/receivables/': typeof ReceivablesIndexRoute
+  '/orders_/$orderId/edit': typeof OrdersOrderIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/new-order'
+    | '/orders'
     | '/receivables'
     | '/orders/$orderId'
+    | '/receivables/$orderId'
     | '/orders/'
+    | '/receivables/'
     | '/orders/$orderId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/new-order'
-    | '/receivables'
     | '/orders/$orderId'
+    | '/receivables/$orderId'
     | '/orders'
+    | '/receivables'
     | '/orders/$orderId/edit'
   id:
     | '__root__'
     | '/'
     | '/new-order'
+    | '/orders'
     | '/receivables'
     | '/orders/$orderId'
+    | '/receivables/$orderId'
     | '/orders/'
-    | '/orders/$orderId_/edit'
+    | '/receivables/'
+    | '/orders_/$orderId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NewOrderRoute: typeof NewOrderRoute
-  ReceivablesRoute: typeof ReceivablesRoute
-  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
-  OrdersIndexRoute: typeof OrdersIndexRoute
+  OrdersRoute: typeof OrdersRouteWithChildren
+  ReceivablesRoute: typeof ReceivablesRouteWithChildren
   OrdersOrderIdEditRoute: typeof OrdersOrderIdEditRoute
 }
 
@@ -124,6 +155,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/receivables': {
       id: '/receivables'
       path: '/receivables'
@@ -133,20 +171,34 @@ declare module '@tanstack/react-router' {
     }
     '/orders/': {
       id: '/orders/'
-      path: '/orders'
+      path: '/'
       fullPath: '/orders/'
       preLoaderRoute: typeof OrdersIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof OrdersRoute
     }
     '/orders/$orderId': {
       id: '/orders/$orderId'
-      path: '/orders/$orderId'
+      path: '/$orderId'
       fullPath: '/orders/$orderId'
       preLoaderRoute: typeof OrdersOrderIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof OrdersRoute
     }
-    '/orders/$orderId_/edit': {
-      id: '/orders/$orderId_/edit'
+    '/receivables/': {
+      id: '/receivables/'
+      path: '/'
+      fullPath: '/receivables/'
+      preLoaderRoute: typeof ReceivablesIndexRouteImport
+      parentRoute: typeof ReceivablesRoute
+    }
+    '/receivables/$orderId': {
+      id: '/receivables/$orderId'
+      path: '/$orderId'
+      fullPath: '/receivables/$orderId'
+      preLoaderRoute: typeof ReceivablesOrderIdRouteImport
+      parentRoute: typeof ReceivablesRoute
+    }
+    '/orders_/$orderId/edit': {
+      id: '/orders_/$orderId/edit'
       path: '/orders/$orderId/edit'
       fullPath: '/orders/$orderId/edit'
       preLoaderRoute: typeof OrdersOrderIdEditRouteImport
@@ -155,12 +207,38 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface OrdersRouteChildren {
+  OrdersOrderIdRoute: typeof OrdersOrderIdRoute
+  OrdersIndexRoute: typeof OrdersIndexRoute
+}
+
+const OrdersRouteChildren: OrdersRouteChildren = {
+  OrdersOrderIdRoute: OrdersOrderIdRoute,
+  OrdersIndexRoute: OrdersIndexRoute,
+}
+
+const OrdersRouteWithChildren =
+  OrdersRoute._addFileChildren(OrdersRouteChildren)
+
+interface ReceivablesRouteChildren {
+  ReceivablesOrderIdRoute: typeof ReceivablesOrderIdRoute
+  ReceivablesIndexRoute: typeof ReceivablesIndexRoute
+}
+
+const ReceivablesRouteChildren: ReceivablesRouteChildren = {
+  ReceivablesOrderIdRoute: ReceivablesOrderIdRoute,
+  ReceivablesIndexRoute: ReceivablesIndexRoute,
+}
+
+const ReceivablesRouteWithChildren = ReceivablesRoute._addFileChildren(
+  ReceivablesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NewOrderRoute: NewOrderRoute,
-  ReceivablesRoute: ReceivablesRoute,
-  OrdersOrderIdRoute: OrdersOrderIdRoute,
-  OrdersIndexRoute: OrdersIndexRoute,
+  OrdersRoute: OrdersRouteWithChildren,
+  ReceivablesRoute: ReceivablesRouteWithChildren,
   OrdersOrderIdEditRoute: OrdersOrderIdEditRoute,
 }
 export const routeTree = rootRouteImport

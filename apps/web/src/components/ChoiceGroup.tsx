@@ -17,7 +17,7 @@ export function ChoiceGroup({ label, error, options }: ChoiceGroupProps) {
         {options.map(({ label, ...input }) => (
           <label
             key={label}
-            className="grid min-h-12 flex-1 place-items-center rounded-[14px] border-[1.5px] border-border bg-surface font-semibold text-[15px] text-primary-strong has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="grid min-h-13 flex-1 place-items-center rounded-[14px] border-[1.5px] border-border bg-surface font-semibold text-[15px] text-primary-strong has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input type="radio" className="sr-only" {...input} />
             {label}
