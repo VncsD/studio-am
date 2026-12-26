@@ -2,6 +2,7 @@
 // order as it is and return what must change. Reading and saving live in db/orders.ts.
 import {
   type CorrectPayments,
+  canCancel,
   type ORDER_STATUSES,
   type PAYMENT_KINDS,
   type Payment,
@@ -104,7 +105,9 @@ export function complete(order: OrderState, now: Date, payment?: Payment): Order
 
 /** Payments stay as history. They never reached the cash book, so it is not touched. */
 export function cancel(order: OrderState, now: Date): OrderChange {
-  requireStatus(order, 'open')
+  if (!canCancel({ status: order.status, receivedCents: receivedCents(order.payments) })) {
+    throw new OrderError('invalid_status')
+  }
   return { status: 'cancelled', cancelledAt: now.toISOString() }
 }
 

@@ -53,6 +53,7 @@
 | 047 | 2026-12-26 | **A completed order can be edited** (customer, description, date, period) without touching the cash book | having to reopen it just to fix a typo would move the sale to another month |
 | 048 | 2026-12-26 | **Home is the financial summary** (blank until part 3); "Agenda" becomes "Pedidos" and takes over today's deliveries, so there is no separate "Hoje" screen | the summary is what the app should open on; one list of orders is enough |
 | 049 | 2026-12-26 | **The bot starts on Meta's free test number**, also for daily use; a number of its own only if a real limit shows up | only two people talk to it, and the test number allows up to 5 recipients; if it stops working, the orders are safe in the database |
+| 050 | 2026-12-26 | **A delivered order with nothing paid can also be cancelled** (extends 017). Cancelled orders are hidden, never deleted | marked as delivered by mistake, it would be stuck in "A cobrar"; many orders are called off before any payment |
 
 ## Open questions
 

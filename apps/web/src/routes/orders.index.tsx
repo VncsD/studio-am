@@ -6,7 +6,7 @@ import { Screen } from '../components/Screen'
 import { useToday } from '../hooks/useToday'
 import { ptBR } from '../i18n/pt-BR'
 
-export const Route = createFileRoute('/orders')({
+export const Route = createFileRoute('/orders/')({
   // The selected day lives in the URL (?day=2026-12-27), so it survives leaving and coming back.
   // Anyone can type a URL, hence the validation: an invalid day counts as none.
   // `day` must be returned even when undefined: a missing key would let the raw value through.
