@@ -64,6 +64,7 @@
 | 058 | 2026-12-26 | **No weekly backup yet** (postpones 028) | it is an MVP with one user, and D1 can already go back to any minute of the last 7 days; to be done before the app is relied on every day |
 | 059 | 2026-12-26 | **The calendar shows only customer, order and period**, and alerts only for open orders | the iPhone cannot sign in, so a leaked link must reveal as little as possible; a delivered order needs no reminder |
 | 060 | 2026-12-26 | **Ajustes is a menu option** (extends 048), not a link on Início | Início is for the financial summary only |
+| 061 | 2026-12-26 | **A customer is edited on its own screen**, and the change applies to all of their orders. A phone can be replaced but not removed | an order never overwrites a saved phone (056), so fixing a wrong one needs its own place |
 
 ## Open questions
 

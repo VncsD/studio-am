@@ -10,6 +10,18 @@ export const ptBR = {
     settings: 'Ajustes',
   },
   home: { title: 'Início', empty: 'O resumo financeiro vai aparecer aqui.' },
+  customers: {
+    title: 'Clientes',
+    edit: 'Editar cliente',
+    empty: 'Nenhum cliente ainda. Eles são criados junto com os pedidos.',
+    notFound: 'Cliente não encontrado.',
+    name: 'Nome',
+    phone: 'WhatsApp',
+    everyOrder: 'A mudança vale para todos os pedidos deste cliente.',
+    save: 'Salvar cliente',
+    saving: 'Salvando…',
+    errors: { name: 'Informe o nome do cliente.', phone: 'Informe o número, com DDD.' },
+  },
   settings: {
     title: 'Ajustes',
     calendar: {
@@ -157,7 +169,7 @@ export const ptBR = {
     nothing_received: 'Informe quanto foi pago para finalizar.',
     order_not_found: 'Pedido não encontrado.',
     customer_not_found: 'Cliente não encontrado. Escolha de novo.',
-    customer_name_taken: 'Já existe um cliente com esse nome. Escolha na lista.',
+    customer_name_taken: 'Já existe um cliente com esse nome.',
     customer_phone_taken: 'Esse número já é de outro cliente.',
     customer_phone_required: 'Esse cliente está sem número. Informe o WhatsApp.',
     payment_not_found: 'Um dos valores não existe mais. Confira e tente de novo.',

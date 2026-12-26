@@ -101,6 +101,7 @@ The PWA calls it through Hono RPC (`AppType`). Bodies are validated with the sch
 | `PATCH /api/orders/:id/payments` | correct or remove payments |
 | `POST /api/orders/:id/{deliver,complete,cancel,reopen}` | change the status; `deliver` and `complete` need `payment` (`null` when nothing was received) |
 | `GET /api/customers` | every customer, to choose from in the order form |
+| `PATCH /api/customers/:id` | fix a name or phone |
 | `GET /api/calendar` | path of the calendar feed, for the Settings screen |
 | `GET /api/receivables` | delivered orders, not fully paid |
 

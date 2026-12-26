@@ -84,20 +84,20 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Repeated requests never save an order or payment twice
 - [x] PWA: manifest and icons
 - [x] Tablet and desktop layouts (`05-design.md`, Breakpoints)
-- [ ] Install on the iPhone home screen (after the deploy)
+- [x] Install on the iPhone home screen (after the deploy)
 - [x] Customer autocomplete in the order form; a new customer needs a phone
-- [ ] Edit a customer, e.g. to add a missing phone
+- [x] Customer list, and editing a name or phone
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
 
 ### 1.2 Calendar (after 1.3: the iPhone needs a public address to subscribe to)
 - [x] `GET /calendar/:token.ics`: non-cancelled orders as period blocks, with `VALARM` 48 hours before
 - [x] Settings screen with the subscribe link
-- [ ] **AC:** a new order shows up in her iPhone Calendar with its alert
+- [x] **AC:** a new order shows up in her iPhone Calendar with its alert
 
 ### 1.3 Deploy
 - [x] Cloudflare Access in front of the app; the API checks the login too
 - [x] `prod` environment (D1, secrets, real brand from `brand/`)
-- [ ] `/calendar/*` reachable without the Access login
+- [x] `/calendar/*` reachable without the Access login
 - [ ] Weekly D1 backup to R2 (postponed, ADR 058)
 - [ ] Automatic deploy from `main`
 - [ ] **AC:** she uses it in production for one week

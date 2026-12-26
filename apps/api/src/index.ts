@@ -3,10 +3,10 @@ import { csrf } from 'hono/csrf'
 import { HTTPException } from 'hono/http-exception'
 import { requireAccess } from './access'
 import { createDb } from './db/client'
-import { listCustomers } from './db/customers'
 import { listOrders } from './db/orders'
 import { OrderError, type OrderErrorCode } from './domain/orders'
 import { calendarFeed, calendarRoutes } from './routes/calendar'
+import { customerRoutes } from './routes/customers'
 import { orderRoutes } from './routes/orders'
 
 const ERROR_STATUS = {
@@ -30,7 +30,7 @@ const app = new Hono<{ Bindings: Env }>()
   .route('/api/orders', orderRoutes)
   .route('/api/calendar', calendarRoutes)
   .route('/calendar', calendarFeed)
-  .get('/api/customers', async (c) => c.json(await listCustomers(createDb(c.env.DB)), 200))
+  .route('/api/customers', customerRoutes)
   // Collections: delivered and not fully paid. Only what was received, never a balance.
   .get('/api/receivables', async (c) =>
     c.json(await listOrders(createDb(c.env.DB), { status: 'delivered' }), 200),

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import { BackButton } from './BackButton'
+import { BackButton, type BackPath } from './BackButton'
 
 export interface ScreenHeaderProps {
   title: string
   subtitle?: string
   /** Shows a back button beside the title. Opened from a link, it goes to this path. */
-  backTo?: '/orders' | '/receivables'
+  backTo?: BackPath
   /** Extra content: below the title on a phone, beside it on wider screens. */
   children?: ReactNode
 }

@@ -1,20 +1,13 @@
 import type { CreateOrder, ListOrders, OrderCustomer, SOURCES } from '@studio-am/shared'
 import { and, asc, eq, gte, isNull, lte, ne, sql } from 'drizzle-orm'
-import type { BatchItem } from 'drizzle-orm/batch'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
-import { type OrderChange, OrderError, type OrderErrorCode } from '../domain/orders'
+import { type OrderChange, OrderError } from '../domain/orders'
 import type { Db } from './client'
+import { CUSTOMER_ERRORS, saveAll, type Write } from './save'
 import { customers, ledgerEntries, orderPayments, orders } from './schema'
 
 type Source = (typeof SOURCES)[number]
-type Write = BatchItem<'sqlite'>
-
-const CUSTOMER_ERRORS = {
-  customers_name_unique: 'customer_name_taken',
-  'customers.phone': 'customer_phone_taken',
-  'FOREIGN KEY': 'customer_not_found',
-} satisfies Record<string, OrderErrorCode>
 
 /** The id to store in the order, plus what to save about the customer: a new one or a missing phone. */
 async function resolveCustomer(
@@ -114,7 +107,8 @@ export const listCalendarOrders = (db: Db) =>
       dueDate: orders.dueDate,
       duePeriod: orders.duePeriod,
       status: orders.status,
-      updatedAt: orders.updatedAt,
+      // A new customer name also changes the event.
+      updatedAt: sql<string>`max(${orders.updatedAt}, ${customers.updatedAt})`,
     })
     .from(orders)
     .innerJoin(customers, eq(customers.id, orders.customerId))
@@ -211,21 +205,4 @@ export async function changeOrder(
     ...CUSTOMER_ERRORS,
     'NOT NULL constraint failed: orders.status': 'conflict',
   })
-}
-
-/** Saves everything or nothing. Constraint errors we expect become an OrderError. */
-async function saveAll(db: Db, writes: Write[], codes: Record<string, OrderErrorCode>) {
-  const [first, ...rest] = writes
-  if (!first) return
-  try {
-    await db.batch([first, ...rest])
-  } catch (error) {
-    // Drizzle may wrap the D1 error, so the constraint can be in `cause`.
-    for (let e: unknown = error; e instanceof Error; e = e.cause) {
-      for (const [text, code] of Object.entries(codes)) {
-        if (e.message.includes(text)) throw new OrderError(code)
-      }
-    }
-    throw error
-  }
 }
