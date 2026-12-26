@@ -167,7 +167,11 @@ There is no order total and no balance: the system stores only what she reports.
 
 ## Transition rules
 
-**Complete** (`→ completed`): when the order is delivered and **she confirms it is fully paid**. The system never infers this from amounts. Requires `received > 0`. In one atomic `db.batch()`:
+**Register a payment** (`open` or `delivered`): recorded as `partial`; the status does not change. A payment made when the order is logged is the `deposit`, and one made while completing is the `final`.
+
+Every write to an order or its payments also updates the order row, checking that it has not changed since it was read (ADR 044).
+
+**Complete** (`→ completed`): when the order is delivered and **she confirms it is fully paid**. From `open`, it is marked as delivered at the same moment. The system never infers this from amounts. Requires `received > 0`. In one atomic `db.batch()`:
 1. `status = completed`, `completed_at = now`;
 2. create **one** `ledger_entry`: `income`, `kind = sale`, `category = sale`, `amount = received`, `order_id`, `occurred_on = completion date`.
 
