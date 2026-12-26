@@ -172,7 +172,7 @@ There is no order total and no balance: the system stores only what she reports.
 2. create **one** `ledger_entry`: `income`, `kind = sale`, `category = sale`, `amount = received`, `order_id`, `occurred_on = completion date`.
 
 **Correct a completed order** (app only): she edits the amount received and saves. The order stays `completed`. In one atomic `db.batch()`:
-1. update `order_payments` to the correct amounts;
+1. update `order_payments` to the correct amounts (a payment registered by mistake can be removed, but `received` must stay above zero);
 2. create a `reversal` of the current sale entry;
 3. create a new `sale` entry with the new `received` and the **same `occurred_on`** as the original.
 

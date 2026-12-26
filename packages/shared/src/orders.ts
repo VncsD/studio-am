@@ -1,0 +1,88 @@
+import { z } from 'zod'
+import { ORDER_STATUSES, PERIODS } from './domain'
+import { amountCentsSchema, calendarDateSchema, phoneSchema, requiredText } from './fields'
+
+// What a client may send. Objects are strict, so trying to set `status`, `source` or a payment
+// `kind` is an error: the server decides those.
+
+export const newCustomerSchema = z.strictObject({
+  name: requiredText(100),
+  phone: phoneSchema.optional(),
+})
+
+/** Either a customer that already exists or the data to create one with the order. */
+export const orderCustomerSchema = z.union([z.strictObject({ id: z.ulid() }), newCustomerSchema])
+
+export const paymentSchema = z.strictObject({
+  amountCents: amountCentsSchema,
+  paidOn: calendarDateSchema,
+})
+
+const orderFields = {
+  customer: orderCustomerSchema,
+  description: requiredText(500),
+  dueDate: calendarDateSchema,
+  duePeriod: z.enum(PERIODS),
+}
+
+export const createOrderSchema = z.strictObject({
+  ...orderFields,
+  /** Left out when nothing was paid yet. */
+  deposit: paymentSchema.optional(),
+})
+
+export const updateOrderSchema = z
+  .strictObject(orderFields)
+  .partial()
+  .refine((changes) => Object.values(changes).some((value) => value !== undefined), {
+    error: 'Expected at least one change',
+  })
+
+/** For both "deliver" and "complete": she may receive money at that moment, or not. */
+export const closeOrderSchema = z.strictObject({
+  payment: paymentSchema.optional(),
+})
+
+/** A payment gets a new amount (and maybe a new date) or is removed, e.g. when registered twice. */
+const paymentCorrectionSchema = z.union([
+  z.strictObject({
+    id: z.ulid(),
+    amountCents: amountCentsSchema,
+    paidOn: calendarDateSchema.optional(),
+  }),
+  z.strictObject({ id: z.ulid(), remove: z.literal(true) }),
+])
+
+/**
+ * Payments left out stay as they are: removing one is always explicit, so an outdated screen cannot
+ * erase a payment it never showed.
+ */
+export const correctPaymentsSchema = z.strictObject({
+  payments: z
+    .array(paymentCorrectionSchema)
+    .min(1)
+    .refine((payments) => new Set(payments.map(({ id }) => id)).size === payments.length, {
+      error: 'Each payment can appear only once',
+    }),
+})
+
+/** Query string of the order list. Both dates are inclusive and refer to the due date. */
+export const listOrdersSchema = z
+  .strictObject({
+    from: calendarDateSchema.optional(),
+    to: calendarDateSchema.optional(),
+    status: z.enum(ORDER_STATUSES).optional(),
+  })
+  // YYYY-MM-DD sorts alphabetically in date order, so comparing strings is enough.
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    error: '`from` must not be after `to`',
+    path: ['to'],
+  })
+
+export type OrderCustomer = z.infer<typeof orderCustomerSchema>
+export type Payment = z.infer<typeof paymentSchema>
+export type CreateOrder = z.infer<typeof createOrderSchema>
+export type UpdateOrder = z.infer<typeof updateOrderSchema>
+export type CloseOrder = z.infer<typeof closeOrderSchema>
+export type CorrectPayments = z.infer<typeof correctPaymentsSchema>
+export type ListOrders = z.infer<typeof listOrdersSchema>
