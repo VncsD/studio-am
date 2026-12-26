@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Calendar, CircleDollarSign, House, Plus } from 'lucide-react'
+import { Calendar, CircleDollarSign, House, Plus, Settings } from 'lucide-react'
 import { useReceivables } from '../hooks/useReceivables'
 import { ptBR } from '../i18n/pt-BR'
 
@@ -11,6 +11,7 @@ const items = [
 
 const itemClass =
   'flex min-h-15 flex-1 flex-col items-center justify-center gap-1 rounded-xl font-semibold text-[13px] text-muted-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-strong md:min-h-17 md:w-full md:flex-none lg:flex-row'
+const sidebarItemClass = 'lg:min-h-12 lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px]'
 
 /**
  * On a phone, at the bottom, within reach of the thumb. On a tablet, a narrow bar on the left. On
@@ -38,7 +39,7 @@ export function MainNav() {
           key={to}
           to={to}
           activeOptions={{ exact: to === '/' }}
-          className={`${itemClass} lg:min-h-12 lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px]`}
+          className={`${itemClass} ${sidebarItemClass}`}
         >
           <Icon aria-hidden="true" />
           {label}
@@ -56,6 +57,10 @@ export function MainNav() {
         <Plus aria-hidden="true" />
         <span className="lg:hidden">{ptBR.nav.newOrder}</span>
         <span className="hidden lg:inline">{ptBR.newOrder.title}</span>
+      </Link>
+      <Link to="/settings" className={`${itemClass} ${sidebarItemClass}`}>
+        <Settings aria-hidden="true" />
+        {ptBR.nav.settings}
       </Link>
     </nav>
   )
