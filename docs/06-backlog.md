@@ -59,7 +59,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] Hono "hello world" Worker + `wrangler dev`
 - [x] Local D1 + Drizzle: `customers`, `orders`, `order_payments`, `ledger_entries`, `pending_actions`, `processed_messages`
 - [x] Zod schemas in `packages/shared` (orders; cash book and LLM schemas come with parts 3 and 2)
-- [ ] Domain (tested): create order with deposit, register payment, deliver, **complete** (books the sale in the same `db.batch()`), cancel, correct a completed order, reopen
+- [x] Domain, main flow (tested): create order with deposit, register payment, deliver, **complete** (books the sale in the same `db.batch()`), cancel
+- [ ] Domain, corrections (tested): correct a completed order, reopen, edit order details
 - [ ] Routes `/api/orders` (list by date/status, create, edit, pay, deliver, complete, cancel, correct, reopen) and `/api/receivables`; a repeated customer name or phone returns a clear error
 - [ ] Fictional seed data
 - [ ] **AC:** tests cover every transition; completing creates exactly 1 sale entry with the total received; cancelling never touches the cash book; correcting 180 to 170 leaves R$ 170 in the original month
@@ -98,7 +99,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 2.1 WhatsApp webhook
 - [ ] `GET /webhook/whatsapp` (Meta verification)
 - [ ] `POST /webhook/whatsapp`: signature, allowlist, dedupe, enqueue, `200`
-- [ ] `lib/whatsapp.ts`: send text and reply buttons
+- [ ] `lib/whatsapp.ts`: send text
 - [ ] Local tunnel (`cloudflared`) to test with the test number
 - [ ] **AC:** a message sent to the test number reaches the queue consumer
 
@@ -107,7 +108,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `create_order` (text and forwarded): date + **period**; amount = already paid; asks about payment when missing
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
-- [ ] Period question with buttons when missing
+- [ ] Match her answer (text or emoji) to the options of the question, without the LLM
+- [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
+- [ ] Period question when missing
 - [ ] Pending-action flow: summary + Confirm/Edit/Cancel
 - [ ] Cost guards from `08-setup-and-costs.md`: `max_tokens`, low effort, daily call cap, usage log
 - [ ] Fictional message fixtures + parser regression test (run by hand, never in CI)
@@ -135,7 +138,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 3.2 Receipts
 - [ ] `receipts` and `receipt_items` tables; R2 for photos
 - [ ] **Receipt photo:** vision extraction (store, date, total, items) + personal-item suggestions
-- [ ] Bot flow: numbered list → she marks personal items ([Os sugeridos] [Nenhum] [Todos] or numbers) → business × personal summary → confirm
+- [ ] Bot flow: numbered list → she marks personal items ("os sugeridos", "nenhum", "todos" or numbers) → business × personal summary → confirm
 - [ ] Group items by (personal, category) into entries; reconcile against the receipt total
 - [ ] Receipt fixtures: **made-up or fully anonymized** images only
 - [ ] Screen: receipt details with items
