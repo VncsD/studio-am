@@ -10,6 +10,14 @@
 4. **Ask only when ambiguous.** If the date is missing or several orders match, ask only for what is missing.
 5. **Never assume money.** The bot always asks about payment when an order is logged and when it is closed, unless the message already says it. It never estimates a total or a balance.
 
+## Answering the bot
+
+There are no WhatsApp buttons. Each question lists its options at the end of the message, and she answers with **the text or the emoji** of one of them ("confirmar" or ✅).
+
+- **The code matches the answer, not the LLM**, ignoring case and spaces around it.
+- **`editar`:** the bot asks what to change, she writes it, and the bot shows the new summary with the options again.
+- **Anything else never counts as a confirmation.** The bot repeats the options.
+
 ## Intents (first bot release in bold)
 
 | Intent | Example message |
@@ -28,7 +36,7 @@
 
 ## Periods
 
-She never agrees on exact times, only **periods**: `manhã`, `tarde`, `noite`. The LLM extracts date + period ("sábado à tarde"). If the period is missing, the bot asks with 3 buttons: **[Manhã] [Tarde] [Noite]**.
+She never agrees on exact times, only **periods**: `manhã`, `tarde`, `noite`. The LLM extracts date + period ("sábado à tarde"). If the period is missing, the bot asks for it, with the options `manhã`, `tarde` and `noite`.
 
 ## Flows
 
@@ -40,18 +48,25 @@ bot → 🎂 Novo pedido
       • Carla
       • sáb, 27/12 · tarde
       • Já pago: R$ 90,00
-      [✅ Confirmar] [✏️ Corrigir] [❌ Cancelar]
+
+      Responda:
+      ✅ confirmar
+      ✏️ editar
+      ❌ cancelar
 ```
 - On confirm: creates the order (`open`) and, if something was paid, a `deposit` payment of R$ 90 **on the order**. **Nothing goes to the cash book yet.**
 - No amount in the message → the bot asks before the summary:
 ```
 bot → Já tem algum valor pago desse pedido?
-      [Sim] [Ainda não]
+
+      Responda:
+      ✅ sim
+      ❌ ainda não
 ```
-  **Sim** → she types the amount. **Ainda não** → the summary says *"Nenhum valor pago"*.
+  **sim** → she types the amount. **ainda não** → the summary says *"Nenhum valor pago"*.
 - "pagou tudo, 180" → records R$ 180. She still confirms full payment when closing.
 
-- A name already registered means **that customer**: no new one is created. If it is someone else, she uses **Corrigir** and gives a different name ("Carla Souza").
+- A name already registered means **that customer**: no new one is created. If it is someone else, she answers **editar** and gives a different name ("Carla Souza").
 
 ### Close an order with an amount
 ```
@@ -62,10 +77,14 @@ bot → 📦 Pedido entregue
       • Recebido agora: R$ 90,00
       • Soma: R$ 180,00
       Ficou tudo pago?
-      [✅ Sim, finalizar] [⏳ Ainda falta] [✏️ Corrigir]
+
+      Responda:
+      ✅ sim, finalizar
+      ⏳ ainda falta
+      ✏️ editar
 ```
-- **Sim, finalizar** → records the payment and **completes** (a R$ 180 sale enters the cash book).
-- **Ainda falta** → records the payment; the order becomes `delivered` (**to collect**).
+- **sim, finalizar** → records the payment and **completes** (a R$ 180 sale enters the cash book).
+- **ainda falta** → records the payment; the order becomes `delivered` (**to collect**).
 - If the customer has several open orders, the bot asks which one ("1) sáb 27/12 bolo + docinhos · 2) …").
 
 ### Close an order without an amount
@@ -74,11 +93,15 @@ her → "Entregue pedido da Carla"
 bot → 📦 Pedido da Carla entregue.
       Já registrado: R$ 90,00.
       Recebeu mais algum valor?
-      [💰 Sim] [✅ Já estava pago] [⏳ Vai pagar depois]
+
+      Responda:
+      💰 sim
+      ✅ já estava pago
+      ⏳ vai pagar depois
 ```
-- **Sim** → she types the amount, then the "Ficou tudo pago?" summary above.
-- **Já estava pago** → **completes** with the registered amount. If nothing is registered, the bot asks how much was paid.
-- **Vai pagar depois** → `delivered`, lands in **to collect**.
+- **sim** → she types the amount, then the "Ficou tudo pago?" summary above.
+- **já estava pago** → **completes** with the registered amount. If nothing is registered, the bot asks how much was paid.
+- **vai pagar depois** → `delivered`, lands in **to collect**.
 
 ### Register a payment
 "Carla pagou os 90" → the bot shows the payment and the new sum. For a delivered order it also asks *"Ficou tudo pago?"*; yes → **completed** and the sale is booked.
@@ -104,7 +127,10 @@ her → "cancela o bolo da Carla de sábado"
 bot → ❌ Cancelar pedido?
       • Bolo + 100 docinhos · Carla · sáb, 27/12
       • O sinal de R$ 90,00 será desconsiderado (não entra no caixa)
-      [Sim, cancelar] [Não]
+
+      Responda:
+      ✅ sim, cancelar
+      ❌ não
 ```
 
 ### Who owes me
@@ -127,14 +153,18 @@ bot → 🧾 Mercado · 26/12 · total R$ 142,30
       5. Shampoo .................... R$ 18,90  (pessoal?)
       …
       Quais itens são *pessoais*? Responda os números (ex.: 3, 5).
-      [Os sugeridos] [Nenhum] [Todos]
+      Ou responda: os sugeridos, nenhum ou todos.
 her → "3, 5 e 8"
 bot → Resumo
       • Ateliê: R$ 98,40 (insumos R$ 82,50 · embalagem R$ 15,90)
       • Pessoal: R$ 43,90
-      [✅ Confirmar] [✏️ Corrigir] [❌ Cancelar]
+
+      Responda:
+      ✅ confirmar
+      ✏️ editar
+      ❌ cancelar
 ```
-- The LLM **suggests** personal items (marked "pessoal?"), but she decides. **[Os sugeridos]** accepts the suggestion in one tap.
+- The LLM **suggests** personal items (marked "pessoal?"), but she decides. **os sugeridos** accepts the suggestion.
 - She can also answer in free text ("o shampoo e o detergente").
 - If the items don't add up to the receipt total, the bot shows the difference before the summary.
 - Blurry or cropped photo → the bot asks for another one.

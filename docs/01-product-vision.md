@@ -49,7 +49,7 @@ The user is a pastry chef who serves every customer over WhatsApp (Business acco
 
 ### Log an order via WhatsApp
 1. She sends: *"Carla, bolo + 100 docinhos, sábado à tarde, 90 reais"*. The amount is what has **already been paid**. If she doesn't mention one, the bot asks whether anything has been paid.
-2. The bot replies with a summary (already paid: R$ 90) and **Confirm / Edit / Cancel** buttons.
+2. The bot replies with a summary (already paid: R$ 90) and the options **confirm / edit / cancel**, which she answers by text or emoji.
 3. On confirm: the order is created (**open**), the customer is created if new, and the payment, if any, is recorded **on the order**.
 4. The order shows up in the agenda and in the `.ics` feed.
 

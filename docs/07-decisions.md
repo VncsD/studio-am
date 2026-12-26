@@ -47,10 +47,13 @@
 | 041 | 2026-12-26 | **Order payments can be removed when correcting**, always explicitly; amounts are capped at R$ 100.000,00 | a payment registered twice had no honest fix; the cap catches extra zeros before they reach the append-only cash book |
 | 042 | 2026-12-26 | **Customer names are unique**, ignoring case and extra spaces, enforced by the database | the bot finds customers by name, so "Carla" must mean one person and never be registered twice by accident |
 | 043 | 2026-12-26 | **Fewer, sharper tests:** `tester` only for money, status, security and parsing behavior, around 10 cases per task; one example per way of failing | the suite passed 300 tests before the first business rule, mostly the same rule with different values |
+| 044 | 2026-12-26 | **Order writes fail if the order changed since it was read**: the status update checks `updated_at` and yields `NULL` on a mismatch, which rolls back the whole `db.batch()` | D1 has no interactive transactions; without it, a double tap on "Finalizar" could book the same sale twice |
+| 045 | 2026-12-26 | **No WhatsApp buttons:** each bot question lists its options, and she answers with the text or the emoji of one of them; the code matches it, not the LLM | closer to how she already chats; an unclear answer never saves anything |
 
 ## Open questions
 
 ### Technical
+- [ ] **Two questions waiting at once** (she sends a second order before answering the first): which one does "confirmar" answer? Decide in part 2.
 - [ ] **Dedicated number** (new SIM) for the bot in production?
 
 ## Public repository

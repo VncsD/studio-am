@@ -94,7 +94,7 @@ studio-am/
 3. It enqueues the message and returns `200` immediately.
 4. The queue consumer:
    - if it is a reply to a pending confirmation → executes or discards it;
-   - otherwise → calls the LLM with the intent schemas → stores a **pending action** in D1 → sends the summary with buttons.
+   - otherwise → calls the LLM with the intent schemas → stores a **pending action** in D1 → sends the summary with the options she can answer.
 5. **Idempotency** comes from Meta's `message.id` (duplicates are ignored).
 
 `GET /webhook/whatsapp` answers Meta's verification challenge (`hub.verify_token`).
