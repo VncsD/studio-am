@@ -25,7 +25,7 @@
                    backups)     (parsing, vision)
 ```
 
-The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*` and `/calendar/*` run the Worker; any other path is a file, or `index.html`.
+The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*`, `/calendar/*` and `/webhook/*` run the Worker; any other path is a file, or `index.html`.
 
 ## Stack
 
@@ -114,12 +114,12 @@ Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_take
 ## WhatsApp webhook flow
 
 1. Meta calls `POST /webhook/whatsapp`.
-2. The Worker verifies `X-Hub-Signature-256` and checks the sender against the allowlist.
-3. It enqueues the message and returns `200` immediately.
+2. The Worker verifies `X-Hub-Signature-256` (`401` if wrong, or if the secret is not set) and drops whoever is not in the allowlist, with a `200`: they get no answer.
+3. It enqueues the message and returns `200` immediately. If the queue fails, the error makes Meta try again.
 4. The queue consumer:
    - if it is a reply to a pending confirmation → executes or discards it;
    - otherwise → calls the LLM with the intent schemas → stores a **pending action** in D1 → sends the summary with the options she can answer.
-5. **Idempotency** comes from Meta's `message.id` (duplicates are ignored).
+5. **Idempotency** comes from Meta's `message.id`: the consumer skips an id already in `processed_messages`, and stores it only after handling the message, so a failure is tried again, for about 2 hours. After that the message is lost, with an error in the logs. One message is handled at a time, but **the order is not guaranteed**: one that failed can be overtaken by the next.
 
 `GET /webhook/whatsapp` answers Meta's verification challenge (`hub.verify_token`).
 
@@ -160,17 +160,17 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
   - The API also checks the signature of that login on every request (`src/access.ts`). If Access is off or not configured, it answers `401` instead of showing her customers.
   - When the login expires, Access answers `401` to the app, which asks her to open it again.
 - **Public paths:** `/webhook/*` and `/calendar/*` must stay outside the Access login, because Meta and the iPhone Calendar cannot sign in. They have their own protection (signature and secret token).
-- **Bot:** phone allowlist (`prod`: hers only; `dev`: the developer's + Meta's test number).
+- **Bot:** allowlist (`WHATSAPP_ALLOWLIST`: hers and the developer's). It takes phones or WhatsApp user ids, because someone with a WhatsApp username may arrive without the phone. The extra 9 of Brazilian mobiles is optional.
 - **Webhook:** HMAC signature check with Meta's App Secret.
 - **`.ics` feed:** `/calendar/<ICS_TOKEN>.ics`. A wrong or missing token gets `404`, and so does everything while `ICS_TOKEN` is not set or has fewer than 32 characters. Production does not log requests, nor errors of this path, because the address is the secret. To rotate it, change the secret and subscribe again.
-- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
+- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ALLOWLIST`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
 
 | | dev | prod |
 |---|---|---|
 | Bot number | Meta test number | Meta test number (ADR 049) |
-| Allowlist | developer | the user |
+| Allowlist | developer | the user and the developer |
 | Database | D1 `studio-am-dev` | D1 `studio-am-prod` |
 | Brand | placeholder | real logo from `brand/` |
 | Login | none (`ACCESS = "off"`) | Cloudflare Access |

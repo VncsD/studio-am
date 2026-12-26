@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers'
 import { ulid } from 'ulid'
 import { expect, it } from 'vitest'
-import app from '../index'
+import { app } from '../app'
 
 const send = (method: string, path: string, body?: unknown) =>
   app.request(
