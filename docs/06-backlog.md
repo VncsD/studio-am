@@ -77,7 +77,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] shadcn/ui with the first component that needs it
 - [x] Montserrat + Inter (`@fontsource`); pt-BR strings in `src/i18n/pt-BR.ts`
 - [x] Screen: Pedidos (overdue, today and coming days, with a day filter)
-- [ ] Screens: **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), Order details, New order
+- [x] Screen: Order details, with cancel
+- [ ] Order details actions: register payment, deliver, complete
+- [ ] Screens: **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), New order
 - [ ] Correct or reopen a completed order (app only)
 - [ ] PWA: manifest, icons, install on the iPhone home screen
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone

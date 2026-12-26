@@ -80,6 +80,11 @@ describe('order transitions', () => {
     })
   })
 
+  it('cancels a delivered order only when nothing was paid', () => {
+    expect(cancel(order('delivered'), NOW).status).toBe('cancelled')
+    expect(() => cancel(order('delivered', 5000), NOW)).toThrow(new OrderError('invalid_status'))
+  })
+
   it('edits a completed order without touching the cash book', () => {
     const details = { description: 'Torta fictícia' }
     expect(edit(order('completed', 5000), details)).toEqual({ status: 'completed', details })

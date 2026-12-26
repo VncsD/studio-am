@@ -88,6 +88,16 @@ export const listOrdersSchema = z
     path: ['to'],
   })
 
+/**
+ * Open orders, plus delivered ones with nothing paid: marked by mistake, or never going to be paid.
+ * Shared so that the app only offers what the API accepts.
+ */
+export const canCancel = (order: {
+  status: (typeof ORDER_STATUSES)[number]
+  receivedCents: number
+}): boolean =>
+  order.status === 'open' || (order.status === 'delivered' && order.receivedCents === 0)
+
 export type OrderCustomer = z.infer<typeof orderCustomerSchema>
 export type Payment = z.infer<typeof paymentSchema>
 export type CreateOrder = z.infer<typeof createOrderSchema>

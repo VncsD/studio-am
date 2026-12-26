@@ -147,7 +147,7 @@ Meta `message.id`s already processed (dedupes webhook retries).
    │   \ delivered, still owed            │ she confirms it is paid
    │    └──────────► delivered ───────────┘
    │                 (to collect)
-   └──► cancelled   (only from open)
+   └──► cancelled   (from open, or from delivered with nothing paid)
 ```
 
 | Status | UI (pt-BR) | Meaning |
@@ -188,7 +188,7 @@ If the amount did not change, the cash book is not touched. Example: 180 booked,
 
 **Edit** (any status except `cancelled`): customer, description, date or period. The cash book is not touched: a sale already booked keeps the description it had.
 
-**Cancel** (only `open`): ask for confirmation, set `cancelled`, keep `order_payments` as history. Deposits never entered the cash book, so **the cash book is untouched**. If she keeps the deposit, she can log it as `other` income.
+**Cancel** (`open`, or `delivered` with nothing paid): ask for confirmation, set `cancelled`, keep `order_payments` as history. Deposits never entered the cash book, so **the cash book is untouched**. If she keeps the deposit, she can log it as `other` income.
 
 ## Metrics
 

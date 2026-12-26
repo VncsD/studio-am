@@ -17,6 +17,24 @@ export const ptBR = {
     paid: (amount: string) => `pago ${amount}`,
     nothingPaid: 'nada pago',
   },
+  order: {
+    title: 'Pedido',
+    back: 'Voltar',
+    due: (when: string) => `Entrega: ${when}`,
+    payments: 'Valores registrados',
+    received: 'Recebido',
+    nothingReceived: 'Nenhum valor registrado.',
+    notFound: 'Pedido não encontrado.',
+  },
+  cancelOrder: {
+    action: 'Cancelar pedido',
+    title: 'Cancelar pedido?',
+    text: 'O pedido sai da lista. Não dá para desfazer.',
+    paid: (amount: string) => `O valor pago (${amount}) não entra no caixa.`,
+    confirm: 'Sim, cancelar pedido',
+    pending: 'Cancelando…',
+    dismiss: 'Não cancelar',
+  },
   receivables: { title: 'A cobrar', subtitle: 'Entregues que ainda não foram quitados' },
   newOrder: { title: 'Novo pedido' },
   status: {
@@ -25,11 +43,18 @@ export const ptBR = {
     completed: 'Finalizado',
     cancelled: 'Cancelado',
   },
+  paymentKind: { deposit: 'Sinal', partial: 'Pagamento', final: 'Pagamento final' },
   period: { morning: 'manhã', afternoon: 'tarde', evening: 'noite' },
   dates: { today: 'Hoje', tomorrow: 'Amanhã' },
   loading: 'Carregando…',
   loadError: 'Não foi possível carregar.',
   retry: 'Tentar de novo',
+  /** By API error code. */
+  errors: {
+    invalid_status: 'O pedido já mudou de situação. Confira e tente de novo.',
+    conflict: 'O pedido foi alterado ao mesmo tempo. Confira e tente de novo.',
+    default: 'Algo deu errado. Tente de novo.',
+  },
   underConstruction: 'Em construção.',
   notFound: { title: 'Página não encontrada', back: 'Voltar para o início' },
 } as const
