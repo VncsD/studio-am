@@ -39,7 +39,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`
 - [x] Shared `tsconfig`, Biome, Vitest
 - [x] `.gitignore` with `.dev.vars`, `brand/`, `.wrangler/`; `wrangler.toml` holds no secrets or phone numbers
-- [x] Placeholder logo + icon generation script (`brand/` → fallback to placeholder)
+- [x] Placeholder logo + icon generation script (placeholder by default; `brand/` with `USE_BRAND=1`)
 - [x] MIT `LICENSE`
 - [x] **AC:** `pnpm lint`, `pnpm test` and `pnpm dev` work from the root; no secret or real data is tracked by git
 

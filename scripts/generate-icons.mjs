@@ -1,7 +1,7 @@
-// Generates the PWA icons from the real logo (git-ignored brand/) or from the placeholder.
+// Generates the PWA icons from the placeholder or, with USE_BRAND=1 (production build), from the
+// real logo: the only .svg/.png in the git-ignored brand/ whose name contains "logo".
 // The output is git-ignored too, so the real brand never reaches the public repo.
-import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
@@ -9,7 +9,15 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const background = '#FFFBF7'
 const outDir = `${root}apps/web/public/icons`
 
-const brandLogo = ['svg', 'png'].map((ext) => `${root}brand/logo.${ext}`).find(existsSync)
+async function findBrandLogo() {
+  const files = await readdir(`${root}brand`).catch(() => [])
+  const logos = files.filter((file) => /logo.*\.(svg|png)$/i.test(file))
+  // Fail instead of silently shipping the placeholder to production.
+  if (logos.length !== 1) throw new Error(`Expected one logo in brand/, found ${logos.length}`)
+  return `${root}brand/${logos[0]}`
+}
+
+const brandLogo = process.env.USE_BRAND === '1' ? await findBrandLogo() : undefined
 const source = brandLogo ?? `${root}docs/assets/placeholder-logo.svg`
 // Maskable icons may be cropped to a circle, so the real logo gets a margin. The placeholder has its own.
 const scale = brandLogo ? 0.72 : 1

@@ -20,7 +20,7 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 - [ ] Submit the daily-summary template for approval
 - [ ] Enable R2 (may ask for a card) and Cloudflare Access
 - [ ] Enter secrets with `wrangler secret put`; never paste them in chat or commit them
-- [ ] Put the real logo in `brand/`
+- [ ] Put the real logo in `brand/` (one `.svg` or `.png` with "logo" in its name)
 - [ ] On the user's iPhone: install the PWA, subscribe to the calendar, save the bot's contact
 
 ## Costs
