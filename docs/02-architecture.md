@@ -25,7 +25,7 @@
                    backups)     (parsing, vision)
 ```
 
-The front end (`apps/web`) is served as static assets by the same Worker (or Pages), behind Cloudflare Access.
+The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*` runs the Worker; any other path is a file, or `index.html`.
 
 ## Stack
 
@@ -154,21 +154,25 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
 ## Security
 
 - **App:** Cloudflare Access (one-time code by email), only her email and the developer's.
+  - Access protects the `workers.dev` address, screens and API alike. Any other address the Worker gets needs its own Access application; until then the API refuses it.
+  - The API also checks the signature of that login on every request (`src/access.ts`). If Access is off or not configured, it answers `401` instead of showing her customers.
+  - When the login expires, Access answers `401` to the app, which asks her to open it again.
 - **Public paths:** `/webhook/*` and `/calendar/*` must stay outside the Access login, because Meta and the iPhone Calendar cannot sign in. They have their own protection (signature and secret token).
 - **Bot:** phone allowlist (`prod`: hers only; `dev`: the developer's + Meta's test number).
 - **Webhook:** HMAC signature check with Meta's App Secret.
 - **`.ics` feed:** URL with a long random token that can be rotated.
-- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`); locally in `.dev.vars` (git-ignored).
+- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
 
 | | dev | prod |
 |---|---|---|
-| Bot number | Meta test number | dedicated number (own SIM) |
+| Bot number | Meta test number | Meta test number (ADR 049) |
 | Allowlist | developer | the user |
 | Database | D1 `studio-am-dev` | D1 `studio-am-prod` |
 | Brand | placeholder | real logo from `brand/` |
-| Runs | `wrangler dev` (local D1/R2) | deployed from `main` |
+| Login | none (`ACCESS = "off"`) | Cloudflare Access |
+| Runs | `wrangler dev` (local D1/R2) | `pnpm deploy:prod`; later, automatic from `main` |
 
 To test the webhook locally: `cloudflared tunnel` in front of `wrangler dev`.
 

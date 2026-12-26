@@ -131,6 +131,7 @@ export const ptBR = {
   retry: 'Tentar de novo',
   /** By API error code. */
   errors: {
+    signed_out: 'Seu acesso expirou. Feche o app e abra de novo para entrar.',
     invalid_status: 'O pedido já mudou de situação. Confira e tente de novo.',
     conflict: 'O pedido foi alterado ao mesmo tempo. Confira e tente de novo.',
     nothing_received: 'Informe quanto foi pago para finalizar.',

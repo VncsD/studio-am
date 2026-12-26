@@ -5,11 +5,11 @@ import { LoadError } from './LoadError'
 import { OrderForm } from './OrderForm'
 
 export function EditOrder({ id, onDone }: { id: string; onDone: () => void }) {
-  const { data: order, isPending, refetch } = useOrder(id)
+  const { data: order, isPending } = useOrder(id)
   const orderAction = useOrderAction(id)
 
   if (isPending) return <p className="text-muted-foreground">{ptBR.loading}</p>
-  if (!order) return <LoadError onRetry={() => refetch()} />
+  if (!order) return <LoadError />
 
   return (
     <OrderForm

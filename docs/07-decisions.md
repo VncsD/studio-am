@@ -60,6 +60,7 @@
 | 054 | 2026-12-26 | **Deploy before the calendar** | the iPhone needs a public address to subscribe to, and she can start using the app sooner |
 | 055 | 2026-12-26 | **Responsive: phone, tablet (768px) and desktop (1024px)**, still mobile first. On desktop, an order opens beside its list, and the URL says which one | she may also use a tablet or a computer; going through several orders needs no going back |
 | 056 | 2026-12-26 | **A new customer needs a phone** (tightens 008). A customer saved without one is asked for it on the next order; a saved phone is never replaced from an order. The form suggests customers with Base UI's Autocomplete, which shadcn/ui is built on | without a phone she cannot reach who owes her; showing the phones tells apart people with similar names |
+| 057 | 2026-12-26 | **The API checks the Access login by itself**, and refuses everyone when it cannot | one wrong setting in the dashboard would otherwise put customer names and phones on the open internet; Access can only be turned on after the first deploy |
 
 ## Open questions
 
