@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.wrangler/
+*.tsbuildinfo
+
+# secrets and local config
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# real brand assets (never in the public repo)
+brand/
+
+# real data exports
+exports/
+*.sqlite
+*.db
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

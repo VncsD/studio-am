@@ -1,0 +1,156 @@
+# 02 · Architecture
+
+## Overview
+
+```
+                 User's iPhone
+   ┌──────────────┬───────────────┬──────────────┐
+   │  WhatsApp    │  PWA (Safari) │  Calendar    │
+   └──────┬───────┴───────┬───────┴──────┬───────┘
+          │ messages      │ HTTPS        │ subscribes .ics
+          ▼               ▼              │
+   Meta Cloud API   Cloudflare Access    │
+          │ webhook       │              │
+          ▼               ▼              ▼
+   ┌─────────────────────────────────────────────┐
+   │      apps/api: Cloudflare Worker (Hono)     │
+   │  POST /webhook/whatsapp  → Queue            │
+   │  /api/*  (RPC for the PWA)                  │
+   │  GET /calendar/:token.ics                   │
+   │  cron: reminders, summaries, backup         │
+   └──────┬──────────┬───────────┬───────────────┘
+          │          │           │
+          ▼          ▼           ▼
+        D1 (SQL)   R2 (photos,  Claude Haiku
+                   backups)     (parsing, vision)
+```
+
+The front end (`apps/web`) is served as static assets by the same Worker (or Pages), behind Cloudflare Access.
+
+## Stack
+
+### Front end: `apps/web`
+| Piece | Choice | Notes |
+|---|---|---|
+| Base | React 19 + Vite + TypeScript | |
+| Routing | TanStack Router | type-safe, file-based routes |
+| Server state | TanStack Query + Hono RPC client (`hc`) | types inferred from the API |
+| Styling | Tailwind CSS + shadcn/ui | tokens in `05-design.md` |
+| Forms | React Hook Form + Zod | schemas from `packages/shared` |
+| Dates | date-fns + pt-BR locale | |
+| Charts | d3 | financial dashboard |
+| PWA | vite-plugin-pwa | manifest, icons, service worker, push |
+
+### Back end: `apps/api`
+| Piece | Choice | Notes |
+|---|---|---|
+| Runtime | Cloudflare Workers | `nodejs_compat` flag |
+| Framework | Hono | portable (Node, Bun, Deno, Lambda) |
+| Validation | Zod + @hono/zod-validator | |
+| Queue | Cloudflare Queues | async webhook processing |
+| Scheduling | Cron Triggers | reminders, summaries, backup |
+| AI | Claude Haiku (`@anthropic-ai/sdk`) | structured output + vision |
+| WhatsApp | Graph API via `fetch` | |
+
+### Data
+| Piece | Choice |
+|---|---|
+| Database | Cloudflare D1 (SQLite) |
+| ORM | Drizzle ORM + drizzle-kit (versioned migrations) |
+| Files | Cloudflare R2 (receipt photos, weekly backups) |
+
+## Repository layout
+
+```
+studio-am/
+├── CLAUDE.md
+├── docs/
+├── apps/
+│   ├── web/                # React + Vite (PWA)
+│   │   └── src/i18n/       # pt-BR UI strings
+│   └── api/                # Hono on Workers
+│       ├── src/
+│       │   ├── routes/     # webhook, api, calendar
+│       │   ├── bot/        # intents, prompts, pt-BR messages
+│       │   ├── domain/     # business rules (orders, cash book, receipts)
+│       │   ├── db/         # Drizzle schema and queries (isolates D1)
+│       │   ├── jobs/       # queue consumer, crons
+│       │   └── lib/        # whatsapp, llm, ics
+│       ├── wrangler.toml   # no secrets; phone numbers come from secrets
+│       └── test/fixtures/  # fictional messages and receipts
+├── packages/
+│   └── shared/             # Zod schemas, types, money/date formatting
+└── brand/                  # git-ignored: real logo/icons, used only at deploy
+```
+
+`db/` isolates D1 access (a future move to Postgres touches only that folder). `domain/` imports neither Hono nor D1, so it can be tested as pure functions.
+
+**Transactions:** D1 rejects `BEGIN TRANSACTION`, so Drizzle's `db.transaction()` fails. Read first, compute in `domain/`, then write everything in one atomic `db.batch([...])`.
+
+## WhatsApp webhook flow
+
+1. Meta calls `POST /webhook/whatsapp`.
+2. The Worker verifies `X-Hub-Signature-256` and checks the sender against the allowlist.
+3. It enqueues the message and returns `200` immediately.
+4. The queue consumer:
+   - if it is a reply to a pending confirmation → executes or discards it;
+   - otherwise → calls the LLM with the intent schemas → stores a **pending action** in D1 → sends the summary with buttons.
+5. **Idempotency** comes from Meta's `message.id` (duplicates are ignored).
+
+`GET /webhook/whatsapp` answers Meta's verification challenge (`hub.verify_token`).
+
+## Notifications
+
+| Channel | Cost | Use |
+|---|---|---|
+| Daily bot summary at 08:00 | see below | main reminder: today's orders + next 48 hours |
+| `.ics` feed in the iPhone Calendar | free | second reminder, 48 hours before (see below) |
+| Web push (PWA on the home screen) | free | in-app alerts (phase 4) |
+| Bot replies within the 24-hour window | free monthly allowance | replies and confirmations |
+| WhatsApp template (bot starts the chat) | paid per message | daily summary when the 24-hour window is closed |
+
+### Daily summary
+
+- Cron at `0 11 * * *` (11:00 UTC = 08:00 in `America/Sao_Paulo`).
+- Lists today's orders, then those due in the next 48 hours. Sent only when there is at least one order.
+- If she wrote to the bot in the last 24 hours, it goes out as a normal reply; otherwise it needs an approved **utility template**.
+- Check Meta's formatting limits for template variables (line breaks in particular) before designing the list.
+- It does not depend on when the iPhone refreshes the calendar feed.
+
+### `.ics` feed and periods
+
+She works with **periods**, not times. In the feed, each order becomes an event in its period block (configurable):
+
+| Period | Calendar block |
+|---|---|
+| Morning (manhã) | 08:00–12:00 |
+| Afternoon (tarde) | 13:00–18:00 |
+| Evening (noite) | 18:00–21:00 |
+
+Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when to refresh a subscribed calendar, so an order logged at short notice may arrive late; the daily summary covers that case. Test alerts on her iPhone in Phase 0. Event title: `🎂 Carla · Bolo + 100 docinhos`. Cancelled orders leave the feed; completed ones stay as history.
+
+## Security
+
+- **App:** Cloudflare Access (one-time code by email), only her email and the developer's.
+- **Public paths:** `/webhook/*` and `/calendar/*` must stay outside the Access login, because Meta and the iPhone Calendar cannot sign in. They have their own protection (signature and secret token).
+- **Bot:** phone allowlist (`prod`: hers only; `dev`: the developer's + Meta's test number).
+- **Webhook:** HMAC signature check with Meta's App Secret.
+- **`.ics` feed:** URL with a long random token that can be rotated.
+- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`); locally in `.dev.vars` (git-ignored).
+
+## Environments
+
+| | dev | prod |
+|---|---|---|
+| Bot number | Meta test number | dedicated number (own SIM) |
+| Allowlist | developer | the user |
+| Database | D1 `studio-am-dev` | D1 `studio-am-prod` |
+| Brand | placeholder | real logo from `brand/` |
+| Runs | `wrangler dev` (local D1/R2) | deployed from `main` |
+
+To test the webhook locally: `cloudflared tunnel` in front of `wrangler dev`.
+
+## Backup and data export
+
+- **Weekly cron** (from the first production release): exports D1 to JSON/CSV in R2.
+- **Export screen** in the app: downloads orders and cash-book entries as CSV (opens in Excel/Numbers).

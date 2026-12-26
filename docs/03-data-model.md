@@ -1,0 +1,194 @@
+# 03 · Data model
+
+> Open points are marked with ❓ (see also `07-decisions.md`).
+
+## Core idea
+
+- The **order** follows the sale end to end, including **every payment** (upfront, partial, final).
+- The **cash book** receives the **sale only when the order is completed** (delivered **and** fully paid), as one entry with the total. Deposits do **not** enter the cash book before that.
+- **Delivered but not completed** orders form the **collections** list.
+- Receipts are stored **item by item**, so the personal items can be told apart from the business ones.
+
+## Glossary (UI pt-BR → code)
+
+| UI (pt-BR) | Code | Notes |
+|---|---|---|
+| Cliente | `Customer` | |
+| Pedido | `Order` | |
+| Pagamento do pedido | `OrderPayment` | deposit, partial or final |
+| Sinal | `deposit` | anything paid when the order is logged |
+| Em aberto / A cobrar / Finalizado / Cancelado | `open` / `delivered` / `completed` / `cancelled` | order status |
+| Período (manhã/tarde/noite) | `period` (`morning`/`afternoon`/`evening`) | |
+| Lançamento | `LedgerEntry` | cash-book entry |
+| Entrada / Saída | `income` / `expense` | |
+| Estorno | `reversal` | |
+| Nota fiscal | `Receipt` | |
+| Item da nota | `ReceiptItem` | |
+| Pessoal / Ateliê | `is_personal = 1` / `0` | |
+| Ação pendente | `PendingAction` | bot interpretation awaiting confirmation |
+
+## General rules
+
+- **Money:** `INTEGER` cents (`18000` = R$ 180,00).
+- **Timestamps:** `TEXT` ISO 8601 in UTC. **Calendar dates** (delivery, purchase): `YYYY-MM-DD`.
+- **IDs:** `TEXT`, ULID or UUID v7.
+- Every table has `created_at` and `updated_at`.
+
+## Tables
+
+### `customers`
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| name | text | required |
+| phone | text, unique, nullable | E.164 (`+5548999998888`); powers the "Cobrar" button (`https://wa.me/5548999998888`, no text) |
+| notes | text, nullable | |
+
+### `orders`
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| customer_id | FK → customers | |
+| description | text | free text: "Bolo + 100 docinhos" (no line items; delivery fee included) |
+| due_date | text | `YYYY-MM-DD` |
+| due_period | text | `morning` \| `afternoon` \| `evening` |
+| status | text | see lifecycle |
+| delivered_at | text, nullable | |
+| completed_at | text, nullable | delivered + fully paid |
+| cancelled_at | text, nullable | |
+| source | text | `whatsapp` \| `app` |
+| raw_message | text, nullable | original message (audit and parser tests); **never exported to fixtures** |
+
+### `order_payments`
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| order_id | FK → orders | |
+| amount_cents | integer | always positive |
+| paid_on | text | `YYYY-MM-DD` |
+| kind | text | `deposit` \| `partial` \| `final` |
+| source | text | `whatsapp` \| `app` |
+
+A payment can be corrected freely **while the order is not completed**, because it has not touched the cash book yet. After completion, use **Correct a completed order** below.
+
+### `ledger_entries` (cash book)
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| type | text | `income` \| `expense` |
+| amount_cents | integer | always positive; see **Signed amounts** |
+| occurred_on | text | `YYYY-MM-DD` |
+| category | text | see categories |
+| description | text | |
+| order_id | FK → orders, nullable | set on sale entries |
+| receipt_id | FK → receipts, nullable | set when it came from a receipt |
+| kind | text | `regular` \| `sale` \| `reversal` |
+| reverses_id | FK → ledger_entries, unique, nullable | when `kind = reversal`; an entry can be reversed only once |
+| is_personal | integer (bool) | personal expense: recorded, excluded from business profit |
+| source | text | `whatsapp` \| `app` \| `system` |
+
+**Categories**
+- Business expense: `ingredients`, `packaging`, `gas_energy`, `delivery`, `equipment`, `other`
+- Personal expense: `personal` (always `is_personal = 1`)
+- Income: `sale` (created by the system on completion), `other`
+
+Entries are **never deleted or edited**. Mistake? Reversal (`reversal`) + a new entry.
+
+**Signed amounts:** a reversal copies `type`, `amount_cents`, `category`, `is_personal`, `order_id` and `occurred_on` from the entry it reverses, and counts as **negative** in every metric. The pair cancels out in the original month; `created_at` shows when the correction was made.
+
+### `receipts`
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| store | text, nullable | |
+| purchased_on | text | `YYYY-MM-DD` |
+| total_cents | integer | total printed on the receipt |
+| attachment_key | text | photo key in R2 |
+| source | text | `whatsapp` \| `app` |
+
+### `receipt_items`
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| receipt_id | FK → receipts | |
+| position | integer | number shown in the bot's list (1, 2, 3…) |
+| description | text | "Leite condensado 395g" |
+| quantity | real, nullable | |
+| amount_cents | integer | item amount after discounts |
+| is_personal | integer (bool) | set by her (the LLM only suggests) |
+| category | text | business category or `personal` |
+
+**From receipt to cash book:** on confirm, items are grouped by (`is_personal`, `category`) and each group becomes **one** expense `ledger_entry` with `receipt_id`. E.g. one receipt → *Ingredients R$ 82,50* + *Packaging R$ 15,90* + *Personal R$ 43,90*.
+
+**Reconciliation:** Σ `receipt_items` must equal `total_cents`. Receipt-level discounts are spread proportionally across items. If it doesn't match, the bot shows the difference and she decides (fix it or book the difference as an adjustment).
+
+Keeping items (not just totals) enables later insights, such as how much she spends on condensed milk per month, or whether prices went up.
+
+### `pending_actions` (bot confirmations)
+| Column | Type | Notes |
+|---|---|---|
+| id | text PK | |
+| intent | text | `create_order`, `complete_order`, `register_payment`, `cancel_order`, `create_expense`, `scan_receipt`… |
+| payload | text (JSON) | LLM output validated by Zod |
+| wa_message_id | text, unique | idempotency |
+| status | text | `pending` \| `confirmed` \| `discarded` \| `expired` |
+| expires_at | text | 24 h |
+
+### `processed_messages`
+Meta `message.id`s already processed (dedupes webhook retries).
+
+## Order lifecycle
+
+```
+            delivered and fully paid
+  open ─────────────────────────────► completed
+   │  \                                   ▲
+   │   \ delivered, still owed            │ she confirms it is paid
+   │    └──────────► delivered ───────────┘
+   │                 (to collect)
+   └──► cancelled   (only from open)
+```
+
+| Status | UI (pt-BR) | Meaning |
+|---|---|---|
+| `open` | Em aberto | logged, not delivered yet |
+| `delivered` | **A cobrar** | delivered, money still owed |
+| `completed` | Finalizado | delivered and fully paid; the sale is in the cash book |
+| `cancelled` | Cancelado | did not happen |
+
+## Derived values
+
+```
+received(order) = Σ order_payments.amount_cents
+```
+
+There is no order total and no balance: the system stores only what she reports.
+
+## Transition rules
+
+**Complete** (`→ completed`): when the order is delivered and **she confirms it is fully paid**. The system never infers this from amounts. Requires `received > 0`. In one atomic `db.batch()`:
+1. `status = completed`, `completed_at = now`;
+2. create **one** `ledger_entry`: `income`, `kind = sale`, `category = sale`, `amount = received`, `order_id`, `occurred_on = completion date`.
+
+**Correct a completed order** (app only): she edits the amount received and saves. The order stays `completed`. In one atomic `db.batch()`:
+1. update `order_payments` to the correct amounts;
+2. create a `reversal` of the current sale entry;
+3. create a new `sale` entry with the new `received` and the **same `occurred_on`** as the original.
+
+If the amount did not change, the cash book is not touched. Example: 180 booked, corrected to 170 → `+180 −180 +170` = R$ 170 in the month.
+
+**Reopen a completed order** (app only, when it was not actually paid): reverse the sale entry; status goes back to `delivered`.
+
+**Deliver, not fully paid** (`→ delivered`): when she says money is still owed.
+
+**Cancel** (only `open`): ask for confirmation, set `cancelled`, keep `order_payments` as history. Deposits never entered the cash book, so **the cash book is untouched**. If she keeps the deposit, she can log it as `other` income.
+
+## Metrics
+
+All cash-book sums use signed amounts (reversals subtract).
+
+- **To collect:** `delivered` orders with customer, phone and `received` (or "nothing registered"). No balance and no due date.
+- **Deposits on hand:** Σ `received` of `open` and `delivered` orders (money received for sales not yet completed). Shown separately on the dashboard.
+- **Monthly sales:** Σ income with `category = sale` and `occurred_on` in the month (by completion date).
+- **Monthly profit (business):** Σ income − Σ expenses in the month, excluding `is_personal`.
+- **Monthly personal spending:** Σ expenses with `is_personal`, shown separately and for information only.

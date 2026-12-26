@@ -1,0 +1,161 @@
+# 04 · WhatsApp bot
+
+> The bot talks to the user in **Brazilian Portuguese**. Example conversations below are kept in pt-BR on purpose, because that is the real input and output. All names and amounts are fictional.
+
+## Principles
+
+1. **The bot talks only to her.** Customers keep chatting with her own WhatsApp Business account. The bot is a **separate number**.
+2. **Nothing is saved without confirmation.** The LLM interprets, the bot shows a summary, and she confirms.
+3. **Short, natural replies.** pt-BR, few emojis, amounts formatted as `R$ 180,00`.
+4. **Ask only when ambiguous.** If the date is missing or several orders match, ask only for what is missing.
+5. **Never assume money.** The bot always asks about payment when an order is logged and when it is closed, unless the message already says it. It never estimates a total or a balance.
+
+## Intents (phase 1 in bold)
+
+| Intent | Example message |
+|---|---|
+| **`create_order`** | "Carla, bolo + 100 docinhos, sábado à tarde, 90 reais" (90 = already paid) |
+| **`create_order` (forwarded)** | a forwarded customer message |
+| **`complete_order`** | "Entregue pedido da Carla bolo + 100 docinhos, 90 reais" (90 = paid now) |
+| **`register_payment`** | "Carla pagou os 90 que faltavam" |
+| **`cancel_order`** | "cancela o bolo da Carla de sábado" |
+| `scan_receipt` | photo of a grocery receipt |
+| `create_expense` | "gastei 85 no mercado, leite condensado e morango" |
+| `query_receivables` | "quem tá me devendo?" |
+| `query_agenda` | "o que tenho essa semana?" |
+| `query_finance` | "quanto vendi em dezembro?" |
+| `help` | "ajuda" / anything not understood |
+
+## Periods
+
+She never agrees on exact times, only **periods**: `manhã`, `tarde`, `noite`. The LLM extracts date + period ("sábado à tarde"). If the period is missing, the bot asks with 3 buttons: **[Manhã] [Tarde] [Noite]**.
+
+## Flows
+
+### Create an order
+```
+her → "Carla, bolo + 100 docinhos, sábado à tarde, 90 reais"
+bot → 🎂 Novo pedido
+      • Bolo + 100 docinhos
+      • Carla
+      • sáb, 27/12 · tarde
+      • Já pago: R$ 90,00
+      [✅ Confirmar] [✏️ Corrigir] [❌ Cancelar]
+```
+- On confirm: creates the order (`open`) and, if something was paid, a `deposit` payment of R$ 90 **on the order**. **Nothing goes to the cash book yet.**
+- No amount in the message → the bot asks before the summary:
+```
+bot → Já tem algum valor pago desse pedido?
+      [Sim] [Ainda não]
+```
+  **Sim** → she types the amount. **Ainda não** → the summary says *"Nenhum valor pago"*.
+- "pagou tudo, 180" → records R$ 180. She still confirms full payment when closing.
+
+### Close an order with an amount
+```
+her → "Entregue pedido da Carla bolo + 100 docinhos, 90 reais"
+bot → 📦 Pedido entregue
+      • Bolo + 100 docinhos · Carla · sáb, 27/12
+      • Já registrado: R$ 90,00
+      • Recebido agora: R$ 90,00
+      • Soma: R$ 180,00
+      Ficou tudo pago?
+      [✅ Sim, finalizar] [⏳ Ainda falta] [✏️ Corrigir]
+```
+- **Sim, finalizar** → records the payment and **completes** (a R$ 180 sale enters the cash book).
+- **Ainda falta** → records the payment; the order becomes `delivered` (**to collect**).
+- If the customer has several open orders, the bot asks which one ("1) sáb 27/12 bolo + docinhos · 2) …").
+
+### Close an order without an amount
+```
+her → "Entregue pedido da Carla"
+bot → 📦 Pedido da Carla entregue.
+      Já registrado: R$ 90,00.
+      Recebeu mais algum valor?
+      [💰 Sim] [✅ Já estava pago] [⏳ Vai pagar depois]
+```
+- **Sim** → she types the amount, then the "Ficou tudo pago?" summary above.
+- **Já estava pago** → **completes** with the registered amount. If nothing is registered, the bot asks how much was paid.
+- **Vai pagar depois** → `delivered`, lands in **to collect**.
+
+### Register a payment
+"Carla pagou os 90" → the bot shows the payment and the new sum. For a delivered order it also asks *"Ficou tudo pago?"*; yes → **completed** and the sale is booked.
+
+### Daily summary (08:00)
+```
+bot → ☀️ Bom dia! Pedidos de hoje (1)
+      • tarde · Carla · Bolo + 100 docinhos · pago R$ 90,00
+      Próximas 48h (1)
+      • seg, manhã · João · Bolo de cenoura · nenhum valor pago
+```
+Sent every morning when there is at least one order today or in the next 48 hours. See `02-architecture.md` for the cron and template rules.
+
+### Correct a completed order (app only)
+The bot does not edit completed orders. If she asks ("o pedido da Carla foi 170, não 180"), it replies with a link to the order in the app:
+```
+bot → Esse pedido já foi finalizado. Para corrigir, abra no app: <link>
+```
+
+### Cancel an order
+```
+her → "cancela o bolo da Carla de sábado"
+bot → ❌ Cancelar pedido?
+      • Bolo + 100 docinhos · Carla · sáb, 27/12
+      • O sinal de R$ 90,00 será desconsiderado (não entra no caixa)
+      [Sim, cancelar] [Não]
+```
+
+### Who owes me
+"quem tá me devendo?" →
+```
+💸 A cobrar (2)
+• Carla · Bolo + 100 docinhos · já registrado: R$ 90,00
+• João · Bolo de cenoura · nenhum valor registrado
+```
+In the app, each row has a **Cobrar** button that just **opens the chat with that customer** in her WhatsApp (`https://wa.me/<phone>`, no prefilled text). She writes in her own words. No API cost.
+
+### Receipt photo (personal vs. business)
+```
+her → [receipt photo]
+bot → 🧾 Mercado · 26/12 · total R$ 142,30
+      1. Leite condensado x4 ........ R$ 27,96
+      2. Creme de leite x4 .......... R$ 19,96
+      3. Detergente ................. R$ 3,49   (pessoal?)
+      4. Morango 2 cx ............... R$ 24,00
+      5. Shampoo .................... R$ 18,90  (pessoal?)
+      …
+      Quais itens são *pessoais*? Responda os números (ex.: 3, 5).
+      [Os sugeridos] [Nenhum] [Todos]
+her → "3, 5 e 8"
+bot → Resumo
+      • Ateliê: R$ 98,40 (insumos R$ 82,50 · embalagem R$ 15,90)
+      • Pessoal: R$ 43,90
+      [✅ Confirmar] [✏️ Corrigir] [❌ Cancelar]
+```
+- The LLM **suggests** personal items (marked "pessoal?"), but she decides. **[Os sugeridos]** accepts the suggestion in one tap.
+- She can also answer in free text ("o shampoo e o detergente").
+- If the items don't add up to the receipt total, the bot shows the difference before the summary.
+- Blurry or cropped photo → the bot asks for another one.
+- Long receipts: the list is split across messages if it exceeds WhatsApp's limit.
+- Model: start with Claude Haiku (vision). If accuracy on real receipts is poor, switch only this intent to a larger model.
+
+## LLM parsing
+
+- **Claude Haiku** with **structured output**, using the Zod schemas from `packages/shared`.
+- The prompt gets: current date in `America/Sao_Paulo`, known customers, **open and to-collect orders** (to match "pedido da Carla"), valid categories and periods.
+- Output **always** goes through `schema.safeParse()` before becoming a pending action.
+- The LLM returns "next Saturday" in structured form; **the code computes the actual date**.
+- Prompts and pt-BR message templates live in `apps/api/src/bot/`.
+
+## Parser regression suite
+
+- `apps/api/test/fixtures/messages/`: **fictional** messages written in her style, plus the expected output. **Never real messages** (public repo).
+- `apps/api/test/fixtures/receipts/`: **made-up or fully anonymized** receipt images.
+- Run on every prompt or model change. Target: around 30 examples before production.
+
+## Costs (WhatsApp Cloud API)
+
+- Messages **she sends**: free.
+- Bot replies within the 24-hour window: 1,000 free per number per month, then paid (since 2026-10-01).
+- Messages the **bot initiates** outside the window (daily summary): need an approved template and are always paid.
+- Figures and links in `08-setup-and-costs.md`.

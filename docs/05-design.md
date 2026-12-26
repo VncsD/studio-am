@@ -1,0 +1,82 @@
+# 05 · Design
+
+## Brand in this repository
+
+- App name: **studio_am**.
+- The real business logo and name are **not** in this repository (public portfolio). The repo ships a **placeholder** mark: `docs/assets/placeholder-logo.svg`.
+- The real logo lives in a **git-ignored `brand/` folder** on the developer's machine. At build time, PWA icons are generated from `brand/` if it exists, and from the placeholder otherwise.
+- The palette below was derived from the real brand colors. Colors alone are not a brand asset, so they are safe to publish.
+
+## Principles
+
+- **Mobile first, iPhone first:** one-handed use between batches.
+- **Little typing:** big buttons, periods by tap (Manhã/Tarde/Noite), date shortcuts.
+- **Readable in the kitchen:** at least AA contrast; inputs at 16px or more (prevents iOS zoom).
+- **Feels like her brand**, not a generic admin panel.
+
+## Palette
+
+The brand colors are light. As text or button fills on a light background they **fail contrast**, so each one gets a darker "text" shade.
+
+| Token | Hex | Use | Contrast on white |
+|---|---|---|---|
+| `brand-teal` | `#58AFAD` | decoration, large icons | 2.6 (no text) |
+| `primary` | `#2E7472` | buttons, links, emphasis text | 5.4 ✅ |
+| `primary-strong` | `#245B5A` | headings, hover/pressed | 7.7 ✅ |
+| `primary-soft` | `#EAF5F4` | selected cards, chips | n/a |
+| `brand-lavender` | `#857BAB` | decoration | 3.9 (large text only) |
+| `lavender-text` | `#5E548A` | lavender text/icons | 6.8 ✅ |
+| `lavender-soft` | `#EFEDF6` | backgrounds | n/a |
+| `brand-peach` | `#F2A98D` | decoration, highlights | 1.9 (no text) |
+| `peach-text` | `#B8583A` | peach text/icons | 4.7 ✅ |
+| `peach-soft` | `#FDF0EA` | backgrounds | n/a |
+| `background` | `#FFFBF7` | app background (light cream) | n/a |
+| `surface` | `#FFFFFF` | cards | n/a |
+| `foreground` | `#2B2A33` | body text | 14.2 ✅ |
+| `muted-foreground` | `#6B6875` | secondary text | n/a |
+| `border` | `#E8E3DE` | borders | n/a |
+| `danger` | `#B42318` | destructive actions only (cancel) | ✅ |
+
+### Order status colors
+
+| Status | Color | Why |
+|---|---|---|
+| Em aberto (`open`) | lavender (`lavender-soft` + `lavender-text`) | neutral, "in the queue" |
+| **A cobrar** (`delivered`) | peach (`peach-soft` + `peach-text`) | draws attention without alarm |
+| Finalizado (`completed`) | teal (`primary-soft` + `primary`) | main color = "done" |
+| Cancelado (`cancelled`) | gray | faded |
+
+### Charts (d3)
+
+Categorical scale: `#2E7472` (teal), `#857BAB` (lavender), `#E0876A` (mid peach), `#6B6875` (gray). Income in teal, expenses in peach, personal spending in gray.
+
+## Typography
+
+- **Headings:** Montserrat (600/700): geometric, close to the brand lettering.
+- **Body and numbers:** Inter (400/500), with `font-variant-numeric: tabular-nums` on money so columns line up.
+- Self-hosted via `@fontsource/*` (no Google Fonts requests).
+
+## Components
+
+**shadcn/ui + Tailwind**, with the tokens above as CSS variables. Components are copied into the project and customized (rounded corners, `radius` ~12px).
+
+Alternatives considered: Konsta UI (native iOS look, fewer components) and Mantine (complete, but outside Tailwind).
+
+## PWA icon
+
+Generated from `brand/` (real mark, not committed) or from the placeholder. Sizes: 180×180 (apple-touch-icon), 192×192 and 512×512 (maskable), on the cream background.
+
+## Screens
+
+1. **Hoje (Today)**: today's deliveries by period, plus a "to collect" summary.
+2. **Agenda**: week/month, cards by status.
+3. **A cobrar (To collect)**: customer, order, amount already registered (or none), **Cobrar** button (opens the customer's chat, no text).
+4. **Pedido (Order)**: details, payments, deliver, complete, cancel; correct or reopen a completed order.
+5. **Novo pedido (New order)**: customer, description, date + period, amount already paid (optional).
+6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.
+7. **Dashboard**: d3 charts.
+8. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
+
+## Theme
+
+Light theme only. No dark mode.

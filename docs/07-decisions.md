@@ -1,0 +1,54 @@
+# 07 · Decisions and open questions
+
+## Decision log (short ADRs)
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| 001 | 2026-12-26 | **Web app (PWA), mobile first**, instead of a native iOS app | avoids the US$ 99/year Apple Developer fee and the need for a Mac; installs from Safari's home-screen option |
+| 002 | 2026-12-26 | **Bot on a separate number** from her WhatsApp Business account | customers keep talking to her; the bot is only her assistant |
+| 003 | 2026-12-26 | **Cloudflare Workers + Hono** on the back end (not Next.js) | learn edge/serverless; zero cost; Hono is portable |
+| 004 | 2026-12-26 | **D1 + Drizzle** for the database; **R2** for files | built into Workers; Drizzle allows a later move to Postgres |
+| 005 | 2026-12-26 | **React + Vite + TanStack Router/Query** on the front end | close to the developer's day-job stack, with type-safe routes |
+| 006 | 2026-12-26 | *(superseded by 025)* **Main reminder through an `.ics` feed** in the iPhone Calendar | native alerts, free |
+| 007 | 2026-12-26 | **Append-only cash book** (reversals instead of edits/deletes) | trustworthy history |
+| 008 | 2026-12-26 | **Customer = name + phone** (lightweight, created from orders) | enough, no friction; the phone powers the "Cobrar" button |
+| 009 | 2026-12-26 | **Confirmation required** before saving anything the LLM interpreted | the LLM can get dates and amounts wrong |
+| 010 | 2026-12-26 | **Single user**, no multi-tenancy | simplicity; Cloudflare Access for login |
+| 011 | 2026-12-26 | **Code and docs in English, UI and bot in pt-BR** | standard practice; the glossary bridges the two |
+| 012 | 2026-12-26 | **Orders are descriptive** (no line items); **delivery fee included** in amounts | that's how she already works |
+| 013 | 2026-12-26 | *(superseded by 026)* **Amount at creation = deposit (~50%); amount at closing = remainder**; estimated total = deposit × 2 (editable); "pagou tudo" = fully paid upfront | matches the real flow; the bot confirms its reading |
+| 014 | 2026-12-26 | *(superseded by 026)* **Closing without an amount only asks if money is still owed**: [Recebi o restante] [Já estava pago] [Vai pagar depois] | covers upfront payment and late payment without friction |
+| 015 | 2026-12-26 | **A sale enters the cash book only when the order is completed** (delivered + fully paid), as one entry with the total. Deposits and partials live in `order_payments` | her request: book the sale only when it's finished |
+| 016 | 2026-12-26 | **Order status: open → to collect → completed** (or cancelled), with a collections list | chasing payments is a big part of her work |
+| 017 | 2026-12-26 | **Cancellation** (rare): only from `open`, with confirmation; the deposit is disregarded and the cash book is untouched | in years of work this has never happened after a deposit |
+| 018 | 2026-12-26 | **Delivery by period** (morning/afternoon/evening), no exact time; `.ics` blocks 08–12 / 13–18 / 18–21 | she always agrees on periods |
+| 019 | 2026-12-26 | **Palette derived from her brand colors** (teal, lavender, peach) with darker text shades for AA; Montserrat + Inter; shadcn/ui | see `05-design.md` |
+| 020 | 2026-12-26 | **Name: studio_am**; **public** GitHub repository (portfolio) | showcase; see "Public repository" below |
+| 021 | 2026-12-26 | **"Cobrar" button only opens the chat** (`wa.me/<phone>`), no prefilled message | she prefers to write in her own words |
+| 022 | 2026-12-26 | **Personal vs. business spending, item by item**: receipt photo → LLM lists items and suggests personal ones → she confirms → separate entries per group; personal spending excluded from profit | she buys for home and business on the same receipt |
+| 023 | 2026-12-26 | **No real logo or business name in the repo**; placeholder mark committed, real brand in git-ignored `brand/`, applied only at deploy | public repo |
+| 024 | 2026-12-26 | **Everything in the repository in English** (README, docs, code, commits) | portfolio aimed at international roles |
+| 025 | 2026-12-26 | **Reminders: daily bot summary at 08:00** (today + next 48 hours) plus the `.ics` feed with an alert **48 hours before** | she needs two days' notice; the bot does not depend on when iOS refreshes the feed |
+| 026 | 2026-12-26 | **No estimated totals or balances.** The bot always asks about payment when an order is logged and closed; an order completes only when she says it is fully paid. Collections show only the amount registered | the system must not assume anything about money |
+| 027 | 2026-12-26 | **Atomic writes use `db.batch()`**, not `db.transaction()` | D1 rejects `BEGIN TRANSACTION` |
+| 028 | 2026-12-26 | **Weekly backup ships with the first production release** (was phase 4) | real data exists from that point |
+| 029 | 2026-12-26 | **A deposit kept after a cancellation** can be logged by hand as `other` income | complements 017 without a special flow |
+| 030 | 2026-12-26 | **Light theme only; no price menu** | not needed |
+| 031 | 2026-12-26 | **Completed orders are corrected only in the app.** Saving automatically books a reversal + a new sale on the original date; reversals subtract in every metric | she just edits and saves; the cash book stays append-only and monthly totals stay right; the bot stays simple |
+
+## Open questions
+
+### Technical
+- [ ] **Dedicated number** (new SIM) for the bot in production?
+- [ ] Custom domain or a `*.workers.dev` subdomain?
+
+## Public repository
+
+The repository is public; **her data and brand are not**:
+
+- **Never commit real data:** customer names and phone numbers, messages, receipt photos. Fixtures and seeds use **fictional** data. Real messages can inspire fixtures, but get rewritten and anonymized first.
+- **No real brand:** her logo and business name stay out of the repo (`brand/` is git-ignored). Docs refer to her as "the user" or "the pastry chef".
+- **Secrets:** only in `wrangler secret` and `.dev.vars` (git-ignored). Enable GitHub secret scanning.
+- **Config:** `wrangler.toml` is committed (D1/R2 IDs are not secrets: they are useless without an API token), but phone numbers (bot number, allowlist) and tokens come from secrets.
+- **License:** MIT for the code.
+- **Showcase:** README with screenshots/GIF from **demo mode** (fictional data), an architecture diagram, and this decision log.

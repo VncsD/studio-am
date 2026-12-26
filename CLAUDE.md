@@ -1,0 +1,67 @@
+# studio_am: context for Claude Code
+
+This file is loaded automatically by Claude Code. It summarizes the project and points to the full documentation in `docs/`.
+
+## What it is
+
+**studio_am** is a personal system for a home-based pastry chef (cakes and sweets) who handles every customer over WhatsApp. It has two jobs:
+
+1. **Order scheduling and reminders**: log orders (via WhatsApp + LLM or directly in the app), see the agenda, get reminders, and track who still has to pay.
+2. **Bookkeeping helper (simple cash book)**: log expenses (groceries, packaging…), with personal and business spending kept apart, plus finished sales, and see a summary on a dashboard.
+
+- **User:** a single person (the pastry chef), on an **iPhone**. **The UI and the bot speak Brazilian Portuguese (pt-BR).**
+- **Developer:** Vinícius, front-end dev (React, d3), learning back-end and edge computing.
+- **Public repository** (portfolio). Everything in the repo is in English; the real user's data and brand never are (see rule 9).
+
+## Read before implementing
+
+| Document | Contents |
+|---|---|
+| `docs/01-product-vision.md` | problem, user, features, flows, out of scope |
+| `docs/02-architecture.md` | stack, diagram, webhook flow, calendar feed, security, environments |
+| `docs/03-data-model.md` | tables, money/date rules, order lifecycle, cash book, receipts |
+| `docs/04-whatsapp-bot.md` | bot intents, confirmations, example conversations (pt-BR) |
+| `docs/05-design.md` | palette (tokens), typography, components, screens, placeholder brand |
+| `docs/06-backlog.md` | phased backlog with acceptance criteria |
+| `docs/07-decisions.md` | decision log (ADRs), open questions, public-repo rules |
+| `docs/08-setup-and-costs.md` | manual setup steps (accounts, purchases) and running costs |
+
+## Stack (summary)
+
+- **Monorepo:** pnpm workspaces (`apps/web`, `apps/api`, `packages/shared`)
+- **Front (`apps/web`):** React 19 + Vite + TypeScript, TanStack Router, TanStack Query, Tailwind CSS + shadcn/ui, React Hook Form + Zod, date-fns (pt-BR locale), d3, vite-plugin-pwa
+- **Back (`apps/api`):** Cloudflare Workers + Hono, Zod + @hono/zod-validator, Hono RPC (`hc`), Cloudflare Queues, Cron Triggers
+- **Data:** Cloudflare D1 (SQLite) + Drizzle ORM / drizzle-kit; Cloudflare R2 for receipt photos and backups
+- **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
+- **WhatsApp:** WhatsApp Cloud API (Meta) via `fetch`, no SDK
+- **Auth:** Cloudflare Access (app), phone-number allowlist (bot), secret token (`.ics` feed)
+- **Quality:** Vitest + `@cloudflare/vitest-pool-workers`, Biome
+- **Deploy:** Workers Builds or GitHub Actions; `dev` and `prod` environments
+
+## Non-negotiable rules
+
+1. **Money is always integer cents** (`INTEGER`). Never floats. Format only at the edges (`Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`).
+2. **Timestamps are UTC** (ISO 8601) in the database. Calendar dates are `YYYY-MM-DD`. Display in `America/Sao_Paulo` only in the UI and bot messages.
+3. **Cash-book entries are never deleted or edited.** Corrections are reversal entries. See `docs/03-data-model.md`.
+4. **A sale enters the cash book only when its order is completed** (delivered + fully paid), as a single entry with the total. Deposits and partial payments live in `order_payments`, not in the cash book.
+5. **The bot always asks for confirmation** before saving anything the LLM interpreted.
+6. **The webhook returns `200` immediately** and processes through a Queue (Meta retries slow webhooks).
+7. **Verify `X-Hub-Signature-256`** on every webhook call and ignore senders outside the allowlist.
+8. **Domain Zod schemas live in `packages/shared`** and are reused by the front end, the back end and LLM-output validation.
+9. **Public repository:** never commit real data (customers, phone numbers, messages, receipt photos), the real brand or logo, secrets (`.dev.vars` is git-ignored) or phone numbers (bot number, allowlist). Fixtures and seeds use **fictional** data. See "Public repository" in `docs/07-decisions.md`.
+10. **Personal expenses** (`is_personal`) are recorded but **never count toward the business profit**.
+
+## Conventions
+
+- **Code, comments, commits and docs in English; UI copy and bot messages in pt-BR.** The glossary in `docs/03-data-model.md` maps the two (Pedido = `Order`, Lançamento = `LedgerEntry`…).
+- Keep pt-BR strings in one place per app (e.g. `apps/web/src/i18n/pt-BR.ts`, `apps/api/src/bot/messages.ts`), not scattered through components.
+- React components in PascalCase; hooks start with `use`; one component per file.
+- Conventional Commits (`feat:`, `fix:`, `docs:`…).
+- Every money or status rule has a unit test.
+- When a task in `docs/06-backlog.md` is done, tick it and log any deviation in `docs/07-decisions.md`.
+
+## Working with Vinícius
+
+- He is **learning React (hooks), back-end and edge**: explain the *why* when proposing code, especially for hooks, Workers and Drizzle.
+- Prefer small, testable steps, one at a time.
+- Ask before big decisions or anything that departs from these docs.
