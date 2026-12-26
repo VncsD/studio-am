@@ -10,11 +10,22 @@ One task = one branch = one PR, one task at a time:
 
 1. **Plan:** the main session explains the approach and the why.
 2. **Build:** the main session writes the code with Vinícius.
-3. **Test:** the `tester` subagent writes tests from the docs, not from the code.
+3. **Test:** see **When to test** below.
 4. **Review:** the `reviewer` subagent (read-only) checks money, security and the project rules.
 5. **Approve:** Vinícius tries it and merges, once the CI check is green.
 
-Steps 3 and 4 apply to money, status, security and bot changes. Small UI or docs changes skip them.
+Step 4 applies to money, status, security and bot changes. Small UI or docs changes skip it.
+
+### When to test
+
+| Change | Tests |
+|---|---|
+| Money calculation or cash-book write, order status transition, webhook/calendar security, bot parsing | `tester` subagent, from the docs and not from the code; around 10 cases |
+| Schemas, migrations, validation, routes, other logic of our own | the main session writes a few, only for rules we created |
+| Bug fix | one test that reproduces the bug |
+| UI, styles, copy, config, docs, refactors | no new tests; the existing ones must pass |
+
+One example per way of failing, each rule tested once in the layer that owns it, and no tests for what Zod, Drizzle, SQLite or TypeScript already guarantee.
 
 ---
 

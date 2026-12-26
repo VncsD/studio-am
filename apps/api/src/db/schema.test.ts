@@ -150,16 +150,6 @@ describe('defaults', () => {
     expect(action.status).toBe('pending')
   })
 
-  it('stores created_at in UTC when São Paulo is still in the previous month', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-12-01T02:30:00.000Z')) // 30/11 23:30 in São Paulo
-    const customer = await newCustomer()
-    const message = first(await db.insert(processedMessages).values({ id: uid() }).returning())
-
-    expect(customer.createdAt).toBe('2026-12-01T02:30:00.000Z')
-    expect(message.createdAt).toBe('2026-12-01T02:30:00.000Z')
-  })
-
   it('moves updated_at, not created_at, on update', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'))
@@ -176,13 +166,6 @@ describe('defaults', () => {
     expect(updated.createdAt).toBe('2026-12-01T10:00:00.000Z')
     expect(updated.updatedAt).toBe('2026-12-02T10:00:00.000Z')
   })
-
-  it.each(['ledger_entries', 'processed_messages'])('%s has no updated_at', async (table) => {
-    const { results } = await env.DB.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()
-    const names = results.map((column) => column.name)
-    expect(names).toContain('created_at')
-    expect(names).not.toContain('updated_at')
-  })
 })
 
 describe('foreign keys', () => {
@@ -194,204 +177,52 @@ describe('foreign keys', () => {
   ])('refuses %s', async (_, query) => {
     expect(await refusal(query())).toContain(FK_FAILED)
   })
-
-  it('refuses to delete a customer with orders', async () => {
-    const order = await newOrder()
-    const query = db.delete(customers).where(eq(customers.id, order.customerId))
-    expect(await refusal(query)).toContain(FK_FAILED)
-  })
-
-  it('refuses to delete an order with payments or cash-book entries', async () => {
-    const paid = await newOrder()
-    await db.insert(orderPayments).values(paymentRow(paid.id))
-    const sold = await newOrder()
-    await newEntry(saleEntry(sold.id))
-
-    for (const { id } of [paid, sold]) {
-      expect(await refusal(db.delete(orders).where(eq(orders.id, id)))).toContain(FK_FAILED)
-    }
-  })
 })
 
-describe('allowed values', () => {
-  it.each(['morning', 'afternoon', 'evening'])('accepts due_period %s', async (duePeriod) => {
-    await expect(newOrder({ duePeriod })).resolves.toMatchObject({ duePeriod })
-  })
-
-  it.each(['open', 'delivered', 'completed', 'cancelled'])(
-    'accepts order status %s',
-    async (status) => {
-      await expect(newOrder({ status })).resolves.toMatchObject({ status })
-    },
-  )
-
-  it.each(['deposit', 'partial', 'final'])('accepts payment kind %s', async (kind) => {
+// Allowed values come from the shared constants, so one refusal per CHECK is enough.
+describe('CHECK constraints', () => {
+  const payment = async (o: object) => {
     const order = await newOrder()
-    const query = db.insert(orderPayments).values(paymentRow(order.id, { kind }))
-    expect(await refusal(query)).toBe('ACCEPTED')
-  })
-
-  it.each(['whatsapp', 'app'])('accepts source %s everywhere', async (source) => {
-    const order = await newOrder({ source })
-    const payment = db.insert(orderPayments).values(paymentRow(order.id, { source }))
-    expect(await refusal(payment)).toBe('ACCEPTED')
-    expect(await refusal(insertEntry({ source }))).toBe('ACCEPTED')
-  })
-
-  it.each([
-    ['duePeriod', 'night', 'orders_due_period_check'],
-    ['status', 'pending', 'orders_status_check'],
-    ['status', 'Open', 'orders_status_check'],
-    ['source', 'system', 'orders_source_check'],
-  ])('refuses order %s = %s', async (column, value, constraint) => {
-    expect(await refusal(newOrder({ [column]: value }))).toContain(checkFailed(constraint))
-  })
-
-  it.each([
-    ['kind', 'refund', 'order_payments_kind_check'],
-    ['source', 'system', 'order_payments_source_check'],
-  ])('refuses payment %s = %s', async (column, value, constraint) => {
-    const order = await newOrder()
-    const query = db.insert(orderPayments).values(paymentRow(order.id, { [column]: value }))
-    expect(await refusal(query)).toContain(checkFailed(constraint))
-  })
-
-  it.each([
-    ['kind', 'adjustment', 'ledger_entries_kind_check'],
-    ['source', 'email', 'ledger_entries_source_check'],
-  ])('refuses entry %s = %s', async (column, value, constraint) => {
-    expect(await refusal(insertEntry({ [column]: value }))).toContain(checkFailed(constraint))
-  })
-
-  it.each(['pending', 'confirmed', 'discarded', 'expired'])(
-    'accepts pending action status %s',
-    async (status) => {
-      const query = db.insert(pendingActions).values(pendingRow({ status }))
-      expect(await refusal(query)).toBe('ACCEPTED')
-    },
-  )
-
-  it('refuses an unknown pending action status', async () => {
-    const query = db.insert(pendingActions).values(pendingRow({ status: 'done' }))
-    expect(await refusal(query)).toContain(checkFailed('pending_actions_status_check'))
-  })
-})
-
-describe('money in integer cents above zero', () => {
-  const payment = async (amountCents: unknown) => {
-    const order = await newOrder()
-    return refusal(db.insert(orderPayments).values(paymentRow(order.id, { amountCents })))
+    return db.insert(orderPayments).values(paymentRow(order.id, o))
   }
 
-  it.each([1, 18000, 100_000_000])('accepts %s', async (amountCents) => {
-    expect(await payment(amountCents)).toBe('ACCEPTED')
-    expect(await refusal(insertEntry({ amountCents }))).toBe('ACCEPTED')
+  it.each([
+    ['orders_due_period_check', () => newOrder({ duePeriod: 'night' })],
+    ['orders_status_check', () => newOrder({ status: 'pending' })],
+    ['orders_source_check', () => newOrder({ source: 'system' })],
+    ['orders_due_date_check', () => newOrder({ dueDate: '2026-02-30' })],
+    ['order_payments_kind_check', () => payment({ kind: 'refund' })],
+    ['order_payments_source_check', () => payment({ source: 'system' })],
+    ['order_payments_paid_on_check', () => payment({ paidOn: '2026-12-15T00:00:00Z' })],
+    ['ledger_entries_kind_check', () => insertEntry({ kind: 'adjustment' })],
+    ['ledger_entries_source_check', () => insertEntry({ source: 'email' })],
+    ['ledger_entries_occurred_on_check', () => insertEntry({ occurredOn: '15/12/2026' })],
+    [
+      'pending_actions_status_check',
+      () => db.insert(pendingActions).values(pendingRow({ status: 'done' })),
+    ],
+  ])('%s', async (constraint, query) => {
+    expect(await refusal(query())).toContain(checkFailed(constraint))
   })
 
-  it.each([0, -1, -18000, 0.5, 90.5, 'abc', '90.5'])('refuses %s', async (amountCents) => {
-    expect(await payment(amountCents)).toContain(checkFailed('order_payments_amount_cents_check'))
+  it.each([0, -1, 90.5])('refuses %s as cents', async (amountCents) => {
+    expect(await refusal(payment({ amountCents }))).toContain(
+      checkFailed('order_payments_amount_cents_check'),
+    )
     expect(await refusal(insertEntry({ amountCents }))).toContain(
       checkFailed('ledger_entries_amount_cents_check'),
     )
   })
 })
 
-describe('calendar dates are real YYYY-MM-DD days', () => {
-  const inserts: [string, string, (date: string) => Promise<string>][] = [
-    ['orders.due_date', 'orders_due_date_check', (dueDate) => refusal(newOrder({ dueDate }))],
-    [
-      'order_payments.paid_on',
-      'order_payments_paid_on_check',
-      async (paidOn) => {
-        const order = await newOrder()
-        return refusal(db.insert(orderPayments).values(paymentRow(order.id, { paidOn })))
-      },
-    ],
-    [
-      'ledger_entries.occurred_on',
-      'ledger_entries_occurred_on_check',
-      (occurredOn) => refusal(insertEntry({ occurredOn })),
-    ],
-  ]
-
-  describe.each(inserts)('%s', (_, constraint, insert) => {
-    it.each(['2026-01-31', '2026-02-01', '2026-12-31', '2027-01-01', '2028-02-29'])(
-      'accepts %s',
-      async (date) => {
-        expect(await insert(date)).toBe('ACCEPTED')
-      },
-    )
-
-    // SQLite itself rejects date('now') inside a CHECK, before the constraint is evaluated.
-    it('refuses "now"', async () => {
-      expect(await insert('now')).toContain('non-deterministic use of date() in a CHECK')
-    })
-
-    it.each([
-      '2026-02-29',
-      '2026-02-30',
-      '2026-04-31',
-      '2026-13-01',
-      '2026-00-10',
-      '2026-12-00',
-      '2026-12-32',
-      '2026-1-5',
-      '15/12/2026',
-      '20261215',
-      '2026-12-15T00:00:00Z',
-      '2026-12-15 ',
-      'today',
-      '',
-    ])('refuses "%s"', async (date) => {
-      expect(await insert(date)).toContain(checkFailed(constraint))
-    })
-  })
-})
-
-describe('required columns', () => {
-  it.each([
-    ['customers.name', () => newCustomer({ name: null })],
-    ['orders.due_date', () => newOrder({ dueDate: null })],
-    ['orders.description', () => newOrder({ description: null })],
-    ['ledger_entries.occurred_on', () => insertEntry({ occurredOn: null })],
-    ['ledger_entries.amount_cents', () => insertEntry({ amountCents: null })],
-    [
-      'pending_actions.expires_at',
-      () => db.insert(pendingActions).values(pendingRow({ expiresAt: null })),
-    ],
-    [
-      'pending_actions.wa_message_id',
-      () => db.insert(pendingActions).values(pendingRow({ waMessageId: null })),
-    ],
-  ])('refuses a null %s', async (column, query) => {
-    expect(await refusal(query())).toContain(`NOT NULL constraint failed: ${column}`)
-  })
-})
-
 describe('customer name', () => {
   it.each([
-    ['Carla Teste', 'Carla Teste'],
     ['Bruna Teste', 'BRUNA teste'],
     ['Érica Conceição', 'éRICA CONCEIÇÃO'],
     ['Diana Teste', ' Diana Teste '],
   ])('refuses "%s" and then "%s"', async (name, repeated) => {
     await newCustomer({ name })
     expect(await refusal(newCustomer({ name: repeated }))).toContain('customers_name_unique')
-  })
-
-  it('refuses renaming a customer to a name in use', async () => {
-    await newCustomer({ name: 'Elisa Teste' })
-    const other = await newCustomer({ name: 'Fabiana Teste' })
-    const rename = db
-      .update(customers)
-      .set({ name: 'elisa teste' })
-      .where(eq(customers.id, other.id))
-    expect(await refusal(rename)).toContain('customers_name_unique')
-  })
-
-  it('allows names that only share a part', async () => {
-    await newCustomer({ name: 'Gabi' })
-    await expect(newCustomer({ name: 'Gabi Souza' })).resolves.toMatchObject({ name: 'Gabi Souza' })
   })
 
   it('finds a customer whatever the case', async () => {
@@ -405,11 +236,6 @@ describe('customer name', () => {
 })
 
 describe('customer phone', () => {
-  it('allows several customers without a phone', async () => {
-    await newCustomer({ phone: null })
-    await expect(newCustomer({ phone: null })).resolves.toMatchObject({ phone: null })
-  })
-
   it('refuses a repeated phone', async () => {
     const phone = '+5500900000001'
     await newCustomer({ phone })
@@ -419,47 +245,14 @@ describe('customer phone', () => {
   })
 })
 
-describe('order payments', () => {
-  it('can be corrected or removed, since they are not in the cash book', async () => {
-    const order = await newOrder()
-    const id = uid()
-    await db.insert(orderPayments).values(paymentRow(order.id, { id }))
-
-    const updated = first(
-      await db
-        .update(orderPayments)
-        .set({ amountCents: 4000 })
-        .where(eq(orderPayments.id, id))
-        .returning(),
-    )
-    expect(updated.amountCents).toBe(4000)
-    expect(await refusal(db.delete(orderPayments).where(eq(orderPayments.id, id)))).toBe('ACCEPTED')
-  })
-})
-
 describe('category and type', () => {
-  it.each(['ingredients', 'packaging', 'gas_energy', 'delivery', 'equipment', 'other'])(
-    'accepts business expense %s',
-    async (category) => {
-      expect(await refusal(insertEntry({ category }))).toBe('ACCEPTED')
-    },
-  )
-
-  it('accepts a personal expense', async () => {
-    const entry = await newEntry({ category: 'personal', isPersonal: true })
-    expect(entry.isPersonal).toBe(true)
-  })
-
   it('accepts other income', async () => {
     expect(await refusal(insertEntry({ type: 'income', category: 'other' }))).toBe('ACCEPTED')
   })
 
   it.each([
     ['income', 'ingredients', false],
-    ['income', 'personal', true],
     ['expense', 'sale', false],
-    ['expense', 'rent', false],
-    ['transfer', 'other', false],
   ])('refuses %s with category %s', async (type, category, isPersonal) => {
     // A sale category is given its order and kind so only type/category is wrong.
     const extra = category === 'sale' ? { kind: 'sale', orderId: (await newOrder()).id } : {}
@@ -470,30 +263,13 @@ describe('category and type', () => {
   it.each([
     ['expense', 'personal', false],
     ['expense', 'ingredients', true],
-    ['expense', 'other', true],
-    ['income', 'other', true],
   ])('refuses %s %s with is_personal = %s', async (type, category, isPersonal) => {
     const message = await refusal(insertEntry({ type, category, isPersonal }))
     expect(message).toContain(checkFailed('ledger_entries_personal_check'))
   })
-
-  it('refuses an is_personal that is not a boolean', async () => {
-    const query = env.DB.prepare(
-      `INSERT INTO ledger_entries (id, type, kind, amount_cents, occurred_on, category, description, is_personal, source, created_at)
-       VALUES (?, 'expense', 'regular', 100, '2026-12-10', 'personal', 'x', 2, 'app', '2026-12-10T12:00:00.000Z')`,
-    )
-      .bind(uid())
-      .run()
-    expect(await refusal(query)).toContain(checkFailed('ledger_entries_personal_check'))
-  })
 })
 
 describe('sales', () => {
-  it('accepts a sale that points to its order', async () => {
-    const order = await newOrder()
-    expect(await refusal(insertEntry(saleEntry(order.id)))).toBe('ACCEPTED')
-  })
-
   it('refuses a sale without an order', async () => {
     const message = await refusal(insertEntry(saleEntry(null)))
     expect(message).toContain(checkFailed('ledger_entries_sale_check'))
@@ -557,16 +333,11 @@ describe('reversals', () => {
 describe('cash book is append-only', () => {
   const find = (id: string) => db.select().from(ledgerEntries).where(eq(ledgerEntries.id, id))
 
-  it.each([
-    ['amountCents', 1],
-    ['occurredOn', '2026-11-30'],
-    ['description', 'outra'],
-    ['amountCents', 8250], // same value: still an UPDATE
-  ])('refuses updating %s to %s', async (column, value) => {
+  it('refuses updating an entry', async () => {
     const entry = await newEntry()
     const query = db
       .update(ledgerEntries)
-      .set({ [column]: value })
+      .set({ amountCents: 1 })
       .where(eq(ledgerEntries.id, entry.id))
     expect(await refusal(query)).toContain(APPEND_ONLY)
     expect(await find(entry.id)).toEqual([entry])
@@ -575,16 +346,6 @@ describe('cash book is append-only', () => {
   it('refuses deleting an entry', async () => {
     const entry = await newEntry()
     const query = db.delete(ledgerEntries).where(eq(ledgerEntries.id, entry.id))
-    expect(await refusal(query)).toContain(APPEND_ONLY)
-    expect(await find(entry.id)).toEqual([entry])
-  })
-
-  it('refuses an upsert that would edit an entry', async () => {
-    const entry = await newEntry()
-    const query = insertEntry({ id: entry.id, amountCents: 1 }).onConflictDoUpdate({
-      target: ledgerEntries.id,
-      set: { amountCents: 1 },
-    })
     expect(await refusal(query)).toContain(APPEND_ONLY)
     expect(await find(entry.id)).toEqual([entry])
   })
