@@ -14,7 +14,7 @@ END;
 -- INSERT OR REPLACE deletes the conflicting row without firing the delete trigger.
 CREATE TRIGGER `ledger_entries_no_replace` BEFORE INSERT ON `ledger_entries`
 WHEN EXISTS (
-	SELECT 1 FROM `ledger_entries` WHERE `id` = NEW.`id` OR `reverses_id` = NEW.`reverses_id`
+	SELECT 1 FROM `ledger_entries` WHERE `rowid` = NEW.`rowid` OR `id` = NEW.`id` OR `reverses_id` = NEW.`reverses_id`
 )
 BEGIN
 	SELECT RAISE(ABORT, 'ledger_entries is append-only: entry already exists or is already reversed');

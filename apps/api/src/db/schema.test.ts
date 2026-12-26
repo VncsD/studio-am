@@ -573,6 +573,17 @@ describe('cash book is append-only', () => {
     await refusal(replaceInto(uid(), original.id))
     expect(await find(reversal.id)).toEqual([reversal])
   })
+
+  // Tables with a text key still have a hidden unique rowid, which REPLACE also honours.
+  it('refuses INSERT OR REPLACE over an existing rowid', async () => {
+    const entry = await newEntry()
+    const query = env.DB.prepare(
+      `INSERT OR REPLACE INTO ledger_entries (rowid, id, type, kind, amount_cents, occurred_on, category, description, source, created_at)
+       SELECT rowid, ?, type, kind, 1, occurred_on, category, 'trocada', source, created_at FROM ledger_entries WHERE id = ?`,
+    ).bind(uid(), entry.id)
+    expect(await refusal(query.run())).toContain(APPEND_ONLY)
+    expect(await find(entry.id)).toEqual([entry])
+  })
 })
 
 describe('idempotency', () => {
