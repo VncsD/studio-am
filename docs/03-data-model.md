@@ -31,8 +31,9 @@
 
 - **Money:** `INTEGER` cents (`18000` = R$ 180,00).
 - **Timestamps:** `TEXT` ISO 8601 in UTC. **Calendar dates** (delivery, purchase): `YYYY-MM-DD`.
-- **IDs:** `TEXT`, ULID or UUID v7.
-- Every table has `created_at` and `updated_at`.
+- **IDs:** `TEXT`, ULID (sortable by creation time).
+- Every table has `created_at` and `updated_at`, except `ledger_entries` and `processed_messages`: their rows never change, so they only have `created_at`.
+- **The database enforces the basics** with `CHECK`s: allowed values, integer cents above zero, real calendar dates. Business rules that span rows live in `domain/`.
 
 ## Tables
 
@@ -81,7 +82,7 @@ A payment can be corrected freely **while the order is not completed**, because 
 | category | text | see categories |
 | description | text | |
 | order_id | FK → orders, nullable | set on sale entries |
-| receipt_id | FK → receipts, nullable | set when it came from a receipt |
+| receipt_id | FK → receipts, nullable | set when it came from a receipt; added in part 3 with `receipts` |
 | kind | text | `regular` \| `sale` \| `reversal` |
 | reverses_id | FK → ledger_entries, unique, nullable | when `kind = reversal`; an entry can be reversed only once |
 | is_personal | integer (bool) | personal expense: recorded, excluded from business profit |
@@ -92,7 +93,7 @@ A payment can be corrected freely **while the order is not completed**, because 
 - Personal expense: `personal` (always `is_personal = 1`)
 - Income: `sale` (created by the system on completion), `other`
 
-Entries are **never deleted or edited**. Mistake? Reversal (`reversal`) + a new entry.
+Entries are **never deleted or edited**: database triggers block `UPDATE`, `DELETE` and `INSERT OR REPLACE`. Mistake? Reversal (`reversal`) + a new entry.
 
 **Signed amounts:** a reversal copies `type`, `amount_cents`, `category`, `is_personal`, `order_id` and `occurred_on` from the entry it reverses, and counts as **negative** in every metric. The pair cancels out in the original month; `created_at` shows when the correction was made.
 
