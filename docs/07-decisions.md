@@ -52,11 +52,12 @@
 | 046 | 2026-12-26 | **The bot handles one question at a time:** she finishes or cancels the current one before starting another | "confirmar" can only mean one thing |
 | 047 | 2026-12-26 | **A completed order can be edited** (customer, description, date, period) without touching the cash book | having to reopen it just to fix a typo would move the sale to another month |
 | 048 | 2026-12-26 | **Home is the financial summary** (blank until part 3); "Agenda" becomes "Pedidos" and takes over today's deliveries, so there is no separate "Hoje" screen | the summary is what the app should open on; one list of orders is enough |
+| 049 | 2026-12-26 | **The bot starts on Meta's free test number**, also for daily use; a number of its own only if a real limit shows up | only two people talk to it, and the test number allows up to 5 recipients; if it stops working, the orders are safe in the database |
 
 ## Open questions
 
 ### Technical
-- [ ] **Dedicated number** (new SIM) for the bot in production?
+- [ ] Does Meta's **test number** accept our own templates (needed for the 08:00 summary)? Check in part 2.
 
 ## Public repository
 

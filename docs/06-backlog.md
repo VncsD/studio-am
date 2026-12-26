@@ -62,8 +62,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Domain, main flow (tested): create order with deposit, register payment, deliver, **complete** (books the sale in the same `db.batch()`), cancel
 - [x] Domain, corrections (tested): correct a completed order, reopen, edit order details
 - [x] Routes `/api/orders` (list by date/status, create, edit, pay, deliver, complete, cancel, correct, reopen) and `/api/receivables`; a repeated customer name or phone returns a clear error
-- [ ] Fictional seed data
-- [ ] **AC:** tests cover every transition; completing creates exactly 1 sale entry with the total received; cancelling never touches the cash book; correcting 180 to 170 leaves R$ 170 in the original month
+- [x] Fictional seed data: `pnpm db:reset`
+- [x] **AC:** tests cover every transition; completing creates exactly 1 sale entry with the total received; cancelling never touches the cash book; correcting 180 to 170 leaves R$ 170 in the original month
 
 ---
 
@@ -123,7 +123,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** the 08:00 summary lists the right orders
 
 ### 2.4 Release
-- [ ] Real bot number and its secrets in `prod`; `/webhook/*` reachable without the Access login
+- [ ] Bot number (the test one, see ADR 049) and its secrets in `prod`; `/webhook/*` reachable without the Access login
 - [ ] **AC:** she logs and closes orders by message for one week
 
 ---
