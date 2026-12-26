@@ -46,6 +46,7 @@
 | 040 | 2026-12-26 | **Drizzle 0.45 (stable)**, not 1.0 | 1.0 is still a release candidate |
 | 041 | 2026-12-26 | **Order payments can be removed when correcting**, always explicitly; amounts are capped at R$ 100.000,00 | a payment registered twice had no honest fix; the cap catches extra zeros before they reach the append-only cash book |
 | 042 | 2026-12-26 | **Customer names are unique**, ignoring case and extra spaces, enforced by the database | the bot finds customers by name, so "Carla" must mean one person and never be registered twice by accident |
+| 043 | 2026-12-26 | **Fewer, sharper tests:** `tester` only for money, status, security and parsing behavior, around 10 cases per task; one example per way of failing | the suite passed 300 tests before the first business rule, mostly the same rule with different values |
 
 ## Open questions
 

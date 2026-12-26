@@ -57,13 +57,13 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - Keep pt-BR strings in one place per app (e.g. `apps/web/src/i18n/pt-BR.ts`, `apps/api/src/bot/messages.ts`), not scattered through components.
 - React components in PascalCase; hooks start with `use`; one component per file.
 - Conventional Commits (`feat:`, `fix:`, `docs:`…).
-- Every money or status rule has a unit test.
+- Every money or status rule has a unit test: one per rule, not one per value. Follow "When to test" in `docs/06-backlog.md`.
 - When a task in `docs/06-backlog.md` is done, tick it and log any deviation in `docs/07-decisions.md`.
 
 ## Working with Vinícius
 
 - He is **learning React (hooks), back-end and edge**: explain the *why* when proposing code, especially for hooks, Workers and Drizzle.
 - Prefer small, testable steps, one at a time.
-- Follow the workflow in `docs/06-backlog.md`: one task per branch; `tester` and `reviewer` subagents for money, status, security and bot changes; no other subagents unless he asks.
+- Follow the workflow in `docs/06-backlog.md`: one task per branch; `reviewer` subagent for money, status, security and bot changes, `tester` only when "When to test" there calls for it; no other subagents unless he asks.
 - Keep costs low (`docs/08-setup-and-costs.md`): never run tests against the real Anthropic API without asking.
 - Ask before big decisions or anything that departs from these docs.
