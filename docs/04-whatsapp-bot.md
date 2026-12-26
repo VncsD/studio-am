@@ -17,6 +17,13 @@ There are no WhatsApp buttons. Each question lists its options at the end of the
 - **The code matches the answer, not the LLM**, ignoring case and spaces around it.
 - **`editar`:** the bot asks what to change, she writes it, and the bot shows the new summary with the options again.
 - **Anything else never counts as a confirmation.** The bot repeats the options.
+- **One question at a time.** She must finish the current one (give what is missing, then confirm or cancel) before starting another. A new order sent meanwhile is not saved or sent to the LLM; the bot says so and repeats the question, and she sends it again afterwards:
+```
+her → "João, bolo de cenoura, segunda de manhã"
+bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
+      (repeats the summary and its options)
+```
+- A question left unanswered expires after 24 hours, so it never blocks the bot for good.
 
 ## Intents (first bot release in bold)
 

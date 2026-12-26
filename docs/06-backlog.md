@@ -109,6 +109,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
 - [ ] Match her answer (text or emoji) to the options of the question, without the LLM
+- [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing
 - [ ] Pending-action flow: summary + Confirm/Edit/Cancel
 - [ ] Cost guards from `08-setup-and-costs.md`: `max_tokens`, low effort, daily call cap, usage log
