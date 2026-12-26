@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 import { HTTPException } from 'hono/http-exception'
 import { createDb } from './db/client'
+import { listCustomers } from './db/customers'
 import { listOrders } from './db/orders'
 import { OrderError, type OrderErrorCode } from './domain/orders'
 import { orderRoutes } from './routes/orders'
@@ -23,6 +24,7 @@ const app = new Hono<{ Bindings: Env }>()
   .use('/api/*', csrf())
   .get('/api/health', (c) => c.json({ ok: true }))
   .route('/api/orders', orderRoutes)
+  .get('/api/customers', async (c) => c.json(await listCustomers(createDb(c.env.DB)), 200))
   // Collections: delivered and not fully paid. Only what was received, never a balance.
   .get('/api/receivables', async (c) =>
     c.json(await listOrders(createDb(c.env.DB), { status: 'delivered' }), 200),

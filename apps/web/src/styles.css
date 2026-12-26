@@ -47,3 +47,8 @@
     radial-gradient(circle at 13px 0, var(--color-primary) 12.5px, transparent 13px) 0 0 / 26px 14px
     repeat-x;
 }
+
+/* Text inputs. 16px or more: below that, the iPhone zooms the page in when one gets the focus. */
+@utility field {
+  @apply min-h-13 w-full rounded-[14px] border-[1.5px] border-border bg-surface px-4 text-base;
+}

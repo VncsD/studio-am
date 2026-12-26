@@ -19,7 +19,14 @@ export const newCustomerSchema = z.strictObject({
 /** Either a customer that already exists or the data to create one with the order. */
 export const orderCustomerSchema = z.union([z.strictObject({ id: z.ulid() }), newCustomerSchema])
 
+/**
+ * The client may choose the id. Sending the same request again (she got no answer and tapped once
+ * more) then carries the same id, and nothing is saved twice.
+ */
+const requestId = z.ulid().optional()
+
 export const paymentSchema = z.strictObject({
+  id: requestId,
   amountCents: amountCentsSchema,
   paidOn: calendarDateSchema,
 })
@@ -32,6 +39,7 @@ const orderFields = {
 }
 
 export const createOrderSchema = z.strictObject({
+  id: requestId,
   ...orderFields,
   /** Left out when nothing was paid yet. */
   deposit: paymentSchema.optional(),

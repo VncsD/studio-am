@@ -28,8 +28,12 @@ function resolveCustomer(db: Db, customer: OrderCustomer): { customerId: string;
 
 /** Saves an order and, when needed, its customer and deposit. Returns the order id. */
 export async function createOrder(db: Db, input: CreateOrder, source: Source): Promise<string> {
-  const { customer, deposit, ...fields } = input
-  const id = ulid()
+  const { id = ulid(), customer, deposit, ...fields } = input
+  // The same request sent again after a lost answer: the order is already there.
+  if (input.id) {
+    const [saved] = await db.select({ id: orders.id }).from(orders).where(eq(orders.id, input.id))
+    if (saved) return saved.id
+  }
   const { customerId, writes } = resolveCustomer(db, customer)
 
   writes.push(db.insert(orders).values({ ...fields, id, customerId, source }))

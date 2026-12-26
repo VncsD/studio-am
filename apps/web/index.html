@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!-- With credentials: in production Cloudflare Access only serves it to a signed-in browser. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <!-- On the home screen, the header color goes up behind the clock. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Safari would turn numbers, dates included, into links to call. -->
+    <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#2e7472" />
     <title>studio_am</title>
   </head>

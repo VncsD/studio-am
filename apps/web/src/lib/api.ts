@@ -9,6 +9,8 @@ export type OrderSummary = InferResponseType<typeof api.orders.$get, 200>[number
 
 export type OrderDetails = InferResponseType<(typeof api.orders)[':id']['$get'], 200>
 
+export type Customer = InferResponseType<typeof api.customers.$get, 200>[number]
+
 /** A refusal from the API. `code` is e.g. `invalid_status`; the UI turns it into pt-BR. */
 export class ApiError extends Error {
   override name = 'ApiError'
@@ -23,7 +25,7 @@ export class ApiError extends Error {
 
 /**
  * Whether the API said no, so nothing was saved. With no answer or a server failure (5xx) the change
- * may have been saved anyway, and she should look before repeating it.
+ * may have been saved anyway.
  */
 export const isRefusal = (error: Error): error is ApiError =>
   error instanceof ApiError && error.status < 500
