@@ -7,7 +7,7 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 ### Before the parts that need them
 - [x] Create the public GitHub repository and enable secret scanning
 - [x] Create a Cloudflare account
-- [ ] Run `wrangler login` (step 0.4)
+- [x] Run `wrangler login` (step 0.4)
 - [ ] Create an Anthropic Console account with a `studio-am` workspace, set its spend limit, create its API key (step 2.2)
 - [ ] Create a Meta for Developers app with WhatsApp, and add the developer's phone as a test recipient (step 2.1)
 - [ ] Subscribe to the test `.ics` on the user's iPhone and report whether the alert fires
@@ -18,10 +18,25 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 - [ ] Only if the test number is not enough (ADR 049): get a number for the bot that receives SMS or calls (no new SIM needed) and is not in use on WhatsApp, and register it with Meta
 - [ ] Add a payment method at Meta (needed for the daily template)
 - [ ] Submit the daily-summary template for approval
-- [ ] Enable R2 (may ask for a card) and Cloudflare Access
+- [x] Enable Cloudflare Access (the free plan asks for a card)
+- [ ] Enable R2 (also goes through a checkout)
 - [ ] Enter secrets with `wrangler secret put`; never paste them in chat or commit them
 - [ ] Put the real logo in `brand/` (one `.svg` or `.png` with "logo" in its name)
 - [ ] On the user's iPhone: install the PWA, subscribe to the calendar, save the bot's contact
+
+### First deploy (step 1.3)
+
+The order matters: Access can only be turned on for a Worker that already exists, so the first version goes up empty and closed.
+
+1. `wrangler login`, and choose the `workers.dev` name of the account (it is part of the address).
+2. Create the database (`wrangler d1 create studio-am-prod`), put its id in `wrangler.toml` and apply the migrations.
+3. Deploy with the **placeholder** icons: `pnpm build && pnpm --filter @studio-am/api deploy:prod`. Not `pnpm deploy:prod`, which uses the real logo: until step 4, anyone with the address can load the screens. The API answers `401` to everyone.
+4. Turn the login on, in the dashboard, under **Zero Trust**:
+   - The first time, it asks for a team name (shown on the login page) and a plan. The Free plan asks for a card but does not charge it.
+   - **Integrations → Identity providers**: add **One-time PIN**. New accounts do not have it.
+   - **Access controls → Applications → Create → Self-hosted and private → Add public hostname**: the full `workers.dev` address of the app, with an empty path. Policy: **Allow**, rule **Emails**, only the two addresses. Application session: 1 month.
+5. `wrangler secret put ACCESS_TEAM_DOMAIN --env prod` (only the host, `<team>.cloudflareaccess.com`, without `https://`) and `ACCESS_AUD` (the application's AUD tag). The API starts to answer signed-in requests.
+6. Check that a private window gets the login page, then `pnpm deploy:prod` with the real logo.
 
 ## Costs
 

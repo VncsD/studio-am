@@ -6,10 +6,10 @@ import { OrderCard } from './OrderCard'
 import { ReceivableCard } from './ReceivableCard'
 
 export function ReceivableList() {
-  const { data: orders, isPending, refetch } = useReceivables()
+  const { data: orders, isPending } = useReceivables()
 
   if (isPending) return <p className="text-muted-foreground">{ptBR.loading}</p>
-  if (!orders) return <LoadError onRetry={() => refetch()} />
+  if (!orders) return <LoadError />
   if (orders.length === 0) return <p className="py-6 text-center">{ptBR.receivables.empty}</p>
   return (
     <>

@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { csrf } from 'hono/csrf'
 import { HTTPException } from 'hono/http-exception'
+import { requireAccess } from './access'
 import { createDb } from './db/client'
 import { listCustomers } from './db/customers'
 import { listOrders } from './db/orders'
@@ -23,6 +24,7 @@ const app = new Hono<{ Bindings: Env }>()
   // Cloudflare Access signs her in with a cookie, which the browser also sends when another site
   // submits a form here. This refuses those requests.
   .use('/api/*', csrf())
+  .use('/api/*', requireAccess)
   .get('/api/health', (c) => c.json({ ok: true }))
   .route('/api/orders', orderRoutes)
   .get('/api/customers', async (c) => c.json(await listCustomers(createDb(c.env.DB)), 200))

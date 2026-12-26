@@ -12,11 +12,11 @@ interface OrderListProps {
 }
 
 export function OrderList({ today, day }: OrderListProps) {
-  const { data, isPending, isError, refetch } = useUpcomingOrders(today)
+  const { data, isPending, isError } = useUpcomingOrders(today)
 
   if (isPending) return <p className="text-muted-foreground">{ptBR.loading}</p>
   // With data already on screen, a failed refresh keeps showing it.
-  if (isError && !data) return <LoadError onRetry={() => refetch()} />
+  if (isError && !data) return <LoadError />
 
   const { overdue, upcoming: orders } = ofDay(data, day)
   // The API already sorts by day and period, so the groups come out in order.

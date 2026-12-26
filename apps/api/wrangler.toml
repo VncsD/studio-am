@@ -1,13 +1,43 @@
 # Committed on purpose: no secrets or phone numbers here (see docs/07-decisions.md).
-name = "studio-am"
+# Not the production name: a `wrangler deploy` without `--env prod` must never replace the real app
+# with this configuration, which has no login.
+name = "studio-am-dev"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 send_metrics = false
 
-# Local database for now; the real database_id comes when it is created on Cloudflare.
+# The settings up here are for `wrangler dev` and the tests: a local database and no login.
+[vars]
+ACCESS = "off"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "studio-am-dev"
 database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Production: `wrangler deploy --env prod`. Nothing above about variables or databases applies here.
+# With ACCESS on, the API refuses everyone until these secrets exist (src/access.ts):
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD.
+[env.prod]
+name = "studio-am"
+workers_dev = true
+preview_urls = false
+vars = { ACCESS = "on" }
+
+# The app itself. Unknown paths get index.html, where TanStack Router takes over; only the API runs
+# the Worker.
+[env.prod.assets]
+directory = "../web/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[env.prod.observability]
+enabled = true
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "studio-am-prod"
+database_id = "20529dc2-0be3-4332-8b28-bdd94fea9470"
 migrations_dir = "migrations"

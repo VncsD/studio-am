@@ -16,14 +16,14 @@ interface OrderDetailsViewProps {
 }
 
 export function OrderDetailsView({ id, listPath }: OrderDetailsViewProps) {
-  const { data: order, isPending, error, refetch } = useOrder(id)
+  const { data: order, isPending, error } = useOrder(id)
 
   if (isPending) return <p className="text-muted-foreground">{ptBR.loading}</p>
   if (!order) {
     return error instanceof ApiError && error.code === 'order_not_found' ? (
       <p>{ptBR.order.notFound}</p>
     ) : (
-      <LoadError onRetry={() => refetch()} />
+      <LoadError />
     )
   }
 

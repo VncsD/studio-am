@@ -95,8 +95,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** a new order shows up in her iPhone Calendar with its alert
 
 ### 1.3 Deploy
-- [ ] Cloudflare Access in front of the app
-- [ ] `prod` environment (D1, secrets, real brand from `brand/`)
+- [x] Cloudflare Access in front of the app; the API checks the login too
+- [x] `prod` environment (D1, secrets, real brand from `brand/`)
 - [ ] `/calendar/*` reachable without the Access login
 - [ ] Weekly D1 backup to R2
 - [ ] Automatic deploy from `main`

@@ -3,7 +3,11 @@ import { hc, type InferResponseType } from 'hono/client'
 import { ptBR } from '../i18n/pt-BR'
 
 /** Typed client: routes, inputs and responses come from the API's own code. */
-export const api = hc<AppType>('/').api
+export const api = hc<AppType>('/', {
+  // Asks Cloudflare Access for a 401 when the login expires. Otherwise it redirects to the login page
+  // on another site, which `fetch` cannot follow and looks like a lost connection.
+  headers: { 'X-Requested-With': 'XMLHttpRequest' },
+}).api
 
 export type OrderSummary = InferResponseType<typeof api.orders.$get, 200>[number]
 
@@ -42,6 +46,8 @@ export async function ensureOk<T extends { ok: boolean; status: number; json(): 
   response: T,
 ): Promise<Extract<T, { ok: true }>> {
   if (response.ok) return response as Extract<T, { ok: true }>
+  // From Access itself, which does not answer with our JSON, or from our API.
+  if (response.status === 401) throw new ApiError('signed_out', 401)
   const body = await response.json().catch(() => null)
   const code = body && typeof body === 'object' && 'error' in body ? String(body.error) : 'internal'
   throw new ApiError(code, response.status)

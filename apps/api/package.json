@@ -13,6 +13,7 @@
     "build": "wrangler deploy --dry-run --outdir dist",
     "typecheck": "wrangler types && tsc && tsc -p tsconfig.types.json",
     "types": "wrangler types && tsc -p tsconfig.types.json",
+    "deploy:prod": "wrangler d1 migrations apply DB --env prod --remote && wrangler deploy --env prod",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:reset": "rm -rf .wrangler/state/v3/d1 && pnpm db:migrate && wrangler d1 execute DB --local --file seeds/dev.sql"
