@@ -51,6 +51,8 @@ bot → Já tem algum valor pago desse pedido?
   **Sim** → she types the amount. **Ainda não** → the summary says *"Nenhum valor pago"*.
 - "pagou tudo, 180" → records R$ 180. She still confirms full payment when closing.
 
+- A name already registered means **that customer**: no new one is created. If it is someone else, she uses **Corrigir** and gives a different name ("Carla Souza").
+
 ### Close an order with an amount
 ```
 her → "Entregue pedido da Carla bolo + 100 docinhos, 90 reais"

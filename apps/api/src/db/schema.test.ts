@@ -7,6 +7,7 @@ import { createDb } from './client'
 import {
   customers,
   ledgerEntries,
+  nameKey,
   orderPayments,
   orders,
   pendingActions,
@@ -44,7 +45,7 @@ const APPEND_ONLY = 'ledger_entries is append-only'
 
 // Row builders. `object` overrides let a test pass values that TypeScript forbids.
 const customerRow = (o: object = {}) =>
-  ({ id: uid(), name: 'Cliente Fictício', ...o }) as typeof customers.$inferInsert
+  ({ id: uid(), name: `Cliente Fictício ${uid()}`, ...o }) as typeof customers.$inferInsert
 
 async function newCustomer(o: object = {}) {
   return first(await db.insert(customers).values(customerRow(o)).returning())
@@ -364,6 +365,42 @@ describe('required columns', () => {
     ],
   ])('refuses a null %s', async (column, query) => {
     expect(await refusal(query())).toContain(`NOT NULL constraint failed: ${column}`)
+  })
+})
+
+describe('customer name', () => {
+  it.each([
+    ['Carla Teste', 'Carla Teste'],
+    ['Bruna Teste', 'BRUNA teste'],
+    ['Érica Conceição', 'éRICA CONCEIÇÃO'],
+    ['Diana Teste', ' Diana Teste '],
+  ])('refuses "%s" and then "%s"', async (name, repeated) => {
+    await newCustomer({ name })
+    expect(await refusal(newCustomer({ name: repeated }))).toContain('customers_name_unique')
+  })
+
+  it('refuses renaming a customer to a name in use', async () => {
+    await newCustomer({ name: 'Elisa Teste' })
+    const other = await newCustomer({ name: 'Fabiana Teste' })
+    const rename = db
+      .update(customers)
+      .set({ name: 'elisa teste' })
+      .where(eq(customers.id, other.id))
+    expect(await refusal(rename)).toContain('customers_name_unique')
+  })
+
+  it('allows names that only share a part', async () => {
+    await newCustomer({ name: 'Gabi' })
+    await expect(newCustomer({ name: 'Gabi Souza' })).resolves.toMatchObject({ name: 'Gabi Souza' })
+  })
+
+  it('finds a customer whatever the case', async () => {
+    const { id } = await newCustomer({ name: 'Ângela Teste' })
+    const found = await db
+      .select()
+      .from(customers)
+      .where(eq(nameKey(customers.name), nameKey('âNGELA TESTE')))
+    expect(found.map((customer) => customer.id)).toEqual([id])
   })
 })
 

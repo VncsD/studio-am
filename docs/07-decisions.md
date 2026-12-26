@@ -44,6 +44,8 @@
 | 038 | 2026-12-26 | **`@cloudflare/vitest-plugin` with Vitest 5** | Cloudflare renamed `vitest-pool-workers` to it, and it supports Vitest 5 |
 | 039 | 2026-12-26 | **The database also enforces the core rules**: `CHECK`s on values, cents and dates; triggers keep the cash book append-only | a bug in the code cannot corrupt the money history |
 | 040 | 2026-12-26 | **Drizzle 0.45 (stable)**, not 1.0 | 1.0 is still a release candidate |
+| 041 | 2026-12-26 | **Order payments can be removed when correcting**, always explicitly; amounts are capped at R$ 100.000,00 | a payment registered twice had no honest fix; the cap catches extra zeros before they reach the append-only cash book |
+| 042 | 2026-12-26 | **Customer names are unique**, ignoring case and extra spaces, enforced by the database | the bot finds customers by name, so "Carla" must mean one person and never be registered twice by accident |
 
 ## Open questions
 
