@@ -73,7 +73,17 @@ bot → Já tem algum valor pago desse pedido?
   **sim** → she types the amount. **ainda não** → the summary says *"Nenhum valor pago"*.
 - "pagou tudo, 180" → records R$ 180. She still confirms full payment when closing.
 
-- A name already registered means **that customer**: no new one is created. If it is someone else, she answers **editar** and gives a different name ("Carla Souza").
+- **Which customer?** Before the summary, the bot looks up the name among the customers:
+  - **one match** → that customer. Her confirmation of the summary covers it. If it is someone else, she answers **editar** and gives a different name.
+  - **more than one** → it asks, showing the end of each phone:
+```
+bot → Encontrei mais de uma Carla. Qual delas?
+      1. Carla · final 0001
+      2. Carla Souza · final 0009
+      3. É outra pessoa
+```
+  - **none, or "outra pessoa"** → a new customer. The bot asks for the phone, and for a fuller name if that one is taken.
+  - A customer saved **without a phone** → the bot asks for it.
 
 ### Close an order with an amount
 ```

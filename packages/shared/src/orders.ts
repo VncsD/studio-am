@@ -13,11 +13,17 @@ import {
 
 export const newCustomerSchema = z.strictObject({
   name: customerNameSchema,
-  phone: phoneSchema.optional(),
+  phone: phoneSchema,
 })
 
-/** Either a customer that already exists or the data to create one with the order. */
-export const orderCustomerSchema = z.union([z.strictObject({ id: z.ulid() }), newCustomerSchema])
+/**
+ * Either a customer that already exists or the data to create one with the order. With an existing
+ * one, `phone` only fills in a missing number: it never replaces the one already saved.
+ */
+export const orderCustomerSchema = z.union([
+  z.strictObject({ id: z.ulid(), phone: phoneSchema.optional() }),
+  newCustomerSchema,
+])
 
 /**
  * The client may choose the id. Sending the same request again (she got no answer and tapped once

@@ -13,12 +13,12 @@ import type { Customer } from './api'
 /** What the inputs hold (always text) and what comes out of them once valid. */
 export const orderFormSchema = z.object({
   customerName: customerNameSchema,
-  /** Missing when the customer already exists: the field is not on the screen. */
+  /** Missing when the field is not on the screen: the customer has a phone. Shown, it is required. */
   phone: z
     .string()
     .optional()
     .transform((text, context) => {
-      if (!text?.trim()) return undefined
+      if (text === undefined) return undefined
       return parsePhone(text) ?? invalid(context)
     }),
   description: requiredText(500),
@@ -56,5 +56,10 @@ export const findCustomer = (customers: Customer[], name: string): Customer | un
 export function suggestCustomers(customers: Customer[], name: string): Customer[] {
   const typed = withoutAccents(name)
   if (!typed) return []
-  return customers.filter((customer) => withoutAccents(customer.name).includes(typed)).slice(0, 4)
+  const matches = customers.filter(({ name }) => withoutAccents(name).includes(typed))
+  // Nothing left to choose: the only match is what she typed.
+  if (matches.length === 1 && findCustomer(matches, name)) return []
+  // "Ana" before "Mariana".
+  const startsWith = (customer: Customer) => withoutAccents(customer.name).startsWith(typed)
+  return [...matches.filter(startsWith), ...matches.filter((customer) => !startsWith(customer))]
 }

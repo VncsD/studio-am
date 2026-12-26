@@ -42,7 +42,7 @@
 |---|---|---|
 | id | text PK | |
 | name | text, unique | required; compared ignoring case and extra spaces (accents count: "Julia" ≠ "Júlia"). Two people with the same name need something to tell them apart ("Carla Souza") |
-| phone | text, unique, nullable | E.164 (`+5548999998888`); shown in "A cobrar" |
+| phone | text, unique, nullable | E.164 (`+5548999998888`); shown in "A cobrar". Required for a new customer; `null` only in older records, and the next order asks for it |
 | notes | text, nullable | |
 
 ### `orders`

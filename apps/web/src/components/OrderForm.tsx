@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { formatPhone, PERIODS } from '@studio-am/shared'
+import { formatPhone, type OrderCustomer, PERIODS } from '@studio-am/shared'
 import { useId } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useCustomers } from '../hooks/useCustomers'
 import { ptBR } from '../i18n/pt-BR'
 import { type Customer, errorMessage } from '../lib/api'
@@ -10,10 +10,10 @@ import {
   type OrderFormInput,
   type OrderFormOutput,
   orderFormSchema,
-  suggestCustomers,
 } from '../lib/orderForm'
 import { Button } from './Button'
 import { ChoiceGroup } from './ChoiceGroup'
+import { CustomerInput } from './CustomerInput'
 import { Field } from './Field'
 import { FieldError } from './FieldError'
 
@@ -29,14 +29,9 @@ interface OrderFormProps {
   /** `changed` has the fields that differ from the order being edited. */
   onSubmit: (
     values: OrderFormOutput,
-    customer: { id: string } | NewCustomer,
+    customer: OrderCustomer,
     changed: Partial<Record<keyof OrderFormInput, boolean>>,
   ) => void
-}
-
-interface NewCustomer {
-  name: string
-  phone?: string
 }
 
 export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderFormProps) {
@@ -44,7 +39,7 @@ export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderF
   const customers = useCustomers().data ?? (order ? [order.customer] : [])
   // React Hook Form keeps the values in the inputs themselves, so typing does not redraw the whole
   // form. `watch` asks to redraw for the fields that change what is on the screen.
-  const { register, handleSubmit, watch, setValue, formState } = useForm<
+  const { control, register, handleSubmit, watch, setValue, formState } = useForm<
     OrderFormInput,
     unknown,
     OrderFormOutput
@@ -52,7 +47,7 @@ export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderF
     resolver: zodResolver(orderFormSchema),
     defaultValues: {
       customerName: order?.customer.name ?? '',
-      phone: '',
+      // No `phone`: with its field hidden, an empty text here would be refused and block saving.
       description: order?.description ?? '',
       dueDate: order?.dueDate ?? '',
       duePeriod: order?.duePeriod,
@@ -65,7 +60,9 @@ export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderF
   const customerName = watch('customerName')
   const deposit = watch('deposit')
   const customer = findCustomer(customers, customerName)
-  const suggestions = customer ? [] : suggestCustomers(customers, customerName)
+  // Every customer needs a phone, to be found in "A cobrar". Editing an order that already belongs to
+  // someone without one does not ask: she may only be fixing the date.
+  const needsPhone = !customer?.phone && (!customer || customer.id !== order?.customer.id)
 
   const field = (name: keyof OrderFormInput) => {
     const isInvalid = formState.errors[name] !== undefined
@@ -92,43 +89,31 @@ export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderF
     <form
       noValidate
       className="flex w-full flex-col gap-5 md:mx-auto md:grid md:max-w-200 md:grid-cols-2 md:gap-6 md:rounded-[20px] md:border md:border-border md:bg-surface md:p-8"
-      onSubmit={handleSubmit((values) =>
-        onSubmit(
-          values,
-          customer ? { id: customer.id } : { name: values.customerName, phone: values.phone },
-          dirtyFields,
-        ),
-      )}
+      onSubmit={handleSubmit((values) => {
+        const { customerName: name, phone } = values
+        if (customer) return onSubmit(values, { id: customer.id, phone }, dirtyFields)
+        // The schema already refused an empty phone; this tells TypeScript.
+        if (phone) onSubmit(values, { name, phone }, dirtyFields)
+      })}
     >
       <Field
         id={fields.customerName.input.id}
         label={text.customer}
         error={fields.customerName.error}
       >
-        <input
-          {...fields.customerName.input}
-          placeholder={text.customerPlaceholder}
-          autoComplete="off"
-          autoCapitalize="words"
-          className="field"
+        <Controller
+          control={control}
+          name="customerName"
+          render={({ field }) => (
+            <CustomerInput
+              {...field}
+              id={fields.customerName.input.id}
+              aria-invalid={fields.customerName.input['aria-invalid']}
+              aria-describedby={fields.customerName.input['aria-describedby']}
+              customers={customers}
+            />
+          )}
         />
-        {suggestions.length > 0 && (
-          <ul aria-label={text.suggestions} className="flex flex-wrap gap-2">
-            {suggestions.map(({ id, name }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setValue('customerName', name, { shouldValidate: true, shouldDirty: true })
-                  }}
-                  className="min-h-11 rounded-full bg-primary-soft px-4 font-semibold text-[15px] text-primary-strong"
-                >
-                  {name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
         {customer && (
           <p className="text-[15px] text-muted-foreground">
             {text.knownCustomer} ·{' '}
@@ -138,7 +123,7 @@ export function OrderForm({ order, isPending, error, onLeave, onSubmit }: OrderF
           </p>
         )}
       </Field>
-      {!customer && (
+      {needsPhone && (
         <Field id={fields.phone.input.id} label={text.phone} error={fields.phone.error}>
           <input
             {...fields.phone.input}

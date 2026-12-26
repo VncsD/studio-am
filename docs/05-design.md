@@ -78,7 +78,7 @@ The menu has four options: **Início**, **Pedidos**, **A cobrar** and **Novo**.
 2. **Pedidos (Orders)**, `/orders`: the order list by day, starting today, with the days of the week on top.
 3. **A cobrar (To collect)**, `/receivables` (an order opened from it is `/receivables/<id>`): customer, order, phone, amount already registered (or none), link to the order. She contacts the customer herself.
 4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.
-5. **Novo pedido (New order)**, `/new-order`: customer, description, date + period, amount already paid (optional).
+5. **Novo pedido (New order)**, `/new-order`: customer (typing lists the matching ones, with their phones), WhatsApp (asked, and required, when the customer is new or has no phone), description, date + period, amount already paid (optional).
 6. **Caixa (Cash book)**: entries (filter Ateliê / Pessoal / Todos), new expense, receipts with items.
 7. **Clientes (Customers)** and **Ajustes (Settings)**: calendar link, CSV export.
 
