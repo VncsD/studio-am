@@ -12,7 +12,7 @@ One task = one branch = one PR, one task at a time:
 2. **Build:** the main session writes the code with Vinícius.
 3. **Test:** the `tester` subagent writes tests from the docs, not from the code.
 4. **Review:** the `reviewer` subagent (read-only) checks money, security and the project rules.
-5. **Approve:** Vinícius tries it and merges.
+5. **Approve:** Vinícius tries it and merges, once the CI check is green.
 
 Steps 3 and 4 apply to money, status, security and bot changes. Small UI or docs changes skip them.
 
@@ -41,6 +41,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] `.gitignore` with `.dev.vars`, `brand/`, `.wrangler/`; `wrangler.toml` holds no secrets or phone numbers
 - [x] Placeholder logo + icon generation script (placeholder by default; `brand/` with `USE_BRAND=1`)
 - [x] MIT `LICENSE`
+- [x] GitHub Actions: lint, typecheck, tests and build on every PR
 - [x] **AC:** `pnpm lint`, `pnpm test` and `pnpm dev` work from the root; no secret or real data is tracked by git
 
 ### 0.4 API and database
