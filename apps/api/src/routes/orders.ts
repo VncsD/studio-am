@@ -23,10 +23,11 @@ import {
 import { validate } from './validate'
 
 // Chained on purpose: that is how Hono collects the types the front end uses through RPC (`hc`).
+// The explicit 200 lets the client tell a successful response from an error one.
 // Each action has its own route, so the status only changes through the domain rules.
 export const orderRoutes = new Hono<{ Bindings: Env }>()
   .get('/', validate('query', listOrdersSchema), async (c) =>
-    c.json(await listOrders(createDb(c.env.DB), c.req.valid('query'))),
+    c.json(await listOrders(createDb(c.env.DB), c.req.valid('query')), 200),
   )
   .post('/', validate('json', createOrderSchema), async (c) => {
     const id = await createOrder(createDb(c.env.DB), c.req.valid('json'), 'app')
@@ -37,7 +38,7 @@ export const orderRoutes = new Hono<{ Bindings: Env }>()
     if (!order) throw new OrderError('order_not_found')
     // The original message is kept for audit only, and the sale is a cash-book detail.
     const { rawMessage: _rawMessage, sale: _sale, customerId: _customerId, ...rest } = order
-    return c.json({ ...rest, receivedCents: receivedCents(order.payments) })
+    return c.json({ ...rest, receivedCents: receivedCents(order.payments) }, 200)
   })
   .patch('/:id', validate('json', updateOrderSchema), async (c) => {
     const details = c.req.valid('json')

@@ -25,7 +25,7 @@ const app = new Hono<{ Bindings: Env }>()
   .route('/api/orders', orderRoutes)
   // Collections: delivered and not fully paid. Only what was received, never a balance.
   .get('/api/receivables', async (c) =>
-    c.json(await listOrders(createDb(c.env.DB), { status: 'delivered' })),
+    c.json(await listOrders(createDb(c.env.DB), { status: 'delivered' }), 200),
   )
 
 app.onError((error, c) => {

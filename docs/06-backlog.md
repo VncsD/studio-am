@@ -73,9 +73,11 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Clickable prototype of the five screens (private design canvas)
 - [x] User feedback on the prototype
 - [x] App shell: TanStack Router + Tailwind with the tokens from `05-design.md`, bottom menu, blank screens
-- [ ] TanStack Query + Hono RPC client; shadcn/ui with the first component that needs it
+- [x] TanStack Query + Hono RPC client
+- [ ] shadcn/ui with the first component that needs it
 - [x] Montserrat + Inter (`@fontsource`); pt-BR strings in `src/i18n/pt-BR.ts`
-- [ ] Screens: Pedidos, **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), Order details, New order
+- [x] Screen: Pedidos (overdue, today and coming days, with a day filter)
+- [ ] Screens: **A cobrar** (Cobrar → `https://wa.me/<phone>`, no text), Order details, New order
 - [ ] Correct or reopen a completed order (app only)
 - [ ] PWA: manifest, icons, install on the iPhone home screen
 - [ ] **AC:** she can create, deliver, complete and chase an order from her iPhone
