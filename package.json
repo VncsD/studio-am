@@ -17,7 +17,8 @@
     "typecheck": "pnpm -r typecheck",
     "icons": "node scripts/generate-icons.mjs",
     "db:generate": "pnpm --filter @studio-am/api db:generate",
-    "db:migrate": "pnpm --filter @studio-am/api db:migrate"
+    "db:migrate": "pnpm --filter @studio-am/api db:migrate",
+    "db:reset": "pnpm --filter @studio-am/api db:reset"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

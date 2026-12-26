@@ -15,7 +15,7 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 
 ### Before production (steps 1.3 and 2.4)
 - [ ] Buy a domain only if `workers.dev` turns out not to be enough, and point its DNS to Cloudflare
-- [ ] Get a phone number for the bot, not in use on another WhatsApp account, and register it with Meta
+- [ ] Only if the test number is not enough (ADR 049): get a number for the bot that receives SMS or calls (no new SIM needed) and is not in use on WhatsApp, and register it with Meta
 - [ ] Add a payment method at Meta (needed for the daily template)
 - [ ] Submit the daily-summary template for approval
 - [ ] Enable R2 (may ask for a card) and Cloudflare Access
@@ -29,7 +29,7 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 |---|---|---|
 | Cloudflare Workers, D1, Queues, R2, Access | free at this scale | n/a |
 | Domain `.com.br` (optional) | about R$ 40/year | step 1.3 |
-| Prepaid SIM for the bot | varies by carrier; keep the line active | step 2.4 |
+| Bot number | free (Meta's test number) | step 2.1 |
 | WhatsApp daily summary | about R$ 0.035 each, up to ~R$ 1.10/month (third-party figure) | step 2.4 |
 | WhatsApp bot replies | 1,000 free per month | n/a |
 | Claude Haiku 5.5 | US$ 0.10 / 1M input tokens, US$ 0.50 / 1M output tokens | step 2.2 |
