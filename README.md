@@ -23,7 +23,7 @@ Start with [`CLAUDE.md`](CLAUDE.md), then [`docs/`](docs/):
 
 ## Status
 
-🚧 Phase 0: planning and foundation.
+🚧 Part 0: base.
 
 ## License
 

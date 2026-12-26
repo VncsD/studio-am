@@ -4,16 +4,17 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 
 ## Manual steps
 
-### Before coding (phase 0)
-- [ ] Create the public GitHub repository and enable secret scanning
-- [ ] Create a Cloudflare account and run `wrangler login`
-- [ ] Create an Anthropic Console account, add credit, set a spend limit, create an API key
-- [ ] Create a Meta for Developers app with WhatsApp, and add the developer's phone as a test recipient
+### Before the parts that need them
+- [x] Create the public GitHub repository and enable secret scanning
+- [x] Create a Cloudflare account
+- [ ] Run `wrangler login` (step 0.4)
+- [ ] Create an Anthropic Console account with a `studio-am` workspace, set its spend limit, create its API key (step 2.2)
+- [ ] Create a Meta for Developers app with WhatsApp, and add the developer's phone as a test recipient (step 2.1)
 - [ ] Subscribe to the test `.ics` on the user's iPhone and report whether the alert fires
 - [x] Validate palette and icon with the user
 
-### Before production (step 1.6)
-- [ ] Buy the domain (if chosen) and point its DNS to Cloudflare
+### Before production (steps 1.3 and 2.4)
+- [ ] Buy a domain only if `workers.dev` turns out not to be enough, and point its DNS to Cloudflare
 - [ ] Get a phone number for the bot, not in use on another WhatsApp account, and register it with Meta
 - [ ] Add a payment method at Meta (needed for the daily template)
 - [ ] Submit the daily-summary template for approval
@@ -27,19 +28,36 @@ Steps that need a person (accounts, purchases, approvals), and what the system c
 | Item | Cost | When |
 |---|---|---|
 | Cloudflare Workers, D1, Queues, R2, Access | free at this scale | n/a |
-| Domain `.com.br` (optional) | about R$ 40/year | step 1.6 |
-| Prepaid SIM for the bot | varies by carrier; keep the line active | step 1.6 |
-| WhatsApp daily summary | about R$ 0.035 each, up to ~R$ 1.10/month (third-party figure) | step 1.6 |
+| Domain `.com.br` (optional) | about R$ 40/year | step 1.3 |
+| Prepaid SIM for the bot | varies by carrier; keep the line active | step 2.4 |
+| WhatsApp daily summary | about R$ 0.035 each, up to ~R$ 1.10/month (third-party figure) | step 2.4 |
 | WhatsApp bot replies | 1,000 free per month | n/a |
-| Claude Haiku 5.5 | US$ 0.10 / 1M input tokens, US$ 0.50 / 1M output tokens | phase 1.3 |
+| Claude Haiku 5.5 | US$ 0.10 / 1M input tokens, US$ 0.50 / 1M output tokens | step 2.2 |
 
 Claude estimate: 500 calls a month at 3,000 input and 500 output tokens each is about US$ 0.28.
+
+## Keeping costs low
+
+### Anthropic API (the bot)
+- **Hard stop:** a workspace spend limit of US$ 5/month, and auto-reload off. When the limit is reached, requests fail instead of costing more; the bot tells her to use the app.
+- **In code:** Haiku only, low effort, `max_tokens` on every call, at most 100 LLM calls a day. Button taps and the daily summary never call the LLM.
+- At that daily cap, a whole month of text messages would cost about US$ 1.65 (same token assumption). Receipt photos use more tokens; measure them in part 3.
+- The parser regression test calls the real API, so it runs by hand, never in CI.
+- Max, Ultra and Team plans include monthly API credits that can be claimed in the claude.ai billing settings; Free and Pro do not.
+
+### Claude Code (development)
+- Sign in with the subscription and **never export `ANTHROPIC_API_KEY` in the shell**: Claude Code would bill the API instead. The app's key lives only in `.dev.vars` and `wrangler secret`.
+- Keep extra usage turned off, so reaching the plan's limit pauses work instead of charging more.
+- One task per session, `/clear` between tasks, no parallel agent teams. `tester` and `reviewer` run on Sonnet and only when the workflow asks for them.
+- Check with `/usage`.
 
 ## Sources
 
 - [WhatsApp pricing (Meta)](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing)
 - [Brazil WhatsApp rates (third party)](https://chatmaxima.com/pt-br/whatsapp-api-pricing/brazil/)
 - [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview)
+- [API credits for subscribers](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)
+- [Workspace spend limits](https://platform.claude.com/docs/en/manage-claude/workspaces)
 - [Queues on the free plan](https://developers.cloudflare.com/changelog/post/2026-02-04-queues-free-plan/)
 - [R2 pricing](https://developers.cloudflare.com/r2/pricing)
 - [Access plans](https://www.cloudflare.com/plans/sase-zero-trust.md)

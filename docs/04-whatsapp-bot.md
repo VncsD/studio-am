@@ -10,7 +10,7 @@
 4. **Ask only when ambiguous.** If the date is missing or several orders match, ask only for what is missing.
 5. **Never assume money.** The bot always asks about payment when an order is logged and when it is closed, unless the message already says it. It never estimates a total or a balance.
 
-## Intents (phase 1 in bold)
+## Intents (first bot release in bold)
 
 | Intent | Example message |
 |---|---|

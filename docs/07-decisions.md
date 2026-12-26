@@ -35,12 +35,16 @@
 | 029 | 2026-12-26 | **A deposit kept after a cancellation** can be logged by hand as `other` income | complements 017 without a special flow |
 | 030 | 2026-12-26 | **Light theme only; no price menu** | not needed |
 | 031 | 2026-12-26 | **Completed orders are corrected only in the app.** Saving automatically books a reversal + a new sale on the original date; reversals subtract in every metric | she just edits and saves; the cash book stays append-only and monthly totals stay right; the bot stays simple |
+| 032 | 2026-12-26 | **Development in parts: base → PWA → WhatsApp + bot → financial** | the PWA does not depend on Meta and proves the rules before the LLM |
+| 033 | 2026-12-26 | **One main session plus `tester` and `reviewer` subagents**, one task at a time, no agent teams | independent checks at a low token cost; the developer follows every step |
+| 034 | 2026-12-26 | **Cost guards:** API workspace limit of US$ 5/month, daily LLM call cap, Haiku only | costs must stay predictable |
+| 035 | 2026-12-26 | **`peach-text` darkened** from `#B8583A` to `#94401F` | the old shade had 4.2 contrast on `peach-soft`, below AA |
+| 036 | 2026-12-26 | **Start on the free `*.workers.dev` address**; a custom domain only if needed later | zero cost while the PWA is validated; leaving `/calendar/*` public behind Access must be tested there |
 
 ## Open questions
 
 ### Technical
 - [ ] **Dedicated number** (new SIM) for the bot in production?
-- [ ] Custom domain or a `*.workers.dev` subdomain?
 
 ## Public repository
 

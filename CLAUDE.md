@@ -22,7 +22,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 | `docs/03-data-model.md` | tables, money/date rules, order lifecycle, cash book, receipts |
 | `docs/04-whatsapp-bot.md` | bot intents, confirmations, example conversations (pt-BR) |
 | `docs/05-design.md` | palette (tokens), typography, components, screens, placeholder brand |
-| `docs/06-backlog.md` | phased backlog with acceptance criteria |
+| `docs/06-backlog.md` | backlog in parts, workflow, acceptance criteria |
 | `docs/07-decisions.md` | decision log (ADRs), open questions, public-repo rules |
 | `docs/08-setup-and-costs.md` | manual setup steps (accounts, purchases) and running costs |
 
@@ -64,4 +64,6 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 
 - He is **learning React (hooks), back-end and edge**: explain the *why* when proposing code, especially for hooks, Workers and Drizzle.
 - Prefer small, testable steps, one at a time.
+- Follow the workflow in `docs/06-backlog.md`: one task per branch; `tester` and `reviewer` subagents for money, status, security and bot changes; no other subagents unless he asks.
+- Keep costs low (`docs/08-setup-and-costs.md`): never run tests against the real Anthropic API without asking.
 - Ask before big decisions or anything that departs from these docs.

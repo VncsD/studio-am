@@ -105,7 +105,7 @@ studio-am/
 |---|---|---|
 | Daily bot summary at 08:00 | see below | main reminder: today's orders + next 48 hours |
 | `.ics` feed in the iPhone Calendar | free | second reminder, 48 hours before (see below) |
-| Web push (PWA on the home screen) | free | in-app alerts (phase 4) |
+| Web push (PWA on the home screen) | free | in-app alerts (part 4) |
 | Bot replies within the 24-hour window | free monthly allowance | replies and confirmations |
 | WhatsApp template (bot starts the chat) | paid per message | daily summary when the 24-hour window is closed |
 
@@ -127,7 +127,7 @@ She works with **periods**, not times. In the feed, each order becomes an event 
 | Afternoon (tarde) | 13:00–18:00 |
 | Evening (noite) | 18:00–21:00 |
 
-Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when to refresh a subscribed calendar, so an order logged at short notice may arrive late; the daily summary covers that case. Test alerts on her iPhone in Phase 0. Event title: `🎂 Carla · Bolo + 100 docinhos`. Cancelled orders leave the feed; completed ones stay as history.
+Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when to refresh a subscribed calendar, so an order logged at short notice may arrive late; the daily summary covers that case. Test alerts on her iPhone in part 0. Event title: `🎂 Carla · Bolo + 100 docinhos`. Cancelled orders leave the feed; completed ones stay as history.
 
 ## Security
 

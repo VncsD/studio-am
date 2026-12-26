@@ -28,7 +28,7 @@ The brand colors are light. As text or button fills on a light background they *
 | `lavender-text` | `#5E548A` | lavender text/icons | 6.8 ✅ |
 | `lavender-soft` | `#EFEDF6` | backgrounds | n/a |
 | `brand-peach` | `#F2A98D` | decoration, highlights | 1.9 (no text) |
-| `peach-text` | `#B8583A` | peach text/icons | 4.7 ✅ |
+| `peach-text` | `#94401F` | peach text/icons | 6.9 ✅ (6.3 on `peach-soft`) |
 | `peach-soft` | `#FDF0EA` | backgrounds | n/a |
 | `background` | `#FFFBF7` | app background (light cream) | n/a |
 | `surface` | `#FFFFFF` | cards | n/a |
@@ -65,6 +65,10 @@ Alternatives considered: Konsta UI (native iOS look, fewer components) and Manti
 ## PWA icon
 
 Generated from `brand/` (real mark, not committed) or from the placeholder. Sizes: 180×180 (apple-touch-icon), 192×192 and 512×512 (maskable), on the cream background.
+
+## Signature
+
+Screen headers are a solid `primary` band with a **scalloped lower edge**, like cake icing. Cards are white on cream. No fake status bar.
 
 ## Screens
 
