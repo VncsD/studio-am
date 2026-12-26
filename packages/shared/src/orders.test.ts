@@ -50,8 +50,10 @@ describe('updateOrderSchema', () => {
   )
 })
 
-it.each([{}, { payment }])('closes an order with %j', (input) => {
-  expect(closeOrderSchema.parse(input)).toEqual(input)
+it('closes an order only when told whether there was a payment', () => {
+  expect(closeOrderSchema.safeParse({ payment }).success).toBe(true)
+  expect(closeOrderSchema.safeParse({ payment: null }).success).toBe(true)
+  expect(closeOrderSchema.safeParse({}).success).toBe(false)
 })
 
 describe('correctPaymentsSchema', () => {
