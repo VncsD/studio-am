@@ -9,6 +9,8 @@ import { OrderActions } from './OrderActions'
 import { OrderPayments } from './OrderPayments'
 import { StatusBadge } from './StatusBadge'
 
+const linkClass = 'flex min-h-11 items-center font-semibold text-[15px] text-primary-strong'
+
 interface OrderDetailsViewProps {
   id: string
   /** The list it was opened from. */
@@ -43,15 +45,20 @@ export function OrderDetailsView({ id, listPath }: OrderDetailsViewProps) {
             {ptBR.order.phone(formatPhone(order.customer.phone))}
           </p>
         )}
-        {order.status !== 'cancelled' && (
+        <div className="flex flex-wrap gap-x-6">
+          {order.status !== 'cancelled' && (
+            <Link to="/orders/$orderId/edit" params={{ orderId: order.id }} className={linkClass}>
+              {ptBR.order.edit}
+            </Link>
+          )}
           <Link
-            to="/orders/$orderId/edit"
-            params={{ orderId: order.id }}
-            className="flex min-h-11 items-center self-start font-semibold text-[15px] text-primary-strong"
+            to="/settings/customers/$customerId"
+            params={{ customerId: order.customer.id }}
+            className={linkClass}
           >
-            {ptBR.order.edit}
+            {ptBR.customers.edit}
           </Link>
-        )}
+        </div>
       </section>
       <OrderPayments order={order} />
       <OrderActions order={order} listPath={listPath} />

@@ -11,9 +11,16 @@ import {
 // What a client may send. Objects are strict, so trying to set `status`, `source` or a payment
 // `kind` is an error: the server decides those.
 
+const hasChange = (changes: object) => Object.values(changes).some((value) => value !== undefined)
+
 export const newCustomerSchema = z.strictObject({
   name: customerNameSchema,
   phone: phoneSchema,
+})
+
+/** A phone can be fixed but not removed: she needs it to reach who owes her. */
+export const updateCustomerSchema = newCustomerSchema.partial().refine(hasChange, {
+  error: 'Expected at least one change',
 })
 
 /**
@@ -54,9 +61,7 @@ export const createOrderSchema = z.strictObject({
 export const updateOrderSchema = z
   .strictObject(orderFields)
   .partial()
-  .refine((changes) => Object.values(changes).some((value) => value !== undefined), {
-    error: 'Expected at least one change',
-  })
+  .refine(hasChange, { error: 'Expected at least one change' })
 
 /**
  * For both "deliver" and "complete": she may receive money at that moment, or not (`null`).
@@ -112,6 +117,7 @@ export const canCancel = (order: {
 }): boolean =>
   order.status === 'open' || (order.status === 'delivered' && order.receivedCents === 0)
 
+export type UpdateCustomer = z.infer<typeof updateCustomerSchema>
 export type OrderCustomer = z.infer<typeof orderCustomerSchema>
 export type Payment = z.infer<typeof paymentSchema>
 export type CreateOrder = z.infer<typeof createOrderSchema>
