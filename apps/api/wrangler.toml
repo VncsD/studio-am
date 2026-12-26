@@ -1,0 +1,6 @@
+# Committed on purpose: no secrets or phone numbers here (see docs/07-decisions.md).
+name = "studio-am"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+send_metrics = false

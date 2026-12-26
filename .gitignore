@@ -24,3 +24,6 @@ exports/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# generated icons (may contain the real brand)
+apps/web/public/icons/

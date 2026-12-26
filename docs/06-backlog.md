@@ -36,12 +36,12 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Public GitHub repository `studio-am` with secret scanning enabled
 
 ### 0.3 Monorepo
-- [ ] pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`
-- [ ] Shared `tsconfig`, Biome, Vitest
-- [ ] `.gitignore` with `.dev.vars`, `brand/`, `.wrangler/`; `wrangler.toml` holds no secrets or phone numbers
-- [ ] Placeholder logo + icon generation script (`brand/` → fallback to placeholder)
-- [ ] MIT `LICENSE`
-- [ ] **AC:** `pnpm lint`, `pnpm test` and `pnpm dev` work from the root; no secret or real data is tracked by git
+- [x] pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`
+- [x] Shared `tsconfig`, Biome, Vitest
+- [x] `.gitignore` with `.dev.vars`, `brand/`, `.wrangler/`; `wrangler.toml` holds no secrets or phone numbers
+- [x] Placeholder logo + icon generation script (`brand/` → fallback to placeholder)
+- [x] MIT `LICENSE`
+- [x] **AC:** `pnpm lint`, `pnpm test` and `pnpm dev` work from the root; no secret or real data is tracked by git
 
 ### 0.4 API and database
 - [ ] Hono "hello world" Worker + `wrangler dev`

@@ -21,6 +21,18 @@ React 19 · Vite · TanStack Router/Query · Tailwind + shadcn/ui · d3 · Hono 
 Start with [`CLAUDE.md`](CLAUDE.md), then [`docs/`](docs/):
 [product vision](docs/01-product-vision.md) · [architecture](docs/02-architecture.md) · [data model](docs/03-data-model.md) · [WhatsApp bot](docs/04-whatsapp-bot.md) · [design](docs/05-design.md) · [backlog](docs/06-backlog.md) · [decisions](docs/07-decisions.md) · [setup and costs](docs/08-setup-and-costs.md)
 
+## Development
+
+Requires Node 22.19+ and pnpm.
+
+```sh
+pnpm install
+pnpm dev        # web on :5173, API on :8787
+pnpm test
+pnpm lint       # pnpm format fixes what it can
+pnpm typecheck
+```
+
 ## Status
 
 🚧 Part 0: base.

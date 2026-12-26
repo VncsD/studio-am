@@ -40,6 +40,7 @@
 | 034 | 2026-12-26 | **Cost guards:** API workspace limit of US$ 5/month, daily LLM call cap, Haiku only | costs must stay predictable |
 | 035 | 2026-12-26 | **`peach-text` darkened** from `#B8583A` to `#94401F` | the old shade had 4.2 contrast on `peach-soft`, below AA |
 | 036 | 2026-12-26 | **Start on the free `*.workers.dev` address**; a custom domain only if needed later | zero cost while the PWA is validated; leaving `/calendar/*` public behind Access must be tested there |
+| 037 | 2026-12-26 | **Vitest 4**, not 5 | `@cloudflare/vitest-pool-workers` requires `^4.1` |
 
 ## Open questions
 
