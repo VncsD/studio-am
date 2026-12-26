@@ -107,9 +107,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ## Part 2: WhatsApp + bot
 
 ### 2.1 WhatsApp webhook
-- [ ] `GET /webhook/whatsapp` (Meta verification)
-- [ ] `POST /webhook/whatsapp`: signature, allowlist, dedupe, enqueue, `200`
-- [ ] `lib/whatsapp.ts`: send text
+- [x] `GET /webhook/whatsapp` (Meta verification)
+- [x] `POST /webhook/whatsapp`: signature, allowlist, dedupe, enqueue, `200`
+- [x] `lib/whatsapp.ts`: send text
 - [ ] Local tunnel (`cloudflared`) to test with the test number
 - [ ] **AC:** a message sent to the test number reaches the queue consumer
 
@@ -120,6 +120,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `register_payment` and `cancel_order`
 - [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
 - [ ] Match her answer (text or emoji) to the options of the question, without the LLM
+- [ ] An answer only counts for a question asked before it was sent: compare Meta's timestamp, since the queue may change the order
 - [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing
 - [ ] Pending-action flow: summary + Confirm/Edit/Cancel

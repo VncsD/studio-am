@@ -2,7 +2,7 @@
 import { env } from 'cloudflare:workers'
 import { sign } from 'hono/jwt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import app from './index'
+import { app } from './app'
 
 const DOMAIN = 'fictional.cloudflareaccess.com'
 const AUD = 'our-app'

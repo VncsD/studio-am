@@ -1,7 +1,7 @@
 // The feed address is its only protection (docs/02-architecture.md, "Security"; ADR 057 and 059).
 import { env } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
-import app from '../index'
+import { app } from '../app'
 
 const token = env.ICS_TOKEN as string
 const feed = (file: string, bindings: object = env) =>

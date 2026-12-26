@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers'
 import { ulid } from 'ulid'
 import { expect, it } from 'vitest'
+import { app } from '../app'
 import { createDb } from '../db/client'
 import { customers } from '../db/schema'
-import app from '../index'
 
 const patch = (id: string, body: object) =>
   app.request(

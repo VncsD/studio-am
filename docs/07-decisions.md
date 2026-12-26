@@ -65,6 +65,7 @@
 | 059 | 2026-12-26 | **The calendar shows only customer, order and period**, and alerts only for open orders | the iPhone cannot sign in, so a leaked link must reveal as little as possible; a delivered order needs no reminder |
 | 060 | 2026-12-26 | **Ajustes is a menu option** (extends 048), not a link on Início | Início is for the financial summary only |
 | 061 | 2026-12-26 | **A customer is edited on its own screen**, and the change applies to all of their orders. A phone can be replaced but not removed | an order never overwrites a saved phone (056), so fixing a wrong one needs its own place |
+| 062 | 2026-12-26 | **The bot allowlist takes phones or WhatsApp user ids**, and ignores a missing 9 in Brazilian mobiles | Meta no longer always sends the phone, and sends some Brazilian numbers without the extra digit; the bot would silently ignore her |
 
 ## Open questions
 

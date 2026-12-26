@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { expect, it } from 'vitest'
-import app from './index'
+import { app } from './app'
 
 it('answers the health check', async () => {
   const response = await app.request('/api/health', {}, env)
