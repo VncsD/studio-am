@@ -9,12 +9,12 @@
    └──────┬───────┴───────┬───────┴──────┬───────┘
           │ messages      │ HTTPS        │ subscribes .ics
           ▼               ▼              │
-   (to be designed) Cloudflare Access    │
+   Telegram servers Cloudflare Access    │
           │               │              │
           ▼               ▼              ▼
    ┌─────────────────────────────────────────────┐
    │      apps/api: Cloudflare Worker (Hono)     │
-   │  bot messages (to be designed)              │
+   │  POST /webhook/telegram → Queue → bot       │
    │  /api/*  (RPC for the PWA)                  │
    │  GET /calendar/:token.ics                   │
    │  cron: reminders, summaries, backup         │
@@ -50,7 +50,7 @@ The front end (`apps/web`) is served as static assets by the same Worker, behind
 | Queue | Cloudflare Queues | async webhook processing |
 | Scheduling | Cron Triggers | reminders, summaries, backup |
 | AI | Claude Haiku (`@anthropic-ai/sdk`) | structured output + vision |
-| Bot | Telegram | connection to be designed (ADR 064) |
+| Bot | Telegram | webhook + queue, plain `fetch` (ADR 064, 069) |
 
 ### Data
 | Piece | Choice |
@@ -113,7 +113,26 @@ Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_take
 
 ## Bot messages
 
-To be designed by Vinícius. The questions to answer are under "Telegram bot" in `07-decisions.md`.
+```
+her phone → Telegram → POST /webhook/telegram → Queue → consumer → D1
+her phone ← Telegram ←──────── sendMessage ─────────────────┘
+```
+
+1. She writes to the bot. Telegram sends an *update* (JSON) to our webhook. It is always a `POST` to the same address: Telegram does not know whether she is logging or asking something.
+2. The webhook (`routes/telegram.ts`) checks the secret and the sender, puts the message in the queue and answers `200` at once. Anything but a `2xx`, or a slow answer, makes Telegram send it again.
+3. Cloudflare calls the consumer (`bot/queue.ts`) with one message at a time. It understands the message, reads or writes D1, and answers with `sendMessage`, a request from us to Telegram.
+
+Only new messages count: an edited message, like any other kind of update, is ignored with a `200`. A photo, audio or sticker gets a reply saying that the bot only understands text for now.
+
+**When something fails**
+
+| What | What happens |
+|---|---|
+| Our Worker or the queue is down | the webhook does not answer `2xx`, so Telegram sends the message again later |
+| The database or Telegram fails while handling a message | it goes back to the queue: 8 more tries, waiting from 30 seconds up to about 1 hour, about 2 hours in all. After that it is dropped, and the error stays in the logs |
+| The same message arrives twice | its `update_id` is in `processed_messages`, so it is ignored |
+
+A message is marked as processed only after the answer goes out. If something fails exactly between the two (the Worker stops, or the database refuses the write), she gets the answer again on each new try, which is better than none.
 
 ## Notifications
 
@@ -147,9 +166,10 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
   - Access protects the `workers.dev` address, screens and API alike. Any other address the Worker gets needs its own Access application; until then the API refuses it.
   - The API also checks the signature of that login on every request (`src/access.ts`). If Access is off or not configured, it answers `401` instead of showing her customers.
   - When the login expires, Access answers `401` to the app, which asks her to open it again.
-- **Public paths:** `/calendar/*` stays outside the Access login, because the iPhone Calendar cannot sign in. A secret token protects it. Whatever the bot needs open comes with its design.
+- **Public paths:** `/calendar/*` stays outside the Access login, because the iPhone Calendar cannot sign in. A secret token protects it. `/webhook/*` is outside too, for Telegram.
+- **Bot:** Telegram repeats a secret of ours (`TELEGRAM_WEBHOOK_SECRET`) in the `X-Telegram-Bot-Api-Secret-Token` header of every request; without it, `401`. That proves the message came from Telegram, not who wrote it, and anyone can find a bot. So only the user ids in `TELEGRAM_ALLOWED_USER_IDS`, in a private chat, are heard. The others get no answer and are not stored. Telegram fills in the user id, so a sender cannot fake it.
 - **`.ics` feed:** `/calendar/<ICS_TOKEN>.ics`. A wrong or missing token gets `404`, and so does everything while `ICS_TOKEN` is not set or has fewer than 32 characters. Production does not log requests, nor errors of this path, because the address is the secret. To rotate it, change the secret and subscribe again.
-- **Secrets:** `wrangler secret put` (`ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
+- **Secrets:** `wrangler secret put` (`ANTHROPIC_API_KEY`, `ICS_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_USER_IDS`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
 
@@ -158,6 +178,7 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
 | Database | D1 `studio-am-dev` | D1 `studio-am-prod` |
 | Brand | placeholder | real logo from `brand/` |
 | Login | none (`ACCESS = "off"`) | Cloudflare Access |
+| Bot | its own bot; `pnpm bot:dev` brings the messages | her bot, with the webhook |
 | Runs | `wrangler dev` (local D1/R2) | `pnpm deploy:prod`; later, automatic from `main` |
 
 ## Backup and data export

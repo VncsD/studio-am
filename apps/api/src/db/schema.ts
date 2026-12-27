@@ -184,7 +184,7 @@ export const pendingActions = sqliteTable(
   (t) => [check('pending_actions_status_check', oneOf(t.status, PENDING_ACTION_STATUSES))],
 )
 
-/** Meta message ids already handled, so webhook retries are ignored. */
+/** Ids of the bot messages already handled, so one delivered twice counts once. */
 export const processedMessages = sqliteTable('processed_messages', {
   id: text('id').primaryKey(),
   createdAt: createdAt(),

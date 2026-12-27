@@ -29,6 +29,7 @@ Requires Node 22.19+ and pnpm.
 pnpm install
 pnpm db:reset   # recreates the local database with fictional data (erases what is there)
 pnpm dev        # web on :5173, API on :8787
+pnpm bot:dev    # brings the messages of the development bot to the local API
 pnpm test
 pnpm lint       # pnpm format fixes what it can
 pnpm typecheck
