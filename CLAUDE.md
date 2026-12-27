@@ -60,6 +60,15 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - Every money or status rule has a unit test: one per rule, not one per value. Follow "When to test" in `docs/06-backlog.md`.
 - When a task in `docs/06-backlog.md` is done, tick it and log any deviation in `docs/07-decisions.md`.
 
+## Finishing a task
+
+1. Implement it, then run lint, typecheck, tests and build.
+2. If it matches the `tester` description, run it. Fix the bugs it reports in production code. Never change what its tests expect to make them pass; if a test contradicts the docs, say so in the PR.
+3. If it matches the `reviewer` description, save the diff and give it the path along with the task:
+   `mkdir -p .claude/tmp && git add -N . && git diff $(git merge-base main HEAD) > .claude/tmp/review.diff`
+4. On `VERDICT: FAIL`, fix and review again, at most 2 rounds. Then stop and ask Vinícius.
+5. Open the PR only after `VERDICT: PASS`, or when no review applies. Write the verdict and any MINOR left open in the description.
+
 ## Working with Vinícius
 
 - **Vinícius owns the product and the architecture; Claude delivers** (ADR 063). Follow the workflow in `docs/06-backlog.md`.

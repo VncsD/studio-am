@@ -37,7 +37,7 @@ They run by themselves, because Claude reviewing its own code can repeat its own
 - [ ] Check after each deploy: the app answers, the login still protects it, the calendar works. If not, go back to the previous version and tell Vinícius. Migrations must keep the previous version working, because going back does not undo them
 - [ ] **AC:** a PR broken on purpose cannot be merged, and a broken deploy is undone without anyone acting
 
-The `reviewer` subagent (read-only) also checks money, status, security and bot changes. Small UI or docs changes skip it.
+The `reviewer` subagent (read-only) also checks money, status, security and bot changes, and a PR is only opened after its `PASS`. Small UI or docs changes skip it. The steps are under "Finishing a task" in `CLAUDE.md`.
 
 ### When to test
 
