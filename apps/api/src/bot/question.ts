@@ -1,17 +1,18 @@
+import { z } from 'zod'
 import type { Reply } from '../lib/telegram'
 
 /** An answer she can tap or type. */
-export interface Option {
-  key: string
+const optionSchema = z.object({
+  key: z.string(),
   /** Emoji or number before the text: "✅", "1.". */
-  mark?: string
-  text: string
-}
+  mark: z.string().optional(),
+  text: z.string(),
+})
 
-export interface Question {
-  text: string
-  options: Option[]
-}
+export const questionSchema = z.object({ text: z.string(), options: z.array(optionSchema) })
+
+export type Option = z.infer<typeof optionSchema>
+export type Question = z.infer<typeof questionSchema>
 
 /** Ignores case, accents, spaces around it and a final period. Emojis may have an invisible suffix. */
 export const fold = (text: string): string =>
@@ -22,6 +23,10 @@ export const fold = (text: string): string =>
     .trim()
     .replace(/[.!]$/, '')
     .toLowerCase()
+
+/** "carla" finds "Carla" and "Carla Souza". Accents do not count here: she types on a phone. */
+export const matchesName = (name: string, typed: string): boolean =>
+  `${fold(name)} `.startsWith(`${fold(typed)} `)
 
 const label = ({ mark, text }: Option) => (mark ? `${mark} ${text}` : text)
 

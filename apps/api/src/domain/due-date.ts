@@ -10,6 +10,23 @@ const addDays = (date: string, days: number): string | undefined => {
 const pad = (value: number, length = 2) => String(value).padStart(length, '0')
 
 /**
+ * Whether an order due on `date` is the one she means. Unlike a new order, it may be in the past:
+ * "o de sábado", said on a Sunday, was yesterday.
+ */
+export function matchesDate(date: string, spoken: SpokenDate, today: string): boolean {
+  if (spoken.kind === 'days_from_today') return date === resolveDate(spoken, today)
+  if (spoken.kind === 'weekday') {
+    return new Date(date).getUTCDay() === WEEKDAYS.indexOf(spoken.weekday)
+  }
+  const [year = 0, month, day] = date.split('-').map(Number)
+  return (
+    day === spoken.day &&
+    (spoken.month === null || month === spoken.month) &&
+    (spoken.year === null || year % 100 === spoken.year % 100)
+  )
+}
+
+/**
  * The `YYYY-MM-DD` day she meant, given the day she said it. A date without a year, or without a
  * month, is the next one to come. Undefined when there is no such day, e.g. 31/02.
  */

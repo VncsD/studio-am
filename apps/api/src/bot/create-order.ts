@@ -14,7 +14,7 @@ import {
 import { z } from 'zod'
 import { resolveDate } from '../domain/due-date'
 import { botMessages } from './messages'
-import { fold, type Option } from './question'
+import { fold, matchesName, type Option, questionSchema } from './question'
 
 const descriptionSchema = requiredText(500)
 
@@ -57,10 +57,7 @@ const STEPS = [
 export const createOrderStateSchema = z.object({
   draft: draftSchema,
   step: z.enum(STEPS),
-  question: z.object({
-    text: z.string(),
-    options: z.array(z.object({ key: z.string(), mark: z.string().optional(), text: z.string() })),
-  }),
+  question: questionSchema,
 })
 
 export type OrderDraft = z.infer<typeof draftSchema>
@@ -79,10 +76,6 @@ const cancelOption: Option = { key: 'cancel', mark: '❌', text: botMessages.can
 const sameName = (a: string, b: string) =>
   a.normalize('NFC').trim().toLowerCase() === b.normalize('NFC').trim().toLowerCase()
 
-/** "carla" finds "Carla" and "Carla Souza". Accents do not count here: she types on a phone. */
-const matchesName = (customer: Customer, name: string) =>
-  `${fold(customer.name)} `.startsWith(`${fold(name)} `)
-
 /** The next thing to ask: what is missing, or the summary to confirm. */
 export function nextQuestion(known: OrderDraft, customers: Customer[]): CreateOrderState {
   const draft = { ...known }
@@ -98,7 +91,7 @@ export function nextQuestion(known: OrderDraft, customers: Customer[]): CreateOr
   let customer = customers.find(({ id }) => id === draft.customerId)
   if (!customer && !draft.isNewCustomer) {
     const { customerName } = draft
-    const matches = customers.filter((candidate) => matchesName(candidate, customerName))
+    const matches = customers.filter((candidate) => matchesName(candidate.name, customerName))
     if (matches.length > 1) {
       return ask('customer', texts.whichCustomer(customerName), [
         ...matches.map(({ id, name, phone }, index) => ({

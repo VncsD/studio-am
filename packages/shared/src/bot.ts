@@ -33,7 +33,15 @@ export const spokenDateSchema = z.union([
 ])
 
 export const interpretedMessageSchema = z.object({
-  intent: z.enum(['create_order', 'several_orders', 'other']),
+  intent: z.enum([
+    'create_order',
+    'complete_order',
+    'register_payment',
+    'cancel_order',
+    'query_receivables',
+    'several_orders',
+    'other',
+  ]),
   customerName: z.string().nullable(),
   /** As written. Only used for a customer without a phone. */
   customerPhone: z.string().nullable(),

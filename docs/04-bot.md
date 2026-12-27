@@ -25,7 +25,7 @@ her → "João, bolo de cenoura, segunda de manhã"
 bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
       (repeats the summary and its options)
 ```
-- **Typing "cancelar" always works**, even when it is not among the options.
+- **Typing "cancelar" always gives up on the question**, even when it is not among the options. The one exception is while cancelling an order, where it could mean either thing: the bot repeats the options, and the way out is "desistir" or "não".
 - **One question at a time per person** (ADR 072): whoever else uses the bot has their own.
 - When the question asks for free text (a name, a phone, the day, what to change), whatever she writes is taken as the answer, and the summary shows it before anything is saved. The day and what to change are read by the LLM, so another order sent at that moment does reach it. An answer about the day only sets the day and the period; if it is about another order, the bot asks her to finish this one first.
 - A question left unanswered expires after 24 hours, so it never blocks the bot for good.
@@ -114,10 +114,13 @@ bot → 📦 Pedido entregue
       ✅ sim, finalizar
       ⏳ ainda falta
       ✏️ editar
+      ❌ cancelar
 ```
 - **sim, finalizar** → records the payment and **completes** (a R$ 180 sale enters the cash book).
 - **ainda falta** → records the payment; the order becomes `delivered` (**to collect**).
-- If the customer has several open orders, the bot asks which one ("1) sáb 27/12 bolo + docinhos · 2) …").
+- **editar** changes the amount received, the only thing to edit here.
+- **Which order?** The code looks among the open and to-collect orders by the name, ignoring accents. The day and the description, if she says them, narrow it down. If several are left, or the day points to one and the description to another, the bot asks which one ("1. sáb, 27/12 · Carla · Bolo + 100 docinhos"). If none has that name, it says so.
+- **The order changed in the app since the question** → nothing is saved, and the bot asks again with the order as it is now.
 
 ### Close an order without an amount
 ```
@@ -130,6 +133,7 @@ bot → 📦 Pedido da Carla entregue.
       💰 sim
       ✅ já estava pago
       ⏳ vai pagar depois
+      ❌ cancelar
 ```
 - **sim** → she types the amount, then the "Ficou tudo pago?" summary above.
 - **já estava pago** → **completes** with the registered amount. If nothing is registered, the bot asks how much was paid.
@@ -148,7 +152,7 @@ bot → ☀️ Bom dia! Pedidos de hoje (1)
 Sent every morning when there is at least one order today or in the next 48 hours. See `02-architecture.md` for the cron.
 
 ### Correct a completed order (app only)
-The bot does not edit completed orders. If she asks ("o pedido da Carla foi 170, não 180"), it replies with a link to the order in the app:
+The bot does not edit completed orders. If she asks ("o pedido da Carla foi 170, não 180"), it tells her to use the app. Later, with a link to the order:
 ```
 bot → Esse pedido já foi finalizado. Para corrigir, abra no app: <link>
 ```
@@ -216,7 +220,7 @@ bot → 💸 Gastos de dezembro até hoje (27/12)
 ## LLM parsing
 
 - **Claude Haiku** with **structured output**, using the Zod schemas from `packages/shared`.
-- The prompt gets the current date in `America/Sao_Paulo` and the valid periods. The code, not the LLM, looks up the customer (ADR 073). To close, pay or cancel, it will also get the **open and to-collect orders** (to match "pedido da Carla").
+- The prompt gets the current date in `America/Sao_Paulo` and the valid periods. The code, not the LLM, looks up the customer (ADR 073). The code also finds the order to close, pay or cancel (ADR 074).
 - Output **always** goes through `schema.safeParse()` before becoming a pending action.
 - The LLM returns "next Saturday" in structured form; **the code computes the actual date**, counting from the day she sent the message. The next one always counts: "sábado" said on a Saturday is a week later. A date ("dia 27") said on that very day is today.
 - The LLM copies the amount as written; **the code turns it into cents**. If it is not clear, the bot asks.
