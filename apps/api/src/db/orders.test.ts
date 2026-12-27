@@ -123,7 +123,7 @@ describe('saving orders', () => {
     [
       'a payment',
       (id: string) =>
-        changeOrder(db, id, 'whatsapp', (order) =>
+        changeOrder(db, id, 'bot', (order) =>
           registerPayment(order, { amountCents: 2000, paidOn: '2026-12-15' }),
         ),
       'open',
@@ -131,7 +131,7 @@ describe('saving orders', () => {
     ],
     [
       'a cancellation',
-      (id: string) => changeOrder(db, id, 'whatsapp', (order) => cancel(order, NOW)),
+      (id: string) => changeOrder(db, id, 'bot', (order) => cancel(order, NOW)),
       'cancelled',
       [5000],
     ],

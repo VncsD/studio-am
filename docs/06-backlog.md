@@ -136,7 +136,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Queue consumer: answers each message once, and tries again when something fails
 - [x] `pnpm bot:dev`: talk to the development bot without a public address
 - [x] Remove the WhatsApp code and the `WHATSAPP_*` settings
-- [ ] In the database, rename the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`). It rebuilds tables that already hold data, the cash book included, so Vinícius approves it first
+- [x] In the database, rename the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`). It rebuilds tables that already hold data, the cash book included (approved by Vinícius)
 - [ ] **AC:** a message to the bot gets an answer, and one from anybody else gets none
 
 ### 2.2 Orders

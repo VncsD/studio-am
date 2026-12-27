@@ -26,21 +26,21 @@ WITH seed(id, customer, description, due, period, status, source) AS (VALUES
   -- Today
   ('01JG0000000000000000000D01', 'C02', 'Bolo de cenoura',               0, 'morning',   'open',      'app'),
   ('01JG0000000000000000000D02', 'C08', '24 cupcakes',                   0, 'morning',   'completed', 'app'),
-  ('01JG0000000000000000000D03', 'C01', 'Bolo + 100 docinhos',           0, 'afternoon', 'open',      'whatsapp'),
+  ('01JG0000000000000000000D03', 'C01', 'Bolo + 100 docinhos',           0, 'afternoon', 'open',      'bot'),
   -- Coming up
   ('01JG0000000000000000000D04', 'C03', 'Torta de limão',                1, 'morning',   'open',      'app'),
-  ('01JG0000000000000000000D05', 'C04', '200 brigadeiros',               2, 'evening',   'open',      'whatsapp'),
+  ('01JG0000000000000000000D05', 'C04', '200 brigadeiros',               2, 'evening',   'open',      'bot'),
   ('01JG0000000000000000000D06', 'C02', '50 beijinhos',                  3, 'afternoon', 'cancelled', 'app'),
   ('01JG0000000000000000000D07', 'C05', 'Bolo de dois andares',          5, 'afternoon', 'open',      'app'),
-  ('01JG0000000000000000000D08', 'C01', 'Bolo de aniversário de 15 anos', 12, 'evening', 'open',      'whatsapp'),
+  ('01JG0000000000000000000D08', 'C01', 'Bolo de aniversário de 15 anos', 12, 'evening', 'open',      'bot'),
   -- Overdue: should have been delivered yesterday
   ('01JG0000000000000000000D17', 'C05', 'Bolo de coco',                 -1, 'afternoon', 'open',      'app'),
   -- To collect
-  ('01JG0000000000000000000D09', 'C06', 'Bolo de chocolate',            -2, 'afternoon', 'delivered', 'whatsapp'),
+  ('01JG0000000000000000000D09', 'C06', 'Bolo de chocolate',            -2, 'afternoon', 'delivered', 'bot'),
   ('01JG0000000000000000000D10', 'C07', '50 docinhos',                  -3, 'morning',   'delivered', 'app'),
   -- Completed in the last months
   ('01JG0000000000000000000D11', 'C03', 'Bolo red velvet',              -8, 'afternoon', 'completed', 'app'),
-  ('01JG0000000000000000000D12', 'C04', 'Bolo + 60 brigadeiros',       -15, 'evening',   'completed', 'whatsapp'),
+  ('01JG0000000000000000000D12', 'C04', 'Bolo + 60 brigadeiros',       -15, 'evening',   'completed', 'bot'),
   ('01JG0000000000000000000D13', 'C01', '100 docinhos sortidos',       -26, 'morning',   'completed', 'app'),
   ('01JG0000000000000000000D14', 'C08', 'Torta de morango',            -40, 'afternoon', 'completed', 'app'),
   ('01JG0000000000000000000D15', 'C06', 'Bolo de casamento',           -58, 'morning',   'completed', 'app'),
