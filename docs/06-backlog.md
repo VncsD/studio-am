@@ -2,19 +2,42 @@
 
 Legend: `[ ]` to do · `[x]` done · **AC** = acceptance criteria
 
-Development is split into parts, built in order. Part 0 is the base for all the others. The PWA comes before the bot because it does not depend on Meta and proves the order rules before an LLM is involved.
+Development is split into parts, built in order. Part 0 is the base for all the others. The PWA comes before the bot because it does not depend on a messaging service and proves the order rules before an LLM is involved.
 
 ## Workflow
 
-One task = one branch = one PR, one task at a time:
+Vinícius owns the product and the architecture. Claude turns the approved design into working software (ADR 063).
 
-1. **Plan:** the main session explains the approach and the why.
-2. **Build:** the main session writes the code with Vinícius.
-3. **Test:** see **When to test** below.
-4. **Review:** the `reviewer` subagent (read-only) checks money, security and the project rules.
-5. **Approve:** Vinícius tries it and merges, once the CI check is green.
+| Step | Who |
+|---|---|
+| **1. Design:** the problem, the flows, the layers and services, how they connect, and what happens when each one fails | Vinícius draws it first; Claude asks questions, points out risks and gives options when asked |
+| **2. Tasks:** small ones, each with its acceptance criterion | Claude writes them; Vinícius approves the list once |
+| **3. Build:** code, tests, review, merge and deploy, one task = one branch = one PR | Claude, without waiting for an approval at each step |
+| **4. Report:** what was delivered, what was not tested, and the updated diagram if a connection changed | Claude |
 
-Step 4 applies to money, status, security and bot changes. Small UI or docs changes skip it.
+Until every item of **Quality gates** below is done, step 3 stops at a green PR, and Vinícius merges it.
+
+### When Claude stops and asks
+
+- The design does not answer the question, or the work needs to depart from it.
+- It costs money, or needs a new account or service.
+- It touches secrets, login or who can access what.
+- It deletes or rewrites data that already exists, including migrations that do so.
+- It changes a money or order status rule.
+- A gate fails and the fix is not clear. A gate is never turned off or loosened to get a change through.
+
+### Quality gates
+
+They run by themselves, because Claude reviewing its own code can repeat its own mistake.
+
+- [x] CI on every PR: lint, typecheck, tests and build
+- [x] GitHub refuses to merge into `main` while the CI is not green, and refuses direct pushes
+- [ ] Main flows tested in a real browser in the CI, with fictional data: create, pay, deliver, complete and cancel an order; edit a customer
+- [ ] Deploy from `main` after the CI passes (needs a private place for the real logo, and a Cloudflare token limited to this project)
+- [ ] Check after each deploy: the app answers, the login still protects it, the calendar works. If not, go back to the previous version and tell Vinícius. Migrations must keep the previous version working, because going back does not undo them
+- [ ] **AC:** a PR broken on purpose cannot be merged, and a broken deploy is undone without anyone acting
+
+The `reviewer` subagent (read-only) also checks money, status, security and bot changes. Small UI or docs changes skip it.
 
 ### When to test
 
@@ -42,7 +65,7 @@ One example per way of failing, each rule tested once in the layer that owns it,
 Manual steps and costs: `08-setup-and-costs.md`.
 
 - [ ] Cloudflare account; install and log in to `wrangler`
-- [ ] Meta for Developers app with WhatsApp Cloud API and the test number
+- [ ] Telegram bot, created with BotFather
 - [ ] Anthropic API key
 - [x] Public GitHub repository `studio-am` with secret scanning enabled
 
@@ -104,9 +127,11 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ---
 
-## Part 2: WhatsApp + bot
+## Part 2: Telegram bot
 
-### 2.1 WhatsApp webhook
+> **Moved from WhatsApp to Telegram (ADR 064).** Next step: Vinícius designs it (see "Telegram bot" under open questions in `07-decisions.md`). The tasks below were written for WhatsApp and will be rewritten from that design; do not start them.
+
+### 2.1 WhatsApp webhook (built, not used)
 - [x] `GET /webhook/whatsapp` (Meta verification)
 - [x] `POST /webhook/whatsapp`: signature, allowlist, dedupe, enqueue, `200`
 - [x] `lib/whatsapp.ts`: send text
@@ -168,7 +193,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ## Part 4: Extras
 
 - [ ] Bot queries (`query_agenda`, `query_finance`)
-- [ ] Financial summary via WhatsApp (weekly/monthly)
+- [ ] Financial summary via the bot (weekly/monthly)
 - [ ] Web push in the PWA
 - [ ] CSV export
 - [ ] Customer CSV import

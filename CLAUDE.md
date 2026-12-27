@@ -6,7 +6,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 
 **studio_am** is a personal system for a home-based pastry chef (cakes and sweets) who handles every customer over WhatsApp. It has two jobs:
 
-1. **Order scheduling and reminders**: log orders (via WhatsApp + LLM or directly in the app), see the agenda, get reminders, and track who still has to pay.
+1. **Order scheduling and reminders**: log orders (via a Telegram bot + LLM or directly in the app), see the agenda, get reminders, and track who still has to pay.
 2. **Bookkeeping helper (simple cash book)**: log expenses (groceries, packaging…), with personal and business spending kept apart, plus finished sales, and see a summary on a dashboard.
 
 - **User:** a single person (the pastry chef), on an **iPhone**. **The UI and the bot speak Brazilian Portuguese (pt-BR).**
@@ -33,7 +33,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - **Back (`apps/api`):** Cloudflare Workers + Hono, Zod + @hono/zod-validator, Hono RPC (`hc`), Cloudflare Queues, Cron Triggers
 - **Data:** Cloudflare D1 (SQLite) + Drizzle ORM / drizzle-kit; Cloudflare R2 for receipt photos and backups
 - **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
-- **WhatsApp:** WhatsApp Cloud API (Meta) via `fetch`, no SDK
+- **Bot:** moving from WhatsApp to **Telegram** (ADR 064), waiting for Vinícius's design; the WhatsApp code in `apps/api` is not used
 - **Auth:** Cloudflare Access (app), phone-number allowlist (bot), secret token (`.ics` feed)
 - **Quality:** Vitest + `@cloudflare/vitest-plugin`, Biome
 - **Deploy:** Workers Builds or GitHub Actions; `dev` and `prod` environments
@@ -45,8 +45,8 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 3. **Cash-book entries are never deleted or edited.** Corrections are reversal entries. See `docs/03-data-model.md`.
 4. **A sale enters the cash book only when its order is completed** (delivered + fully paid), as a single entry with the total. Deposits and partial payments live in `order_payments`, not in the cash book.
 5. **The bot always asks for confirmation** before saving anything the LLM interpreted.
-6. **The webhook returns `200` immediately** and processes through a Queue (Meta retries slow webhooks).
-7. **Verify `X-Hub-Signature-256`** on every webhook call and ignore senders outside the allowlist.
+6. **The webhook returns `200` immediately** and processes through a Queue (slow webhooks are sent again).
+7. **Verify that every webhook call is authentic** (today, Meta's `X-Hub-Signature-256`) and ignore senders outside the allowlist.
 8. **Domain Zod schemas live in `packages/shared`** and are reused by the front end, the back end and LLM-output validation.
 9. **Public repository:** never commit real data (customers, phone numbers, messages, receipt photos), the real brand or logo, secrets (`.dev.vars` is git-ignored) or phone numbers (bot number, allowlist). Fixtures and seeds use **fictional** data. See "Public repository" in `docs/07-decisions.md`.
 10. **Personal expenses** (`is_personal`) are recorded but **never count toward the business profit**.
@@ -62,8 +62,9 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 
 ## Working with Vinícius
 
-- He is **learning React (hooks), back-end and edge**: explain the *why* when proposing code, especially for hooks, Workers and Drizzle.
-- Prefer small, testable steps, one at a time.
-- Follow the workflow in `docs/06-backlog.md`: one task per branch; `reviewer` subagent for money, status, security and bot changes, `tester` only when "When to test" there calls for it; no other subagents unless he asks.
+- **Vinícius owns the product and the architecture; Claude delivers** (ADR 063). Follow the workflow in `docs/06-backlog.md`.
+- **In design:** do not hand over a finished design for approval. Let Vinícius draw first, then ask questions, point out risks and what is missing, and explain the technology involved (React hooks, Hono, Workers, Cloudflare services, Drizzle), which they are learning. Give options and a recommendation when asked.
+- **In delivery:** build the approved tasks without asking at each step. Stop only in the cases under "When Claude stops and asks" there. Merge only once all the quality gates are done; until then, Vinícius merges.
+- **After delivery:** report in plain words what changed and how the parts connect, not only what the PR contains.
+- One task per branch; `reviewer` subagent for money, status, security and bot changes, `tester` only when "When to test" there calls for it; no other subagents unless Vinícius asks.
 - Keep costs low (`docs/08-setup-and-costs.md`): never run tests against the real Anthropic API without asking.
-- Ask before big decisions or anything that departs from these docs.

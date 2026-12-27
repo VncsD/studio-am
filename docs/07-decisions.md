@@ -66,11 +66,20 @@
 | 060 | 2026-12-26 | **Ajustes is a menu option** (extends 048), not a link on Início | Início is for the financial summary only |
 | 061 | 2026-12-26 | **A customer is edited on its own screen**, and the change applies to all of their orders. A phone can be replaced but not removed | an order never overwrites a saved phone (056), so fixing a wrong one needs its own place |
 | 062 | 2026-12-26 | **The bot allowlist takes phones or WhatsApp user ids**, and ignores a missing 9 in Brazilian mobiles | Meta no longer always sends the phone, and sends some Brazilian numbers without the extra digit; the bot would silently ignore her |
+| 063 | 2026-12-26 | **Vinícius designs, Claude delivers:** Vinícius owns the product and the architecture, and Claude builds, tests, reviews, merges and deploys the approved tasks, stopping only in the cases listed in `06-backlog.md`. Merging without Vinícius starts when the quality gates are in place | approving each PR did not help Vinícius understand how the parts connect; decisions belong in the design, and automatic checks protect the delivery |
+| 064 | 2026-12-26 | **The bot moves to Telegram** (replaces 002's WhatsApp number, 049 and 062) | Meta blocks messages from the test number to Brazil (error 130497), and changing the business address needs a CNPJ. Telegram is free, needs no company, and has chat, notifications and photos ready. Trade-offs: one more app for her, customer messages are pasted instead of forwarded, and conversations are not end-to-end encrypted |
 
 ## Open questions
 
-### Technical
-- [ ] Does Meta's **test number** accept our own templates (needed for the 08:00 summary)? Check in part 2.
+### Telegram bot (to be answered by the design)
+- [ ] **Path of a message:** which services does it go through, from her phone to the database and back?
+- [ ] **Who is allowed:** how does the bot know it is really her, and that the message really came from Telegram?
+- [ ] **Failures:** what happens when the AI, the database or Telegram is down? What does she see?
+- [ ] **Daily summary:** at what time, and which days does it cover? What does it say on a day without orders?
+- [ ] **Notifications:** anything besides the summary?
+- [ ] **Answers:** text and emoji only (045), or also Telegram's buttons?
+- [ ] **Expenses and receipt photos:** in the first release, or later? How long is a photo kept?
+- [ ] **WhatsApp code** (PR #21): what is reused, and what is removed?
 
 ## Public repository
 

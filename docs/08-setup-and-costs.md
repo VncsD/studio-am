@@ -46,6 +46,8 @@ The order matters: Access can only be turned on for a Worker that already exists
 
 ### Connect WhatsApp (step 2.1)
 
+> **Do not follow:** the bot is moving to Telegram (ADR 064).
+
 At [Meta for Developers](https://developers.facebook.com/apps), in this order:
 
 1. Create an app with the use case **Connect with customers through WhatsApp**, and a business portfolio when asked. Do not use the real brand name.

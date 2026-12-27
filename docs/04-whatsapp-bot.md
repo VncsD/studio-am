@@ -1,4 +1,6 @@
-# 04 · WhatsApp bot
+# 04 · Bot
+
+> **Being redesigned for Telegram (ADR 064).** The conversations and rules below still guide the bot; whatever is specific to WhatsApp (numbers, templates, 24-hour window, costs) no longer applies.
 
 > The bot talks to the user in **Brazilian Portuguese**. Example conversations below are kept in pt-BR on purpose, because that is the real input and output. All names and amounts are fictional.
 

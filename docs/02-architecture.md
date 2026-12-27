@@ -113,6 +113,8 @@ Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_take
 
 ## WhatsApp webhook flow
 
+> **Being redesigned for Telegram (ADR 064).** This describes the code that exists today. It is live but not connected: without its secrets, it refuses everything.
+
 1. Meta calls `POST /webhook/whatsapp`.
 2. The Worker verifies `X-Hub-Signature-256` (`401` if wrong, or if the secret is not set) and drops whoever is not in the allowlist, with a `200`: they get no answer.
 3. It enqueues the message and returns `200` immediately. If the queue fails, the error makes Meta try again.
