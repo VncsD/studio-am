@@ -41,6 +41,10 @@ workers_dev = true
 preview_urls = false
 vars = { ACCESS = "on" }
 
+# The daily summary: 11:00 UTC is 08:00 in São Paulo, which has no daylight saving time.
+[env.prod.triggers]
+crons = ["0 11 * * *"]
+
 # The app itself. Unknown paths get index.html, where TanStack Router takes over; only the API, the
 # calendar and the webhook run the Worker.
 [env.prod.assets]

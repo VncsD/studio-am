@@ -147,7 +147,9 @@ On the first failure of a message, and again if the bot gives up on it, she gets
 ### Daily summary
 
 - Cron at `0 11 * * *` (11:00 UTC = 08:00 in `America/Sao_Paulo`).
-- Lists today's orders, then those due in the next 48 hours. Sent only when there is at least one order.
+- The cron only puts the summary in the queue of the bot. If the database or Telegram fails, the queue tries again for about 2 hours, reading the orders again each time. `processed_messages` keeps one day from being sent twice.
+- Lists the open orders of today, then those of the next two days ("48 hours", in whole days). Sent only when there is at least one order.
+- Goes only to `TELEGRAM_OWNER_USER_ID`, who must also be on the allowlist (ADR 075).
 - It does not depend on when the iPhone refreshes the calendar feed.
 
 ### `.ics` feed and periods
@@ -171,7 +173,7 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
 - **Public paths:** `/calendar/*` stays outside the Access login, because the iPhone Calendar cannot sign in. A secret token protects it. `/webhook/*` is outside too, for Telegram.
 - **Bot:** Telegram repeats a secret of ours (`TELEGRAM_WEBHOOK_SECRET`) in the `X-Telegram-Bot-Api-Secret-Token` header of every request; without it, `401`. That proves the message came from Telegram, not who wrote it, and anyone can find a bot. So only the user ids in `TELEGRAM_ALLOWED_USER_IDS`, in a private chat, are heard, for messages and buttons alike. The others get no answer and are not stored. Telegram fills in the user id, so a sender cannot fake it.
 - **`.ics` feed:** `/calendar/<ICS_TOKEN>.ics`. A wrong or missing token gets `404`, and so does everything while `ICS_TOKEN` is not set or has fewer than 32 characters. Production does not log requests, nor errors of this path, because the address is the secret. To rotate it, change the secret and subscribe again.
-- **Secrets:** `wrangler secret put` (`ANTHROPIC_API_KEY`, `ICS_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_USER_IDS`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
+- **Secrets:** `wrangler secret put` (`ANTHROPIC_API_KEY`, `ICS_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_USER_IDS`, `TELEGRAM_OWNER_USER_ID`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
 

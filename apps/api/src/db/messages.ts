@@ -23,6 +23,11 @@ export async function findProcessed(
 export const processed = (db: Db, id: string, reply: Reply): Write =>
   db.insert(processedMessages).values({ id, reply })
 
+/** For what changes nothing else and was already sent. */
+export async function markProcessed(db: Db, id: string): Promise<void> {
+  await db.insert(processedMessages).values({ id }).onConflictDoNothing()
+}
+
 /** The answer went out. If it asks something, that question can be answered from now on. */
 export async function markSent(db: Db, id: string, reply: Reply, sentAt: string): Promise<void> {
   const sent = db.update(processedMessages).set({ reply: null }).where(eq(processedMessages.id, id))

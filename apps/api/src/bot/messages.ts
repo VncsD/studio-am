@@ -6,14 +6,15 @@ const periods: Record<Period, string> = { morning: 'manhã', afternoon: 'tarde',
 
 const weekdays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 
+const weekdayOf = (date: string) => weekdays[new Date(date).getUTCDay()]
+
 const HALF_YEAR_MS = 182 * 24 * 60 * 60 * 1000
 
 /** "sáb, 27/12", with the year when the day is far away: it may not be the one she meant. */
 function formatDay(date: string, today: string): string {
   const [year, month, day] = date.split('-')
   const isFar = Math.abs(Date.parse(date) - Date.parse(today)) > HALF_YEAR_MS
-  const weekday = weekdays[new Date(date).getUTCDay()]
-  return `${weekday}, ${day}/${month}${isFar ? `/${year}` : ''}`
+  return `${weekdayOf(date)}, ${day}/${month}${isFar ? `/${year}` : ''}`
 }
 
 interface OrderSummary {
@@ -39,6 +40,11 @@ interface MoneyReceived {
   order: ExistingOrder
   amountCents: number
   today: string
+}
+
+interface SummaryOrder extends Omit<ExistingOrder, 'customerName'> {
+  duePeriod: Period
+  customer: { name: string }
 }
 
 const orderLine = ({ description, customerName, dueDate }: ExistingOrder, today: string) =>
@@ -88,6 +94,31 @@ export const botMessages = {
   cancel: 'cancelar',
   cancelled: 'Tudo bem, cancelei. Nada foi salvo.',
   periods,
+  dailySummary: (orders: SummaryOrder[], today: string) => {
+    const line = (order: SummaryOrder) =>
+      [
+        order.dueDate === today
+          ? periods[order.duePeriod]
+          : `${weekdayOf(order.dueDate)}, ${periods[order.duePeriod]}`,
+        shorten(order.customer.name, 40),
+        shorten(order.description, 60),
+        order.receivedCents ? `pago ${formatCents(order.receivedCents)}` : 'nenhum valor pago',
+      ].join(' · ')
+    const shown = orders.slice(0, MAX_LISTED)
+    const section = (title: string, isToday: boolean) => {
+      const inSection = (order: SummaryOrder) => (order.dueDate === today) === isToday
+      const count = orders.filter(inSection).length
+      if (count === 0) return []
+      return [`${title} (${count})`, ...shown.filter(inSection).map((order) => `• ${line(order)}`)]
+    }
+    const forToday = section('☀️ Bom dia! Pedidos de hoje', true)
+    const others = orders.length - shown.length
+    return [
+      ...(forToday.length > 0 ? forToday : ['☀️ Bom dia! Nenhum pedido para hoje.']),
+      ...section('Próximas 48h', false),
+      ...(others > 0 ? [`… e mais ${others} no app.`] : []),
+    ].join('\n')
+  },
   createOrder: {
     finishFirst: (customerName?: string) =>
       `Antes, preciso terminar o pedido${customerName ? ` de ${customerName}` : ''}. Se você mandou outro, me mande de novo depois.`,

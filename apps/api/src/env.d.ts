@@ -14,4 +14,6 @@ interface Env {
   TELEGRAM_ALLOWED_USER_IDS?: string
   /** Pays for the calls to Claude. Without it, the bot tells her to use the app. */
   ANTHROPIC_API_KEY?: string
+  /** The pastry chef's Telegram user id: the daily summary goes only to her. */
+  TELEGRAM_OWNER_USER_ID?: string
 }

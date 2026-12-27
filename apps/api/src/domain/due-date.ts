@@ -2,7 +2,7 @@ import { calendarDateSchema, type SpokenDate, WEEKDAYS } from '@studio-am/shared
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-const addDays = (date: string, days: number): string | undefined => {
+export const addDays = (date: string, days: number): string | undefined => {
   const result = new Date(Date.parse(date) + days * DAY_MS)
   return Number.isNaN(result.getTime()) ? undefined : result.toISOString().slice(0, 10)
 }
