@@ -129,23 +129,20 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ## Part 2: Telegram bot
 
-> **Moved from WhatsApp to Telegram (ADR 064).** Next step: Vinícius designs it (see "Telegram bot" under open questions in `07-decisions.md`). The tasks below were written for WhatsApp and will be rewritten from that design; do not start them.
+> Next step: Vinícius designs it (see "Telegram bot" under open questions in `07-decisions.md`). The tasks below are reviewed against that design before any of them starts.
 
-### 2.1 WhatsApp webhook (built, not used)
-- [x] `GET /webhook/whatsapp` (Meta verification)
-- [x] `POST /webhook/whatsapp`: signature, allowlist, dedupe, enqueue, `200`
-- [x] `lib/whatsapp.ts`: send text
-- [ ] Local tunnel (`cloudflared`) to test with the test number
-- [ ] **AC:** a message sent to the test number reaches the queue consumer
+### 2.1 Connection
+- [ ] Tasks to be written from the design
+- [ ] Remove or adapt the WhatsApp code: `lib/whatsapp.ts`, `routes/whatsapp.ts`, `bot/`, the `WHATSAPP_*` settings, and in the database the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`)
 
 ### 2.2 Orders
 - [ ] `lib/llm.ts`: Claude Haiku call with structured output
-- [ ] `create_order` (text and forwarded): date + **period**; amount = already paid; asks about payment when missing
+- [ ] `create_order` (typed or pasted): date + **period**; amount = already paid; asks about payment when missing
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
 - [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
 - [ ] Match her answer (text or emoji) to the options of the question, without the LLM
-- [ ] An answer only counts for a question asked before it was sent: compare Meta's timestamp, since the queue may change the order
+- [ ] An answer only counts for a question asked before it was sent: compare the time of the message, in case they arrive out of order
 - [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing
 - [ ] Pending-action flow: summary + Confirm/Edit/Cancel
@@ -154,12 +151,11 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** ≥ 90% accuracy on 30 sample messages; nothing saved without confirmation
 
 ### 2.3 Daily summary
-- [ ] Cron (08:00 São Paulo): today + next 48 hours; normal reply if the window is open, template otherwise
-- [ ] Utility template submitted and approved by Meta
+- [ ] Cron (08:00 São Paulo): today + next 48 hours
 - [ ] **AC:** the 08:00 summary lists the right orders
 
 ### 2.4 Release
-- [ ] Bot number (the test one, see ADR 049) and its secrets in `prod`; `/webhook/*` reachable without the Access login
+- [ ] Bot and its secrets in `prod`
 - [ ] **AC:** she logs and closes orders by message for one week
 
 ---

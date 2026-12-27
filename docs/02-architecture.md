@@ -5,16 +5,16 @@
 ```
                  User's iPhone
    ┌──────────────┬───────────────┬──────────────┐
-   │  WhatsApp    │  PWA (Safari) │  Calendar    │
+   │  Telegram    │  PWA (Safari) │  Calendar    │
    └──────┬───────┴───────┬───────┴──────┬───────┘
           │ messages      │ HTTPS        │ subscribes .ics
           ▼               ▼              │
-   Meta Cloud API   Cloudflare Access    │
-          │ webhook       │              │
+   (to be designed) Cloudflare Access    │
+          │               │              │
           ▼               ▼              ▼
    ┌─────────────────────────────────────────────┐
    │      apps/api: Cloudflare Worker (Hono)     │
-   │  POST /webhook/whatsapp  → Queue            │
+   │  bot messages (to be designed)              │
    │  /api/*  (RPC for the PWA)                  │
    │  GET /calendar/:token.ics                   │
    │  cron: reminders, summaries, backup         │
@@ -25,7 +25,7 @@
                    backups)     (parsing, vision)
 ```
 
-The front end (`apps/web`) is served as static assets by the same Worker , behind Cloudflare Access. Only `/api/*`, `/calendar/*` and `/webhook/*` run the Worker; any other path is a file, or `index.html`.
+The front end (`apps/web`) is served as static assets by the same Worker, behind Cloudflare Access. Only `/api/*`, `/calendar/*` and `/webhook/*` run the Worker; any other path is a file, or `index.html`.
 
 ## Stack
 
@@ -50,7 +50,7 @@ The front end (`apps/web`) is served as static assets by the same Worker , behin
 | Queue | Cloudflare Queues | async webhook processing |
 | Scheduling | Cron Triggers | reminders, summaries, backup |
 | AI | Claude Haiku (`@anthropic-ai/sdk`) | structured output + vision |
-| WhatsApp | Graph API via `fetch` | |
+| Bot | Telegram | connection to be designed (ADR 064) |
 
 ### Data
 | Piece | Choice |
@@ -75,8 +75,8 @@ studio-am/
 │       │   ├── domain/     # business rules (orders, cash book, receipts)
 │       │   ├── db/         # Drizzle schema and queries (isolates D1)
 │       │   ├── jobs/       # queue consumer, crons
-│       │   └── lib/        # whatsapp, llm, ics
-│       ├── wrangler.toml   # no secrets; phone numbers come from secrets
+│       │   └── lib/        # telegram, llm, ics
+│       ├── wrangler.toml   # no secrets
 │       └── test/fixtures/  # fictional messages and receipts
 ├── packages/
 │   └── shared/             # Zod schemas, types, money/date formatting
@@ -111,36 +111,22 @@ Errors are `{ "error": "<code>" }`, e.g. `invalid_status` or `customer_name_take
 
 **Batch reads:** inside `db.batch()`, D1 returns rows as objects, so a join that selects two columns with the same name loses one of them. Use separate queries there.
 
-## WhatsApp webhook flow
+## Bot messages
 
-> **Being redesigned for Telegram (ADR 064).** This describes the code that exists today. It is live but not connected: without its secrets, it refuses everything.
-
-1. Meta calls `POST /webhook/whatsapp`.
-2. The Worker verifies `X-Hub-Signature-256` (`401` if wrong, or if the secret is not set) and drops whoever is not in the allowlist, with a `200`: they get no answer.
-3. It enqueues the message and returns `200` immediately. If the queue fails, the error makes Meta try again.
-4. The queue consumer:
-   - if it is a reply to a pending confirmation → executes or discards it;
-   - otherwise → calls the LLM with the intent schemas → stores a **pending action** in D1 → sends the summary with the options she can answer.
-5. **Idempotency** comes from Meta's `message.id`: the consumer skips an id already in `processed_messages`, and stores it only after handling the message, so a failure is tried again, for about 2 hours. After that the message is lost, with an error in the logs. One message is handled at a time, but **the order is not guaranteed**: one that failed can be overtaken by the next.
-
-`GET /webhook/whatsapp` answers Meta's verification challenge (`hub.verify_token`).
+To be designed by Vinícius. The questions to answer are under "Telegram bot" in `07-decisions.md`.
 
 ## Notifications
 
 | Channel | Cost | Use |
 |---|---|---|
-| Daily bot summary at 08:00 | see below | main reminder: today's orders + next 48 hours |
+| Daily bot summary at 08:00 | free | main reminder: today's orders + next 48 hours |
 | `.ics` feed in the iPhone Calendar | free | second reminder, 48 hours before (see below) |
 | Web push (PWA on the home screen) | free | in-app alerts (part 4) |
-| Bot replies within the 24-hour window | free monthly allowance | replies and confirmations |
-| WhatsApp template (bot starts the chat) | paid per message | daily summary when the 24-hour window is closed |
 
 ### Daily summary
 
 - Cron at `0 11 * * *` (11:00 UTC = 08:00 in `America/Sao_Paulo`).
 - Lists today's orders, then those due in the next 48 hours. Sent only when there is at least one order.
-- If she wrote to the bot in the last 24 hours, it goes out as a normal reply; otherwise it needs an approved **utility template**.
-- Check Meta's formatting limits for template variables (line breaks in particular) before designing the list.
 - It does not depend on when the iPhone refreshes the calendar feed.
 
 ### `.ics` feed and periods
@@ -161,24 +147,18 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
   - Access protects the `workers.dev` address, screens and API alike. Any other address the Worker gets needs its own Access application; until then the API refuses it.
   - The API also checks the signature of that login on every request (`src/access.ts`). If Access is off or not configured, it answers `401` instead of showing her customers.
   - When the login expires, Access answers `401` to the app, which asks her to open it again.
-- **Public paths:** `/webhook/*` and `/calendar/*` must stay outside the Access login, because Meta and the iPhone Calendar cannot sign in. They have their own protection (signature and secret token).
-- **Bot:** allowlist (`WHATSAPP_ALLOWLIST`: hers and the developer's). It takes phones or WhatsApp user ids, because someone with a WhatsApp username may arrive without the phone. The extra 9 of Brazilian mobiles is optional.
-- **Webhook:** HMAC signature check with Meta's App Secret.
+- **Public paths:** `/calendar/*` stays outside the Access login, because the iPhone Calendar cannot sign in. A secret token protects it. Whatever the bot needs open comes with its design.
 - **`.ics` feed:** `/calendar/<ICS_TOKEN>.ics`. A wrong or missing token gets `404`, and so does everything while `ICS_TOKEN` is not set or has fewer than 32 characters. Production does not log requests, nor errors of this path, because the address is the secret. To rotate it, change the secret and subscribe again.
-- **Secrets:** `wrangler secret put` (`WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ALLOWLIST`, `ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
+- **Secrets:** `wrangler secret put` (`ANTHROPIC_API_KEY`, `ICS_TOKEN`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`); locally in `.dev.vars` (git-ignored).
 
 ## Environments
 
 | | dev | prod |
 |---|---|---|
-| Bot number | Meta test number | Meta test number (ADR 049) |
-| Allowlist | developer | the user and the developer |
 | Database | D1 `studio-am-dev` | D1 `studio-am-prod` |
 | Brand | placeholder | real logo from `brand/` |
 | Login | none (`ACCESS = "off"`) | Cloudflare Access |
 | Runs | `wrangler dev` (local D1/R2) | `pnpm deploy:prod`; later, automatic from `main` |
-
-To test the webhook locally: `cloudflared tunnel` in front of `wrangler dev`.
 
 ## Backup and data export
 

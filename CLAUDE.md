@@ -18,9 +18,9 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 | Document | Contents |
 |---|---|
 | `docs/01-product-vision.md` | problem, user, features, flows, out of scope |
-| `docs/02-architecture.md` | stack, diagram, webhook flow, calendar feed, security, environments |
+| `docs/02-architecture.md` | stack, diagram, calendar feed, security, environments |
 | `docs/03-data-model.md` | tables, money/date rules, order lifecycle, cash book, receipts |
-| `docs/04-whatsapp-bot.md` | bot intents, confirmations, example conversations (pt-BR) |
+| `docs/04-bot.md` | bot intents, confirmations, example conversations (pt-BR) |
 | `docs/05-design.md` | palette (tokens), typography, components, screens, placeholder brand |
 | `docs/06-backlog.md` | backlog in parts, workflow, acceptance criteria |
 | `docs/07-decisions.md` | decision log (ADRs), open questions, public-repo rules |
@@ -33,8 +33,8 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - **Back (`apps/api`):** Cloudflare Workers + Hono, Zod + @hono/zod-validator, Hono RPC (`hc`), Cloudflare Queues, Cron Triggers
 - **Data:** Cloudflare D1 (SQLite) + Drizzle ORM / drizzle-kit; Cloudflare R2 for receipt photos and backups
 - **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
-- **Bot:** moving from WhatsApp to **Telegram** (ADR 064), waiting for Vinícius's design; the WhatsApp code in `apps/api` is not used
-- **Auth:** Cloudflare Access (app), phone-number allowlist (bot), secret token (`.ics` feed)
+- **Bot:** Telegram (ADR 064), waiting for Vinícius's design. The WhatsApp code still in `apps/api` is not used
+- **Auth:** Cloudflare Access (app), allowlist (bot), secret token (`.ics` feed)
 - **Quality:** Vitest + `@cloudflare/vitest-plugin`, Biome
 - **Deploy:** Workers Builds or GitHub Actions; `dev` and `prod` environments
 
@@ -46,9 +46,9 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 4. **A sale enters the cash book only when its order is completed** (delivered + fully paid), as a single entry with the total. Deposits and partial payments live in `order_payments`, not in the cash book.
 5. **The bot always asks for confirmation** before saving anything the LLM interpreted.
 6. **The webhook returns `200` immediately** and processes through a Queue (slow webhooks are sent again).
-7. **Verify that every webhook call is authentic** (today, Meta's `X-Hub-Signature-256`) and ignore senders outside the allowlist.
+7. **Verify that every webhook call is authentic** and ignore senders outside the allowlist.
 8. **Domain Zod schemas live in `packages/shared`** and are reused by the front end, the back end and LLM-output validation.
-9. **Public repository:** never commit real data (customers, phone numbers, messages, receipt photos), the real brand or logo, secrets (`.dev.vars` is git-ignored) or phone numbers (bot number, allowlist). Fixtures and seeds use **fictional** data. See "Public repository" in `docs/07-decisions.md`.
+9. **Public repository:** never commit real data (customers, phone numbers, messages, receipt photos), the real brand or logo, secrets (`.dev.vars` is git-ignored) or phone numbers. Fixtures and seeds use **fictional** data. See "Public repository" in `docs/07-decisions.md`.
 10. **Personal expenses** (`is_personal`) are recorded but **never count toward the business profit**.
 
 ## Conventions

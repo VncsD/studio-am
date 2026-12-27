@@ -1,12 +1,10 @@
 # 04 · Bot
 
-> **Being redesigned for Telegram (ADR 064).** The conversations and rules below still guide the bot; whatever is specific to WhatsApp (numbers, templates, 24-hour window, costs) no longer applies.
-
 > The bot talks to the user in **Brazilian Portuguese**. Example conversations below are kept in pt-BR on purpose, because that is the real input and output. All names and amounts are fictional.
 
 ## Principles
 
-1. **The bot talks only to her.** Customers keep chatting with her own WhatsApp Business account. The bot is a **separate number**.
+1. **The bot talks only to her.** Customers keep chatting with her on WhatsApp, and the bot never sees those chats.
 2. **Nothing is saved without confirmation.** The LLM interprets, the bot shows a summary, and she confirms.
 3. **Short, natural replies.** pt-BR, few emojis, amounts formatted as `R$ 180,00`.
 4. **Ask only when ambiguous.** If the date is missing or several orders match, ask only for what is missing.
@@ -14,7 +12,7 @@
 
 ## Answering the bot
 
-There are no WhatsApp buttons. Each question lists its options at the end of the message, and she answers with **the text or the emoji** of one of them ("confirmar" or ✅).
+Each question lists its options at the end of the message, and she answers with **the text or the emoji** of one of them ("confirmar" or ✅).
 
 - **The code matches the answer, not the LLM**, ignoring case and spaces around it.
 - **`editar`:** the bot asks what to change, she writes it, and the bot shows the new summary with the options again.
@@ -32,7 +30,7 @@ bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
 | Intent | Example message |
 |---|---|
 | **`create_order`** | "Carla, bolo + 100 docinhos, sábado à tarde, 90 reais" (90 = already paid) |
-| **`create_order` (forwarded)** | a forwarded customer message |
+| **`create_order` (pasted)** | a customer message copied from WhatsApp |
 | **`complete_order`** | "Entregue pedido da Carla bolo + 100 docinhos, 90 reais" (90 = paid now) |
 | **`register_payment`** | "Carla pagou os 90 que faltavam" |
 | **`cancel_order`** | "cancela o bolo da Carla de sábado" |
@@ -132,7 +130,7 @@ bot → ☀️ Bom dia! Pedidos de hoje (1)
       Próximas 48h (1)
       • seg, manhã · João · Bolo de cenoura · nenhum valor pago
 ```
-Sent every morning when there is at least one order today or in the next 48 hours. See `02-architecture.md` for the cron and template rules.
+Sent every morning when there is at least one order today or in the next 48 hours. See `02-architecture.md` for the cron.
 
 ### Correct a completed order (app only)
 The bot does not edit completed orders. If she asks ("o pedido da Carla foi 170, não 180"), it replies with a link to the order in the app:
@@ -187,7 +185,7 @@ bot → Resumo
 - She can also answer in free text ("o shampoo e o detergente").
 - If the items don't add up to the receipt total, the bot shows the difference before the summary.
 - Blurry or cropped photo → the bot asks for another one.
-- Long receipts: the list is split across messages if it exceeds WhatsApp's limit.
+- Long receipts: the list is split across messages if it exceeds Telegram's limit.
 - Model: start with Claude Haiku (vision). If accuracy on real receipts is poor, switch only this intent to a larger model.
 
 ## LLM parsing
@@ -196,17 +194,10 @@ bot → Resumo
 - The prompt gets: current date in `America/Sao_Paulo`, known customers, **open and to-collect orders** (to match "pedido da Carla"), valid categories and periods.
 - Output **always** goes through `schema.safeParse()` before becoming a pending action.
 - The LLM returns "next Saturday" in structured form; **the code computes the actual date**.
-- Prompts and pt-BR message templates live in `apps/api/src/bot/`.
+- Prompts and pt-BR message texts live in `apps/api/src/bot/`.
 
 ## Parser regression suite
 
 - `apps/api/test/fixtures/messages/`: **fictional** messages written in her style, plus the expected output. **Never real messages** (public repo).
 - `apps/api/test/fixtures/receipts/`: **made-up or fully anonymized** receipt images.
 - Run on every prompt or model change. Target: around 30 examples before production.
-
-## Costs (WhatsApp Cloud API)
-
-- Messages **she sends**: free.
-- Bot replies within the 24-hour window: 1,000 free per number per month, then paid (since 2026-10-01).
-- Messages the **bot initiates** outside the window (daily summary): need an approved template and are always paid.
-- Figures and links in `08-setup-and-costs.md`.
