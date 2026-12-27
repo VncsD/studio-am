@@ -14,7 +14,7 @@ const message = (updateId: number): BotMessage => ({
   updateId,
   chatId: 900000001,
   sentAt: '2027-01-15T12:00:00.000Z',
-  text: 'Oi',
+  // No text: answered without the LLM.
 })
 
 const deliver = async (body: BotMessage, { attempts = 1, overrides = {} } = {}) => {
@@ -63,8 +63,8 @@ it('tries again after a failed send, until the answer goes out', async () => {
   expect((await deliver(message(2), { attempts: 2 })).willRetry).toBe(false)
   await deliver(message(2))
 
-  // The failure and the retry; nothing after the answer was sent.
-  expect(telegram).toHaveBeenCalledTimes(2)
+  // The failure, the warning about it and the retry; nothing after the answer was sent.
+  expect(telegram).toHaveBeenCalledTimes(3)
 })
 
 it('tries again when the database fails', async () => {

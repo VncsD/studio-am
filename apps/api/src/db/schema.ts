@@ -22,6 +22,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
+import type { Reply } from '../lib/telegram'
 
 const now = () => new Date().toISOString()
 
@@ -173,19 +174,44 @@ export const pendingActions = sqliteTable(
   'pending_actions',
   {
     id: id(),
+    /** The Telegram chat, which is one person: each one answers their own questions. */
+    chatId: integer('chat_id').notNull(),
     intent: text('intent').notNull(),
     payload: text('payload', { mode: 'json' }).$type<unknown>().notNull(),
+    /** The question waiting for an answer. Its buttons carry this id, and each new question gets another. */
+    questionId: text('question_id').notNull(),
+    /** When Telegram delivered that question. NULL until then: nothing can answer it yet. */
+    askedAt: text('asked_at'),
     messageId: text('message_id').notNull().unique(),
     status: text('status', { enum: PENDING_ACTION_STATUSES }).notNull().default('pending'),
     expiresAt: text('expires_at').notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [check('pending_actions_status_check', oneOf(t.status, PENDING_ACTION_STATUSES))],
+  (t) => [
+    index('pending_actions_chat_id_idx').on(t.chatId),
+    check('pending_actions_status_check', oneOf(t.status, PENDING_ACTION_STATUSES)),
+  ],
 )
 
 /** Ids of the bot messages already handled, so one delivered twice counts once. */
 export const processedMessages = sqliteTable('processed_messages', {
   id: text('id').primaryKey(),
+  /** The answer still to be sent. Cleared once it goes out. */
+  reply: text('reply', { mode: 'json' }).$type<Reply>(),
   createdAt: createdAt(),
 })
+
+/** Calls to the LLM on each São Paulo day: the daily limit, and how much they used. */
+export const llmUsage = sqliteTable(
+  'llm_usage',
+  {
+    day: text('day').primaryKey(),
+    calls: integer('calls').notNull().default(0),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [check('llm_usage_day_check', calendarDate(t.day))],
+)

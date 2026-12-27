@@ -16,13 +16,16 @@ if (!token || !secret) {
 
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000))
 
+// The same kinds the webhook asks for: messages and taps on the buttons.
+const kinds = encodeURIComponent(JSON.stringify(['message', 'callback_query']))
+
 let offset = 0
 console.log('Waiting for messages…')
 while (true) {
   // Telegram holds the request for up to 30 seconds, until there is a message.
   // Errors are not printed whole: the address contains the token.
   const answer = await fetch(
-    `https://api.telegram.org/bot${token}/getUpdates?timeout=30&offset=${offset}`,
+    `https://api.telegram.org/bot${token}/getUpdates?timeout=30&offset=${offset}&allowed_updates=${kinds}`,
   )
     .then((response) => response.json())
     .catch(() => null)

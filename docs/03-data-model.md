@@ -32,7 +32,7 @@
 - **Money:** `INTEGER` cents (`18000` = R$ 180,00).
 - **Timestamps:** `TEXT` ISO 8601 in UTC. **Calendar dates** (delivery, purchase): `YYYY-MM-DD`.
 - **IDs:** `TEXT`, ULID (sortable by creation time).
-- Every table has `created_at` and `updated_at`, except `ledger_entries` and `processed_messages`: their rows never change, so they only have `created_at`.
+- Every table has `created_at` and `updated_at`, except `ledger_entries`, whose rows never change, and `processed_messages`: they only have `created_at`.
 - **The database enforces the basics** with `CHECK`s: allowed values, integer cents above zero, real calendar dates. Business rules that span rows live in `domain/`.
 
 ## Tables
@@ -129,14 +129,20 @@ Keeping items (not just totals) enables later insights, such as how much she spe
 | Column | Type | Notes |
 |---|---|---|
 | id | text PK | |
+| chat_id | integer | Telegram chat: each person answers their own questions |
 | intent | text | `create_order`, `complete_order`, `register_payment`, `cancel_order`, `create_expense`, `scan_receipt`… |
-| payload | text (JSON) | LLM output validated by Zod |
+| payload | text (JSON) | what is known so far and the current question, validated by Zod |
+| question_id | text | the current question; its buttons carry it, and each new question gets another |
+| asked_at | text, nullable | when Telegram delivered that question; an answer sent before it does not count |
 | message_id | text, unique | idempotency |
 | status | text | `pending` \| `confirmed` \| `discarded` \| `expired` |
-| expires_at | text | 24 h |
+| expires_at | text | 24 h after the last question |
 
 ### `processed_messages`
-Ids of the bot messages already handled, so one delivered twice counts once.
+Ids of the bot messages already handled, so one delivered twice counts once. `reply` (JSON) holds the answer until it goes out, and then becomes `null`.
+
+### `llm_usage`
+One row per São Paulo day: `calls` (for the daily limit), `input_tokens` and `output_tokens`.
 
 ## Order lifecycle
 

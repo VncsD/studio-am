@@ -12,4 +12,6 @@ interface Env {
   TELEGRAM_WEBHOOK_SECRET?: string
   /** Who the bot listens to: Telegram user ids, separated by commas. */
   TELEGRAM_ALLOWED_USER_IDS?: string
+  /** Pays for the calls to Claude. Without it, the bot tells her to use the app. */
+  ANTHROPIC_API_KEY?: string
 }

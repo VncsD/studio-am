@@ -61,7 +61,7 @@ One bot for development and another for her, so tests never reach her chat. For 
    read -rs TOKEN; read -rs SECRET
    curl "https://api.telegram.org/bot$TOKEN/setWebhook" \
      -d "url=https://<app address>/webhook/telegram" \
-     -d "secret_token=$SECRET" -d 'allowed_updates=["message"]'
+     -d "secret_token=$SECRET" -d 'allowed_updates=["message","callback_query"]'
    ```
    `getWebhookInfo`, in the same address, shows what is registered and the last delivery error.
 
@@ -80,7 +80,7 @@ Claude estimate: 500 calls a month at 3,000 input and 500 output tokens each is 
 
 ### Anthropic API (the bot)
 - **Hard stop:** a workspace spend limit of US$ 5/month, and auto-reload off. When the limit is reached, requests fail instead of costing more; the bot tells her to use the app.
-- **In code:** Haiku only, low effort, `max_tokens` on every call, at most 100 LLM calls a day. Button taps and the daily summary never call the LLM.
+- **In code** (`apps/api/src/lib/llm.ts`): Haiku only, low effort, `max_tokens` on every call, at most 100 LLM calls a day, with the tokens of each day in `llm_usage`. Button taps and the daily summary never call the LLM.
 - At that daily cap, a whole month of text messages would cost about US$ 1.65 (same token assumption). Receipt photos use more tokens; measure them in part 3.
 - The parser regression test calls the real API, so it runs by hand, never in CI.
 - Max, Ultra and Team plans include monthly API credits that can be claimed in the claude.ai billing settings; Free and Pro do not.
