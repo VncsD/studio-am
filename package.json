@@ -17,6 +17,7 @@
     "typecheck": "pnpm -r typecheck",
     "icons": "node scripts/generate-icons.mjs",
     "bot:parser": "vitest run --config apps/api/vitest.parser.config.ts",
+    "bot:summary": "curl -fsS http://localhost:8787/cdn-cgi/handler/scheduled",
     "bot:dev": "node scripts/telegram-dev.mjs",
     "deploy:prod": "USE_BRAND=1 pnpm build && pnpm --filter @studio-am/api deploy:prod",
     "db:generate": "pnpm --filter @studio-am/api db:generate",

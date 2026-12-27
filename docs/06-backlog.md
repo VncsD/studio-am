@@ -157,8 +157,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] **AC:** ≥ 90% accuracy on 30 sample messages; nothing saved without confirmation
 
 ### 2.3 Daily summary
-- [ ] Cron (08:00 São Paulo): today + next 48 hours
-- [ ] **AC:** the 08:00 summary lists the right orders
+- [x] Cron (08:00 São Paulo): today + next 48 hours
+- [x] **AC:** the 08:00 summary lists the right orders
 
 ### 2.4 Release
 - [ ] Link to the order when she asks to correct a completed one (needs the address of the app)

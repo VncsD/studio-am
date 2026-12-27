@@ -49,12 +49,12 @@ One bot for development and another for her, so tests never reach her chat. For 
 2. In the bot's settings at BotFather, turn off **Allow Groups**.
 3. Find the user id (a number) of who may use it, e.g. with **@userinfobot**. It is not the `@username`.
 
-**Development:** copy `apps/api/.dev.vars.example` to `.dev.vars` and fill it in. The secret is any text of ours with letters, numbers, `_` and `-`. Then run `pnpm dev` and, in another terminal, `pnpm bot:dev`.
+**Development:** copy `apps/api/.dev.vars.example` to `.dev.vars` and fill it in. The secret is any text of ours with letters, numbers, `_` and `-`. Then run `pnpm dev` and, in another terminal, `pnpm bot:dev`. To get the 08:00 summary right away, put your own id in `TELEGRAM_OWNER_USER_ID` and run `pnpm bot:summary`; it goes out once a day.
 
 **Production** (step 2.4):
 
 1. `pnpm --filter @studio-am/api exec wrangler queues create studio-am-messages`, if it does not exist yet.
-2. `wrangler secret put` for `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (create it with `openssl rand -hex 32`) and `TELEGRAM_ALLOWED_USER_IDS`, all with `--env prod`. Then deploy.
+2. `wrangler secret put` for `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (create it with `openssl rand -hex 32`), `TELEGRAM_ALLOWED_USER_IDS`, `TELEGRAM_OWNER_USER_ID` (her id, also in the allowlist) and `ANTHROPIC_API_KEY`, all with `--env prod`. Then deploy.
 3. In the Access application, under **Manage public paths**, add `/webhook/*` and save. The app must still ask for the login, and a `POST` to `/webhook/telegram` without the secret must answer `401`.
 4. Tell Telegram the address, once. `read -rs` keeps the values off the screen and out of the shell history:
    ```sh

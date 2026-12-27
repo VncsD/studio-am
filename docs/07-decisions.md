@@ -74,6 +74,7 @@
 | 072 | 2026-12-27 | **Vinícius and the pastry chef use the same production bot**, each with their own pending question. The 08:00 summary goes only to her | one bot to look after; an answer from one never confirms an order of the other |
 | 073 | 2026-12-27 | **The LLM does not get the list of customers** when an order is created: the code looks up the name, ignoring accents. Two saved names that differ only in accents are still two people (042), so the bot asks which one | less personal data leaves the app, fewer tokens, and the same name always finds the same people |
 | 074 | 2026-12-27 | **The LLM does not get the open orders either** (extends 073): it says which name, day and description the message mentions, and the code finds the order, asking when several match | same reasons, and the LLM cannot pick the wrong order by itself |
+| 075 | 2026-12-27 | **`TELEGRAM_OWNER_USER_ID` tells the bot who gets the 08:00 summary.** The cron puts it in the queue instead of sending it | two people use the same bot (072), and the summary is only hers; the queue tries again, while a cron only comes back the next day |
 
 ## Open questions
 

@@ -149,7 +149,7 @@ bot → ☀️ Bom dia! Pedidos de hoje (1)
       Próximas 48h (1)
       • seg, manhã · João · Bolo de cenoura · nenhum valor pago
 ```
-Sent every morning when there is at least one order today or in the next 48 hours. See `02-architecture.md` for the cron.
+Sent every morning, only to her, when there is at least one open order today or in the next two days. See `02-architecture.md` for the cron.
 
 ### Correct a completed order (app only)
 The bot does not edit completed orders. If she asks ("o pedido da Carla foi 170, não 180"), it tells her to use the app. Later, with a link to the order:
