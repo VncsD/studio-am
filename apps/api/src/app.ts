@@ -8,7 +8,7 @@ import { OrderError, type OrderErrorCode } from './domain/orders'
 import { calendarFeed, calendarRoutes } from './routes/calendar'
 import { customerRoutes } from './routes/customers'
 import { orderRoutes } from './routes/orders'
-import { whatsappWebhook } from './routes/whatsapp'
+import { telegramWebhook } from './routes/telegram'
 
 const ERROR_STATUS = {
   order_not_found: 404,
@@ -31,7 +31,7 @@ export const app = new Hono<{ Bindings: Env }>()
   .route('/api/orders', orderRoutes)
   .route('/api/calendar', calendarRoutes)
   .route('/calendar', calendarFeed)
-  .route('/webhook/whatsapp', whatsappWebhook)
+  .route('/webhook/telegram', telegramWebhook)
   .route('/api/customers', customerRoutes)
   // Collections: delivered and not fully paid. Only what was received, never a balance.
   .get('/api/receivables', async (c) =>

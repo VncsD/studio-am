@@ -1,6 +1,6 @@
 import { app } from './app'
 import { handleQueue } from './bot/queue'
-import type { BotMessage } from './lib/whatsapp'
+import type { BotMessage } from './lib/telegram'
 
 export type { AppType } from './app'
 

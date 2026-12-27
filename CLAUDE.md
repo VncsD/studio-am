@@ -33,7 +33,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 - **Back (`apps/api`):** Cloudflare Workers + Hono, Zod + @hono/zod-validator, Hono RPC (`hc`), Cloudflare Queues, Cron Triggers
 - **Data:** Cloudflare D1 (SQLite) + Drizzle ORM / drizzle-kit; Cloudflare R2 for receipt photos and backups
 - **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
-- **Bot:** Telegram (ADR 064), waiting for Vinícius's design. The WhatsApp code still in `apps/api` is not used
+- **Bot:** Telegram (ADR 064), webhook + queue; see "Bot messages" in `docs/02-architecture.md`
 - **Auth:** Cloudflare Access (app), allowlist (bot), secret token (`.ics` feed)
 - **Quality:** Vitest + `@cloudflare/vitest-plugin`, Biome
 - **Deploy:** Workers Builds or GitHub Actions; `dev` and `prod` environments

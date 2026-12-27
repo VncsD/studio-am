@@ -129,11 +129,15 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ## Part 2: Telegram bot
 
-> Next step: Vinícius designs it (see "Telegram bot" under open questions in `07-decisions.md`). The tasks below are reviewed against that design before any of them starts.
+> Built from these docs. When it is done, Vinícius draws the architecture from memory, to check what they learned (ADR 068).
 
 ### 2.1 Connection
-- [ ] Tasks to be written from the design
-- [ ] Remove or adapt the WhatsApp code: `lib/whatsapp.ts`, `routes/whatsapp.ts`, `bot/`, the `WHATSAPP_*` settings, and in the database the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`)
+- [x] Webhook: secret, allowlist, private chats only; message to the queue and `200` at once
+- [x] Queue consumer: answers each message once, and tries again when something fails
+- [x] `pnpm bot:dev`: talk to the development bot without a public address
+- [x] Remove the WhatsApp code and the `WHATSAPP_*` settings
+- [ ] In the database, rename the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`). It rebuilds tables that already hold data, the cash book included, so Vinícius approves it first
+- [ ] **AC:** a message to the bot gets an answer, and one from anybody else gets none
 
 ### 2.2 Orders
 - [ ] `lib/llm.ts`: Claude Haiku call with structured output

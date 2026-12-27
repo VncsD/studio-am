@@ -1,8 +1,6 @@
 # Copy to `.dev.vars` (git-ignored) and fill in to talk to the bot from your computer.
-# Where each value comes from: docs/08-setup-and-costs.md, "Connect WhatsApp".
-WHATSAPP_APP_SECRET=
-WHATSAPP_VERIFY_TOKEN=
-WHATSAPP_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
-# Phones with country code, or WhatsApp user ids, separated by commas.
-WHATSAPP_ALLOWLIST=
+# Where each value comes from: docs/08-setup-and-costs.md, "Connect Telegram".
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_WEBHOOK_SECRET=
+# Telegram user ids (numbers), separated by commas.
+TELEGRAM_ALLOWED_USER_IDS=

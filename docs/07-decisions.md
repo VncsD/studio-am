@@ -67,13 +67,13 @@
 | 065 | 2026-12-27 | **The bot sends the expense summary only when she asks**, with the current month so far. The only message it starts by itself is the 08:00 summary (025) | the morning message stays short and about orders; several months together can come later |
 | 066 | 2026-12-27 | **The first bot release handles orders only**; expenses and receipt photos come in part 3 | she can use the bot sooner |
 | 067 | 2026-12-27 | **Receipt photos are kept for 30 days at most**; the receipt and its items stay in the database | the photo only serves to check the items |
+| 068 | 2026-12-27 | **The bot is built before Vinícius draws it** (exception to 063). Claude follows the docs, and Vinícius draws the architecture at the end, as a test of what they learned | Vinícius's choice, after going through the path of a message together |
+| 069 | 2026-12-27 | **Telegram delivers to a webhook, and a queue does the work.** A secret header proves the request is from Telegram, and an allowlist of user ids that it is her. One bot per environment | the webhook has to answer fast and the LLM is slow; a bot has only one webhook address, so tests cannot share hers |
 
 ## Open questions
 
-### Telegram bot (to be answered by the design)
-- [ ] **Path of a message:** which services does it go through, from her phone to the database and back?
-- [ ] **Who is allowed:** how does the bot know it is really her, and that the message really came from Telegram?
-- [ ] **Failures:** what happens when the AI, the database or Telegram is down? What does she see?
+### Telegram bot
+- [ ] **Failures:** what does she see when the AI is down, or when a message is dropped after all the tries?
 - [ ] **Answers:** text and emoji only (045), or also Telegram's buttons?
 
 ## Public repository

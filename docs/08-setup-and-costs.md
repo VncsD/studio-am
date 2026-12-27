@@ -41,6 +41,30 @@ The order matters: Access can only be turned on for a Worker that already exists
 2. Zero Trust → Access controls → Applications → the app → Edit → Destinations → **Manage public paths**: add `/calendar/*`, apply and **save the application**. Only this path skips the login.
 3. In a private window, the app must still ask for the login, and `/calendar/x.ics` must answer `404`.
 
+### Connect Telegram (step 2.1)
+
+One bot for development and another for her, so tests never reach her chat. For each one:
+
+1. On Telegram, open **@BotFather**, send `/newbot` and choose a name and a username. The answer brings the **token**, which is the bot's password.
+2. In the bot's settings at BotFather, turn off **Allow Groups**.
+3. Find the user id (a number) of who may use it, e.g. with **@userinfobot**. It is not the `@username`.
+
+**Development:** copy `apps/api/.dev.vars.example` to `.dev.vars` and fill it in. The secret is any text of ours with letters, numbers, `_` and `-`. Then run `pnpm dev` and, in another terminal, `pnpm bot:dev`.
+
+**Production** (step 2.4):
+
+1. `pnpm --filter @studio-am/api exec wrangler queues create studio-am-messages`, if it does not exist yet.
+2. `wrangler secret put` for `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (create it with `openssl rand -hex 32`) and `TELEGRAM_ALLOWED_USER_IDS`, all with `--env prod`. Then deploy.
+3. In the Access application, under **Manage public paths**, add `/webhook/*` and save. The app must still ask for the login, and a `POST` to `/webhook/telegram` without the secret must answer `401`.
+4. Tell Telegram the address, once. `read -rs` keeps the values off the screen and out of the shell history:
+   ```sh
+   read -rs TOKEN; read -rs SECRET
+   curl "https://api.telegram.org/bot$TOKEN/setWebhook" \
+     -d "url=https://<app address>/webhook/telegram" \
+     -d "secret_token=$SECRET" -d 'allowed_updates=["message"]'
+   ```
+   `getWebhookInfo`, in the same address, shows what is registered and the last delivery error.
+
 ## Costs
 
 | Item | Cost | When |
