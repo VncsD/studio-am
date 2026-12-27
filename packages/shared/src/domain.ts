@@ -4,7 +4,7 @@
 export const PERIODS = ['morning', 'afternoon', 'evening'] as const
 export const ORDER_STATUSES = ['open', 'delivered', 'completed', 'cancelled'] as const
 export const PAYMENT_KINDS = ['deposit', 'partial', 'final'] as const
-export const SOURCES = ['whatsapp', 'app'] as const
+export const SOURCES = ['bot', 'app'] as const
 
 export const LEDGER_TYPES = ['income', 'expense'] as const
 export const LEDGER_KINDS = ['regular', 'sale', 'reversal'] as const

@@ -175,7 +175,7 @@ export const pendingActions = sqliteTable(
     id: id(),
     intent: text('intent').notNull(),
     payload: text('payload', { mode: 'json' }).$type<unknown>().notNull(),
-    waMessageId: text('wa_message_id').notNull().unique(),
+    messageId: text('message_id').notNull().unique(),
     status: text('status', { enum: PENDING_ACTION_STATUSES }).notNull().default('pending'),
     expiresAt: text('expires_at').notNull(),
     createdAt: createdAt(),

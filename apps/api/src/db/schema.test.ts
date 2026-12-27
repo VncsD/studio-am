@@ -111,7 +111,7 @@ const pendingRow = (o: object = {}) =>
     id: uid(),
     intent: 'create_order',
     payload: { description: 'Bolo fictício' },
-    waMessageId: `wamid.fake-${uid()}`,
+    messageId: `telegram:fake-${uid()}`,
     expiresAt: '2026-12-11T12:00:00.000Z',
     ...o,
   }) as typeof pendingActions.$inferInsert
@@ -385,17 +385,15 @@ describe('cash book is append-only', () => {
 })
 
 describe('idempotency', () => {
-  it('refuses a repeated wa_message_id', async () => {
-    const waMessageId = 'wamid.fake-repeated'
-    await db.insert(pendingActions).values(pendingRow({ waMessageId }))
-    const query = db.insert(pendingActions).values(pendingRow({ waMessageId }))
-    expect(await refusal(query)).toContain(
-      'UNIQUE constraint failed: pending_actions.wa_message_id',
-    )
+  it('refuses a repeated message_id', async () => {
+    const messageId = 'telegram:fake-repeated'
+    await db.insert(pendingActions).values(pendingRow({ messageId }))
+    const query = db.insert(pendingActions).values(pendingRow({ messageId }))
+    expect(await refusal(query)).toContain('UNIQUE constraint failed: pending_actions.message_id')
   })
 
   it('refuses a repeated processed message id', async () => {
-    const id = 'wamid.fake-processed'
+    const id = 'telegram:fake-processed'
     await db.insert(processedMessages).values({ id })
     expect(await refusal(db.insert(processedMessages).values({ id }))).toContain(
       'UNIQUE constraint failed: processed_messages.id',

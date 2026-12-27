@@ -136,7 +136,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Queue consumer: answers each message once, and tries again when something fails
 - [x] `pnpm bot:dev`: talk to the development bot without a public address
 - [x] Remove the WhatsApp code and the `WHATSAPP_*` settings
-- [ ] In the database, rename the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`). It rebuilds tables that already hold data, the cash book included, so Vinícius approves it first
+- [x] In the database, rename the `whatsapp` source (→ `bot`) and `wa_message_id` (→ `message_id`). It rebuilds tables that already hold data, the cash book included (approved by Vinícius)
 - [ ] **AC:** a message to the bot gets an answer, and one from anybody else gets none
 
 ### 2.2 Orders
@@ -145,7 +145,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
 - [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
-- [ ] Match her answer (text or emoji) to the options of the question, without the LLM
+- [ ] Buttons for the options (`callback_query`, also in the `allowed_updates` of the webhook), with the same secret and allowlist checks
+- [ ] Tell her when a message starts to fail, and when the bot gives up on it
+- [ ] Match her answer (button, text or emoji) to the options of the question, without the LLM
 - [ ] An answer only counts for a question asked before it was sent: compare the time of the message, in case they arrive out of order
 - [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing
