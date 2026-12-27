@@ -12,7 +12,9 @@
 
 ## Answering the bot
 
-Each question lists its options at the end of the message, and she answers with **the text or the emoji** of one of them ("confirmar" or ✅).
+Each question offers its options as **buttons** below the message (ADR 070). She taps one, or types **the text or the emoji** of it ("confirmar" or ✅). In the examples below, the lines after "Responda:" are the buttons.
+
+- **A button only answers its own question.** Tapping one of an old question (answered, cancelled or expired) changes nothing, and the bot says so.
 
 - **The code matches the answer, not the LLM**, ignoring case and spaces around it.
 - **`editar`:** the bot asks what to change, she writes it, and the bot shows the new summary with the options again.
@@ -24,6 +26,15 @@ bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
       (repeats the summary and its options)
 ```
 - A question left unanswered expires after 24 hours, so it never blocks the bot for good.
+
+## When something fails
+
+A message that fails is tried again for about 2 hours (`02-architecture.md`). She is told twice at most (ADR 071):
+
+- **when it starts to fail**, that the bot is having a problem and will keep trying;
+- **if it gives up**, that the message was not saved, so she can send it again or use the app.
+
+If Telegram itself is down, neither can reach her.
 
 ## Intents (first bot release in bold)
 

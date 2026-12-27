@@ -145,7 +145,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
 - [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
-- [ ] Match her answer (text or emoji) to the options of the question, without the LLM
+- [ ] Buttons for the options (`callback_query`, also in the `allowed_updates` of the webhook), with the same secret and allowlist checks
+- [ ] Tell her when a message starts to fail, and when the bot gives up on it
+- [ ] Match her answer (button, text or emoji) to the options of the question, without the LLM
 - [ ] An answer only counts for a question asked before it was sent: compare the time of the message, in case they arrive out of order
 - [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
 - [ ] Period question when missing

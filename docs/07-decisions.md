@@ -69,12 +69,12 @@
 | 067 | 2026-12-27 | **Receipt photos are kept for 30 days at most**; the receipt and its items stay in the database | the photo only serves to check the items |
 | 068 | 2026-12-27 | **The bot is built before Vinícius draws it** (exception to 063). Claude follows the docs, and Vinícius draws the architecture at the end, as a test of what they learned | Vinícius's choice, after going through the path of a message together |
 | 069 | 2026-12-27 | **Telegram delivers to a webhook, and a queue does the work.** A secret header proves the request is from Telegram, and an allowlist of user ids that it is her. One bot per environment | the webhook has to answer fast and the LLM is slow; a bot has only one webhook address, so tests cannot share hers |
+| 070 | 2026-12-27 | **Answers by Telegram button, text or emoji** (extends 045): each option of a question is a button, and typing it still works | one tap, and the button tells exactly which question it answers |
+| 071 | 2026-12-27 | **The bot says when it is in trouble:** once when a message starts to fail, and again if it gives up on it | otherwise an order could be lost without her knowing. It cannot warn her while Telegram itself is down |
 
 ## Open questions
 
-### Telegram bot
-- [ ] **Failures:** what does she see when the AI is down, or when a message is dropped after all the tries?
-- [ ] **Answers:** text and emoji only (045), or also Telegram's buttons?
+None for now.
 
 ## Public repository
 
