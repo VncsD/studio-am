@@ -30,6 +30,7 @@ function meaning(message: Partial<InterpretedMessage>) {
         ? JSON.stringify(Object.entries(dueDate).sort())
         : dueDate && resolveDate(dueDate, TODAY),
     duePeriod: duePeriod ?? undefined,
+    range: message.range ?? undefined,
     payment: payment?.kind ?? 'not_mentioned',
     amountCents: payment?.kind === 'paid' ? parseCents(payment.amount ?? '') : undefined,
   }

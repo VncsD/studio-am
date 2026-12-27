@@ -1,6 +1,7 @@
 import { findPending, type PendingAction } from '../db/pending-actions'
 import { askClaude } from '../lib/llm'
 import type { BotMessage, Reply } from '../lib/telegram'
+import { listAgenda } from './agenda'
 import { type Context, finish, type Input, orUnavailable } from './context'
 import { answerCreateOrder, startCreateOrder } from './create-order-flow'
 import { botMessages } from './messages'
@@ -82,6 +83,8 @@ async function startRequest(context: Context, text: string): Promise<Reply> {
       return startOrderAction(context, interpreted.intent, interpreted)
     case 'query_receivables':
       return listReceivables(context)
+    case 'query_agenda':
+      return listAgenda(context, interpreted)
     case 'several_orders':
       return finish(context, { text: botMessages.oneOrderAtATime })
     default:

@@ -1,4 +1,4 @@
-import { calendarDateSchema, type SpokenDate, WEEKDAYS } from '@studio-am/shared'
+import { calendarDateSchema, type DateRange, type SpokenDate, WEEKDAYS } from '@studio-am/shared'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -8,6 +8,37 @@ export const addDays = (date: string, days: number): string | undefined => {
 }
 
 const pad = (value: number, length = 2) => String(value).padStart(length, '0')
+
+/**
+ * The first and last day of a range, both included. What is already over is left out: "essa semana"
+ * starts today. Weeks end on Sunday; said on a Sunday, "essa semana" is the one about to start.
+ */
+export function resolveRange(range: DateRange, today: string): { from: string; to: string } {
+  const day = (days: number) => new Date(Date.parse(today) + days * DAY_MS)
+  const text = (date: Date) => date.toISOString().slice(0, 10)
+  const weekday = new Date(today).getUTCDay()
+  const untilSunday = 7 - weekday
+  const [year = 0, month = 0] = today.split('-').map(Number)
+  // Day 0 is the last day of the month before.
+  const monthEnd = (monthsLater: number) => text(new Date(Date.UTC(year, month + monthsLater, 0)))
+
+  switch (range) {
+    case 'this_week':
+      return { from: today, to: text(day(untilSunday)) }
+    case 'next_week':
+      return weekday === 0
+        ? { from: text(day(1)), to: text(day(7)) }
+        : { from: text(day(untilSunday + 1)), to: text(day(untilSunday + 7)) }
+    case 'weekend':
+      return weekday === 0
+        ? { from: today, to: today }
+        : { from: text(day(6 - weekday)), to: text(day(untilSunday)) }
+    case 'this_month':
+      return { from: today, to: monthEnd(0) }
+    case 'next_month':
+      return { from: text(new Date(Date.UTC(year, month, 1))), to: monthEnd(1) }
+  }
+}
 
 /**
  * Whether an order due on `date` is the one she means. Unlike a new order, it may be in the past:

@@ -15,6 +15,14 @@ export const WEEKDAYS = [
   'saturday',
 ] as const
 
+export const DATE_RANGES = [
+  'this_week',
+  'next_week',
+  'weekend',
+  'this_month',
+  'next_month',
+] as const
+
 /** A day as she says it: "amanhã", "sábado", "dia 27", "05/01". */
 export const spokenDateSchema = z.union([
   z.object({ kind: z.literal('days_from_today'), days: z.int() }),
@@ -39,6 +47,7 @@ export const interpretedMessageSchema = z.object({
     'register_payment',
     'cancel_order',
     'query_receivables',
+    'query_agenda',
     'several_orders',
     'other',
   ]),
@@ -48,6 +57,8 @@ export const interpretedMessageSchema = z.object({
   description: z.string().nullable(),
   dueDate: spokenDateSchema.nullable(),
   duePeriod: z.enum(PERIODS).nullable(),
+  /** Only for `query_agenda`, when she asks about more than one day. */
+  range: z.enum(DATE_RANGES).nullable(),
   payment: z.union([
     z.object({ kind: z.literal('not_mentioned') }),
     z.object({ kind: z.literal('nothing_paid') }),
@@ -56,5 +67,6 @@ export const interpretedMessageSchema = z.object({
   ]),
 })
 
+export type DateRange = (typeof DATE_RANGES)[number]
 export type SpokenDate = z.infer<typeof spokenDateSchema>
 export type InterpretedMessage = z.infer<typeof interpretedMessageSchema>

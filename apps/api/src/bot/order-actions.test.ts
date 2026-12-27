@@ -57,6 +57,7 @@ const about = (
   description: null,
   dueDate: null,
   duePeriod: null,
+  range: null,
   payment: { kind: 'not_mentioned' },
   ...changes,
 })

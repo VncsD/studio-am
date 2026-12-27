@@ -28,6 +28,7 @@ const order = (changes: Partial<InterpretedMessage> = {}): InterpretedMessage =>
   description: 'Bolo + 100 docinhos',
   dueDate: { kind: 'days_from_today', days: 1 },
   duePeriod: 'afternoon',
+  range: null,
   payment: { kind: 'paid', amount: '90' },
   ...changes,
 })

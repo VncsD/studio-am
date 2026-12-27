@@ -162,7 +162,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ### 2.4 Release
 - [ ] Link to the order when she asks to correct a completed one (needs the address of the app)
-- [ ] Bot and its secrets in `prod`
+- [x] Bot and its secrets in `prod`
 - [ ] **AC:** she logs and closes orders by message for one week
 
 ---
@@ -196,7 +196,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ## Part 4: Extras
 
-- [ ] Bot queries (`query_agenda`, `query_finance`)
+- [x] Bot query: `query_agenda` (brought forward, ADR 076)
+- [ ] Bot query: `query_finance`
 - [ ] Expense summary of several months via the bot
 - [ ] Web push in the PWA
 - [ ] CSV export

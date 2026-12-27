@@ -188,6 +188,29 @@ export const examples: Example[] = [
       duePeriod: 'morning',
     },
   },
+  // What she has to deliver
+  { text: 'quais pedidos tenho em aberto?', expected: { intent: 'query_agenda' } },
+  { text: 'o que tenho essa semana?', expected: { intent: 'query_agenda', range: 'this_week' } },
+  {
+    text: 'tem pedido pra sábado?',
+    expected: { intent: 'query_agenda', dueDate: next('saturday') },
+  },
+  {
+    text: 'me mostra as entregas de amanha',
+    expected: { intent: 'query_agenda', dueDate: inDays(1) },
+  },
+  {
+    text: 'como tá a semana que vem?',
+    expected: { intent: 'query_agenda', range: 'next_week' },
+  },
+  {
+    text: 'o que falta entregar da Beatriz',
+    expected: { intent: 'query_agenda', customerName: 'Beatriz' },
+  },
+  {
+    text: 'pedidos do fim de semana',
+    expected: { intent: 'query_agenda', range: 'weekend' },
+  },
   // Closing an order
   {
     text: 'Entregue pedido da Carla bolo + 100 docinhos, 90 reais',
@@ -260,7 +283,7 @@ export const examples: Example[] = [
     expected: { intent: 'several_orders' },
   },
   { text: 'gastei 85 no mercado, leite condensado e morango', expected: { intent: 'other' } },
-  { text: 'o que tenho essa semana?', expected: { intent: 'other' } },
+  { text: 'quanto vendi em dezembro?', expected: { intent: 'other' } },
   { text: 'o pedido da Carla foi 170, não 180', expected: { intent: 'other' } },
   { text: 'bom dia!', expected: { intent: 'other' } },
   // Answers about an order that is not saved yet
