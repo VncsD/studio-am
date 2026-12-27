@@ -16,6 +16,7 @@
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "icons": "node scripts/generate-icons.mjs",
+    "bot:parser": "vitest run --config apps/api/vitest.parser.config.ts",
     "bot:dev": "node scripts/telegram-dev.mjs",
     "deploy:prod": "USE_BRAND=1 pnpm build && pnpm --filter @studio-am/api deploy:prod",
     "db:generate": "pnpm --filter @studio-am/api db:generate",

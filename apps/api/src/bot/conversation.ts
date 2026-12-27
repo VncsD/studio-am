@@ -1,10 +1,11 @@
 import { findPending, type PendingAction } from '../db/pending-actions'
+import { askClaude } from '../lib/llm'
 import type { BotMessage, Reply } from '../lib/telegram'
 import { type Context, finish, type Input, orUnavailable } from './context'
 import { answerCreateOrder, startCreateOrder } from './create-order-flow'
 import { botMessages } from './messages'
 import { answerOrderAction, listReceivables, startOrderAction } from './order-action-flow'
-import { interpretMessage } from './prompt'
+import { messagePrompt } from './prompt'
 import { fold, matchOption, questionSchema, readButton } from './question'
 
 /**
@@ -70,7 +71,7 @@ async function startRequest(context: Context, text: string): Promise<Reply> {
     return finish(context, { text: botMessages.nothingPending })
   }
 
-  const interpreted = await orUnavailable(interpretMessage(env, db, text, message.sentAt))
+  const interpreted = await orUnavailable(askClaude(env, db, messagePrompt(text, message.sentAt)))
   if (interpreted === 'unavailable') return finish(context, { text: botMessages.llmUnavailable })
   switch (interpreted?.intent) {
     case 'create_order':

@@ -74,7 +74,7 @@ One bot for development and another for her, so tests never reach her chat. For 
 | Telegram bot | free | step 2.1 |
 | Claude Haiku 5.5 | US$ 0.10 / 1M input tokens, US$ 0.50 / 1M output tokens | step 2.2 |
 
-Claude estimate: 500 calls a month at 3,000 input and 500 output tokens each is about US$ 0.28.
+Claude estimate: 500 calls a month at 3,000 input and 500 output tokens each is about US$ 0.28. Measured on 2026-12-27: about 2,750 input and 120 output tokens per message, so less than that.
 
 ## Keeping costs low
 

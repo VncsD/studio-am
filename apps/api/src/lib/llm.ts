@@ -12,19 +12,32 @@ export class LlmUnavailable extends Error {
   override name = 'LlmUnavailable'
 }
 
+export interface Prompt<T> {
+  system: string
+  content: string
+  schema: z.ZodType<T>
+}
+
 /**
  * One question to Claude Haiku, answered in the shape of `schema`. Undefined when the answer does
  * not fit it. A passing failure (network, overload) is thrown as a common error, to try again later.
  */
-export async function askClaude<T>(
-  env: Env,
-  db: Db,
-  { system, content, schema }: { system: string; content: string; schema: z.ZodType<T> },
-): Promise<T | undefined> {
+export async function askClaude<T>(env: Env, db: Db, prompt: Prompt<T>): Promise<T | undefined> {
   if (!env.ANTHROPIC_API_KEY) throw new LlmUnavailable('ANTHROPIC_API_KEY is not set')
   if (!(await reserveCall(db, MAX_CALLS_PER_DAY))) throw new LlmUnavailable('Daily limit reached')
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 30_000, maxRetries: 1 })
+  const { answer, inputTokens, outputTokens, stopReason } = await callClaude(
+    env.ANTHROPIC_API_KEY,
+    prompt,
+  )
+  await recordTokens(db, inputTokens, outputTokens)
+  console.log('LLM call', { inputTokens, outputTokens, stopReason })
+  return answer
+}
+
+/** The call itself, without the daily limit. Only the parser suite uses it directly. */
+export async function callClaude<T>(apiKey: string, { system, content, schema }: Prompt<T>) {
+  const client = new Anthropic({ apiKey, timeout: 30_000, maxRetries: 1 })
   const response = await client.messages
     .create({
       model: 'claude-haiku-5-5',
@@ -38,13 +51,14 @@ export async function askClaude<T>(
       throw withoutDetails(error)
     })
 
-  const { input_tokens, output_tokens } = response.usage
-  await recordTokens(db, input_tokens, output_tokens)
-  console.log('LLM call', { input_tokens, output_tokens, stop_reason: response.stop_reason })
-
-  if (response.stop_reason !== 'end_turn') return undefined
   const text = response.content.find((block) => block.type === 'text')?.text ?? ''
-  return schema.safeParse(parseJson(text)).data
+  const isComplete = response.stop_reason === 'end_turn'
+  return {
+    answer: isComplete ? schema.safeParse(parseJson(text)).data : undefined,
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+    stopReason: response.stop_reason,
+  }
 }
 
 /** Only the status reaches the logs: the details of an error may repeat what she wrote. */

@@ -4,6 +4,7 @@ import { processed } from '../db/messages'
 import { createOrder } from '../db/orders'
 import { closeAction, type PendingAction } from '../db/pending-actions'
 import { OrderError } from '../domain/orders'
+import { askClaude } from '../lib/llm'
 import type { Reply } from '../lib/telegram'
 import {
   ask,
@@ -29,7 +30,7 @@ import {
   toOrder,
 } from './create-order'
 import { botMessages } from './messages'
-import { interpretAnswer } from './prompt'
+import { answerPrompt } from './prompt'
 import { fold } from './question'
 
 /** She sent a new order. */
@@ -102,7 +103,7 @@ async function interpret(
   const step = state.step === 'edit' ? 'edit' : 'dueDate'
 
   const interpreted = await orUnavailable(
-    interpretAnswer(env, db, step, draft, message.text ?? '', message.sentAt),
+    askClaude(env, db, answerPrompt(step, draft, message.text ?? '', message.sentAt)),
   )
   if (interpreted === 'unavailable') {
     return repeat(context, pending, state, botMessages.llmUnavailable)
