@@ -1,6 +1,6 @@
 /** Every UI string lives here (pt-BR). */
 export const ptBR = {
-  appName: 'studio_am',
+  appName: 'Studio AM',
   nav: {
     label: 'Principal',
     home: 'Início',

@@ -23,6 +23,9 @@ exports/
 *.sqlite
 *.db
 
+# diff saved for the reviewer subagent
+.claude/tmp/
+
 # OS / editor
 .DS_Store
 .vscode/*

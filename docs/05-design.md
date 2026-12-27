@@ -2,7 +2,7 @@
 
 ## Brand in this repository
 
-- App name: **studio_am**.
+- App name on screen: **Studio AM**. The project and the repository stay `studio_am`.
 - The real business logo and name are **not** in this repository (public portfolio). The repo ships a **placeholder** mark: `docs/assets/placeholder-logo.svg`.
 - The real logo lives in a **git-ignored `brand/` folder** on the developer's machine. At build time, PWA icons come from the placeholder, or from `brand/` when `USE_BRAND=1` (production only). `brand/` must hold exactly one `.svg` or `.png` with "logo" in its name; otherwise that build fails.
 - The palette below was derived from the real brand colors. Colors alone are not a brand asset, so they are safe to publish.

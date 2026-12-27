@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Writes and runs tests for a finished studio_am task, working from the docs instead of the implementation. Use only when a task adds or changes behavior in one of these: a money calculation or cash-book write, an order status transition, webhook/calendar security, bot message parsing. Not for schemas, migrations, validation, CRUD routes, refactors, config, UI or docs.
+description: "Writes and runs tests for a finished studio_am task, working from the docs instead of the implementation. Use only when a task adds or changes behavior in one of these: a money calculation or cash-book write, an order status transition, webhook/calendar security, bot message parsing. Not for schemas, migrations, validation, CRUD routes, refactors, config, UI or docs."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
