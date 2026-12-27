@@ -230,4 +230,7 @@ bot → 💸 Gastos de dezembro até hoje (27/12)
 
 - `apps/api/test/fixtures/messages/`: **fictional** messages written in her style, plus the expected output. **Never real messages** (public repo).
 - `apps/api/test/fixtures/receipts/`: **made-up or fully anonymized** receipt images.
-- Run on every prompt or model change. Target: around 30 examples before production.
+- Run it with `pnpm bot:parser` on every prompt or model change. It calls the real API (about US$ 0.015 each time), so neither `pnpm test` nor the CI runs it.
+- A message counts as right only when every field the bot uses is right. Target: 90%.
+- After tuning the prompt with some examples, add new ones: only those tell whether it really improved.
+- Last result (2026-12-27, Claude Haiku 5.5): 43 of 44 right (98%), twice in a row. The one mistake makes no difference: the bot asks the same question either way.

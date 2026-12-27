@@ -153,8 +153,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Period question when missing
 - [x] Pending-action flow: summary + Confirm/Edit/Cancel
 - [x] Cost guards from `08-setup-and-costs.md`: `max_tokens`, low effort, daily call cap, usage log
-- [ ] Fictional message fixtures + parser regression test (run by hand, never in CI)
-- [ ] **AC:** ≥ 90% accuracy on 30 sample messages; nothing saved without confirmation
+- [x] Fictional message fixtures + parser regression test (run by hand, never in CI)
+- [x] **AC:** ≥ 90% accuracy on 30 sample messages; nothing saved without confirmation
 
 ### 2.3 Daily summary
 - [ ] Cron (08:00 São Paulo): today + next 48 hours
