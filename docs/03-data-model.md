@@ -57,7 +57,7 @@
 | delivered_at | text, nullable | |
 | completed_at | text, nullable | delivered + fully paid |
 | cancelled_at | text, nullable | |
-| source | text | `whatsapp` \| `app` |
+| source | text | `bot` \| `app` |
 | raw_message | text, nullable | original message (audit and parser tests); **never exported to fixtures** |
 
 ### `order_payments`
@@ -68,7 +68,7 @@
 | amount_cents | integer | always positive |
 | paid_on | text | `YYYY-MM-DD` |
 | kind | text | `deposit` \| `partial` \| `final` |
-| source | text | `whatsapp` \| `app` |
+| source | text | `bot` \| `app` |
 
 A payment can be corrected freely **while the order is not completed**, because it has not touched the cash book yet. After completion, use **Correct a completed order** below.
 
@@ -86,7 +86,7 @@ A payment can be corrected freely **while the order is not completed**, because 
 | kind | text | `regular` \| `sale` \| `reversal` |
 | reverses_id | FK → ledger_entries, unique, nullable | when `kind = reversal`; an entry can be reversed only once |
 | is_personal | integer (bool) | personal expense: recorded, excluded from business profit |
-| source | text | `whatsapp` \| `app` \| `system` |
+| source | text | `bot` \| `app` \| `system` |
 
 **Categories**
 - Business expense: `ingredients`, `packaging`, `gas_energy`, `delivery`, `equipment`, `other`
@@ -105,7 +105,7 @@ Entries are **never deleted or edited**: database triggers block `UPDATE`, `DELE
 | purchased_on | text | `YYYY-MM-DD` |
 | total_cents | integer | total printed on the receipt |
 | attachment_key | text | photo key in R2 |
-| source | text | `whatsapp` \| `app` |
+| source | text | `bot` \| `app` |
 
 ### `receipt_items`
 | Column | Type | Notes |
@@ -131,12 +131,12 @@ Keeping items (not just totals) enables later insights, such as how much she spe
 | id | text PK | |
 | intent | text | `create_order`, `complete_order`, `register_payment`, `cancel_order`, `create_expense`, `scan_receipt`… |
 | payload | text (JSON) | LLM output validated by Zod |
-| wa_message_id | text, unique | idempotency |
+| message_id | text, unique | idempotency |
 | status | text | `pending` \| `confirmed` \| `discarded` \| `expired` |
 | expires_at | text | 24 h |
 
 ### `processed_messages`
-Meta `message.id`s already processed (dedupes webhook retries).
+Ids of the bot messages already handled, so one delivered twice counts once.
 
 ## Order lifecycle
 

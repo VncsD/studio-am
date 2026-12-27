@@ -5,7 +5,6 @@
 | # | Date | Decision | Why |
 |---|---|---|---|
 | 001 | 2026-12-26 | **Web app (PWA), mobile first**, instead of a native iOS app | avoids the US$ 99/year Apple Developer fee and the need for a Mac; installs from Safari's home-screen option |
-| 002 | 2026-12-26 | **Bot on a separate number** from her WhatsApp Business account | customers keep talking to her; the bot is only her assistant |
 | 003 | 2026-12-26 | **Cloudflare Workers + Hono** on the back end (not Next.js) | learn edge/serverless; zero cost; Hono is portable |
 | 004 | 2026-12-26 | **D1 + Drizzle** for the database; **R2** for files | built into Workers; Drizzle allows a later move to Postgres |
 | 005 | 2026-12-26 | **React + Vite + TanStack Router/Query** on the front end | close to the developer's day-job stack, with type-safe routes |
@@ -24,7 +23,6 @@
 | 018 | 2026-12-26 | **Delivery by period** (morning/afternoon/evening), no exact time; `.ics` blocks 08–12 / 13–18 / 18–21 | she always agrees on periods |
 | 019 | 2026-12-26 | **Palette derived from her brand colors** (teal, lavender, peach) with darker text shades for AA; Montserrat + Inter; shadcn/ui | see `05-design.md` |
 | 020 | 2026-12-26 | **Name: studio_am**; **public** GitHub repository (portfolio) | showcase; see "Public repository" below |
-| 021 | 2026-12-26 | ~~"Cobrar" button only opens the chat (`wa.me/<phone>`), no prefilled message~~ Replaced by 051 | she prefers to write in her own words |
 | 022 | 2026-12-26 | **Personal vs. business spending, item by item**: receipt photo → LLM lists items and suggests personal ones → she confirms → separate entries per group; personal spending excluded from profit | she buys for home and business on the same receipt |
 | 023 | 2026-12-26 | **No real logo or business name in the repo**; placeholder mark committed, real brand in git-ignored `brand/`, applied only at deploy | public repo |
 | 024 | 2026-12-26 | **Everything in the repository in English** (README, docs, code, commits) | portfolio aimed at international roles |
@@ -35,7 +33,7 @@
 | 029 | 2026-12-26 | **A deposit kept after a cancellation** can be logged by hand as `other` income | complements 017 without a special flow |
 | 030 | 2026-12-26 | **Light theme only; no price menu** | not needed |
 | 031 | 2026-12-26 | **Completed orders are corrected only in the app.** Saving automatically books a reversal + a new sale on the original date; reversals subtract in every metric | she just edits and saves; the cash book stays append-only and monthly totals stay right; the bot stays simple |
-| 032 | 2026-12-26 | **Development in parts: base → PWA → WhatsApp + bot → financial** | the PWA does not depend on Meta and proves the rules before the LLM |
+| 032 | 2026-12-26 | **Development in parts: base → PWA → bot → financial** | the PWA does not depend on a messaging service and proves the rules before the LLM |
 | 033 | 2026-12-26 | **One main session plus `tester` and `reviewer` subagents**, one task at a time, no agent teams | independent checks at a low token cost; the developer follows every step |
 | 034 | 2026-12-26 | **Cost guards:** API workspace limit of US$ 5/month, daily LLM call cap, Haiku only | costs must stay predictable |
 | 035 | 2026-12-26 | **`peach-text` darkened** from `#B8583A` to `#94401F` | the old shade had 4.2 contrast on `peach-soft`, below AA |
@@ -48,13 +46,12 @@
 | 042 | 2026-12-26 | **Customer names are unique**, ignoring case and extra spaces, enforced by the database | the bot finds customers by name, so "Carla" must mean one person and never be registered twice by accident |
 | 043 | 2026-12-26 | **Fewer, sharper tests:** `tester` only for money, status, security and parsing behavior, around 10 cases per task; one example per way of failing | the suite passed 300 tests before the first business rule, mostly the same rule with different values |
 | 044 | 2026-12-26 | **Order writes fail if the order changed since it was read**: the status update checks `updated_at` and yields `NULL` on a mismatch, which rolls back the whole `db.batch()` | D1 has no interactive transactions; without it, a double tap on "Finalizar" could book the same sale twice |
-| 045 | 2026-12-26 | **No WhatsApp buttons:** each bot question lists its options, and she answers with the text or the emoji of one of them; the code matches it, not the LLM | closer to how she already chats; an unclear answer never saves anything |
+| 045 | 2026-12-26 | **Answers by text or emoji:** each bot question lists its options, and she answers with the text or the emoji of one of them; the code matches it, not the LLM | closer to how she already chats; an unclear answer never saves anything |
 | 046 | 2026-12-26 | **The bot handles one question at a time:** she finishes or cancels the current one before starting another | "confirmar" can only mean one thing |
 | 047 | 2026-12-26 | **A completed order can be edited** (customer, description, date, period) without touching the cash book | having to reopen it just to fix a typo would move the sale to another month |
 | 048 | 2026-12-26 | **Home is the financial summary** (blank until part 3); "Agenda" becomes "Pedidos" and takes over today's deliveries, so there is no separate "Hoje" screen | the summary is what the app should open on; one list of orders is enough |
-| 049 | 2026-12-26 | **The bot starts on Meta's free test number**, also for daily use; a number of its own only if a real limit shows up | only two people talk to it, and the test number allows up to 5 recipients; if it stops working, the orders are safe in the database |
 | 050 | 2026-12-26 | **A delivered order with nothing paid can also be cancelled** (extends 017). Cancelled orders are hidden, never deleted | marked as delivered by mistake, it would be stuck in "A cobrar"; many orders are called off before any payment |
-| 051 | 2026-12-26 | **No "Cobrar" button:** the app and the bot list who owes, with name and phone, and she contacts them herself (replaces 021). `query_receivables` moves to part 2 | simplest for now; a read-only answer needs no confirmation |
+| 051 | 2026-12-26 | **No "Cobrar" button:** the app and the bot list who owes, with name and phone, and she contacts them herself. `query_receivables` moves to part 2 | simplest for now; a read-only answer needs no confirmation |
 | 052 | 2026-12-26 | **The client chooses the id of a new order or payment**, and the API does not save the same id twice | on a bad connection the answer can be lost after saving; trying again would count the money twice |
 | 053 | 2026-12-26 | **No service worker for now**, only a static manifest (instead of vite-plugin-pwa) | installing on the iPhone does not need one, the app is useless without the API, and a cached page could hide the Cloudflare Access login; to be added with web push (part 4) |
 | 054 | 2026-12-26 | **Deploy before the calendar** | the iPhone needs a public address to subscribe to, and she can start using the app sooner |
@@ -65,12 +62,19 @@
 | 059 | 2026-12-26 | **The calendar shows only customer, order and period**, and alerts only for open orders | the iPhone cannot sign in, so a leaked link must reveal as little as possible; a delivered order needs no reminder |
 | 060 | 2026-12-26 | **Ajustes is a menu option** (extends 048), not a link on Início | Início is for the financial summary only |
 | 061 | 2026-12-26 | **A customer is edited on its own screen**, and the change applies to all of their orders. A phone can be replaced but not removed | an order never overwrites a saved phone (056), so fixing a wrong one needs its own place |
-| 062 | 2026-12-26 | **The bot allowlist takes phones or WhatsApp user ids**, and ignores a missing 9 in Brazilian mobiles | Meta no longer always sends the phone, and sends some Brazilian numbers without the extra digit; the bot would silently ignore her |
+| 063 | 2026-12-26 | **Vinícius designs, Claude delivers:** Vinícius owns the product and the architecture, and Claude builds, tests, reviews, merges and deploys the approved tasks, stopping only in the cases listed in `06-backlog.md`. Merging without Vinícius starts when the quality gates are in place | approving each PR did not help Vinícius understand how the parts connect; decisions belong in the design, and automatic checks protect the delivery |
+| 064 | 2026-12-26 | **The bot is on Telegram** | free, needs no company registration, and has chat, notifications and photos ready. Trade-offs: one more app for her, customer messages are pasted instead of forwarded, and conversations are not end-to-end encrypted |
 
 ## Open questions
 
-### Technical
-- [ ] Does Meta's **test number** accept our own templates (needed for the 08:00 summary)? Check in part 2.
+### Telegram bot (to be answered by the design)
+- [ ] **Path of a message:** which services does it go through, from her phone to the database and back?
+- [ ] **Who is allowed:** how does the bot know it is really her, and that the message really came from Telegram?
+- [ ] **Failures:** what happens when the AI, the database or Telegram is down? What does she see?
+- [ ] **Daily summary:** at what time, and which days does it cover? What does it say on a day without orders?
+- [ ] **Notifications:** anything besides the summary?
+- [ ] **Answers:** text and emoji only (045), or also Telegram's buttons?
+- [ ] **Expenses and receipt photos:** in the first release, or later? How long is a photo kept?
 
 ## Public repository
 
@@ -79,6 +83,6 @@ The repository is public; **her data and brand are not**:
 - **Never commit real data:** customer names and phone numbers, messages, receipt photos. Fixtures and seeds use **fictional** data. Real messages can inspire fixtures, but get rewritten and anonymized first.
 - **No real brand:** her logo and business name stay out of the repo (`brand/` is git-ignored). Docs refer to her as "the user" or "the pastry chef".
 - **Secrets:** only in `wrangler secret` and `.dev.vars` (git-ignored). Enable GitHub secret scanning.
-- **Config:** `wrangler.toml` is committed (D1/R2 IDs are not secrets: they are useless without an API token), but phone numbers (bot number, allowlist) and tokens come from secrets.
+- **Config:** `wrangler.toml` is committed (D1/R2 IDs are not secrets: they are useless without an API token), but phone numbers, the bot allowlist and tokens come from secrets.
 - **License:** MIT for the code.
 - **Showcase:** README with screenshots/GIF from **demo mode** (fictional data), an architecture diagram, and this decision log.

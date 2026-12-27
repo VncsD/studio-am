@@ -11,21 +11,21 @@ The user is a pastry chef who serves every customer over WhatsApp (Business acco
 ## User
 
 - **A single person**: the pastry chef, on an **iPhone**.
-- She lives in WhatsApp, so logging something must be as easy as sending a message.
+- She lives in chat apps, so logging something must be as easy as sending a message.
 - Non-technical: the interface must be simple, in **Brazilian Portuguese**, with little typing.
 
 ## Core features
 
 ### 1. Order scheduling and reminders
 
-- Log orders **via WhatsApp** (free text or a forwarded customer message), parsed by an LLM and **confirmed** by her.
+- Log orders **by chatting with the bot on Telegram** (free text or a pasted customer message), parsed by an LLM and **confirmed** by her.
 - Create and edit orders **directly in the app (PWA)**.
 - An order is **descriptive** ("Bolo + 100 docinhos") with a **date + period** (morning/afternoon/evening). She never agrees on exact times.
 - Agenda by day and week, with each order's status: **open → to collect → completed** (or cancelled).
-- **Collections:** a list of delivered orders not yet fully paid, showing **the amount already registered** (or that there is none). The app never calculates what is owed or says when to charge. Each order has a button that **opens the WhatsApp chat with that customer** (no prefilled text; she writes in her own words).
+- **Collections:** a list of delivered orders not yet fully paid, showing **the amount already registered** (or that there is none). The app never calculates what is owed or says when to charge. She contacts each customer herself, in her own words.
 - **Cancel an order** (rare), with confirmation. The deposit is disregarded and never touches the cash book.
 - Reminders:
-  - **Daily WhatsApp summary at 08:00**: today's orders and the ones due in the next 48 hours;
+  - **Daily bot summary at 08:00**: today's orders and the ones due in the next 48 hours;
   - **`.ics` feed** subscribed in the iPhone Calendar, with an alert **48 hours before** each order;
   - **Web push** from the PWA (optional, later).
 
@@ -34,20 +34,20 @@ The user is a pastry chef who serves every customer over WhatsApp (Business acco
 - Log **expenses**: groceries/ingredients, packaging, gas/energy, delivery, equipment, other.
 - **A sale enters the cash book only when the order is completed** (delivered and fully paid), as one automatic entry with the total. Deposits are tracked on the order, not in the cash book.
 - Log **other income** manually when needed.
-- Log via WhatsApp (text or a **photo of the grocery receipt**) or in the app.
+- Log via the bot (text or a **photo of the grocery receipt**) or in the app.
 - **Keep personal and business spending apart**, item by item within the same receipt. Personal expenses are recorded but excluded from profit.
 - **Dashboard** in the app: completed sales vs. expenses, monthly profit, spending by category, **to collect**, **deposits on hand** (received for orders not yet completed), orders per month and average ticket.
-- Later: **financial summary via WhatsApp** (weekly/monthly).
+- Later: **financial summary via the bot** (weekly/monthly).
 
 ### Customers (lightweight)
 
-- Just **name + phone** (phone is optional but recommended: it is the dedupe key and shows up in "A cobrar").
+- Just **name + phone** (a new customer needs a phone; it shows up in "A cobrar").
 - Created automatically when an order is logged ("pra Carla" → find or create Carla).
 - Editable in the app. CSV import comes later.
 
 ## Main flows
 
-### Log an order via WhatsApp
+### Log an order via the bot
 1. She sends: *"Carla, bolo + 100 docinhos, sábado à tarde, 90 reais"*. The amount is what has **already been paid**. If she doesn't mention one, the bot asks whether anything has been paid.
 2. The bot replies with a summary (already paid: R$ 90) and the options **confirm / edit / cancel**, which she answers by text or emoji.
 3. On confirm: the order is created (**open**), the customer is created if new, and the payment, if any, is recorded **on the order**.
