@@ -1,7 +1,7 @@
 // The LLM says which day she meant; the code computes the date (docs/04-bot.md, "LLM parsing").
 import type { SpokenDate } from '@studio-am/shared'
 import { expect, it } from 'vitest'
-import { matchesDate, resolveDate } from './due-date'
+import { matchesDate, resolveDate, resolveRange } from './due-date'
 
 const weekday = (weekday: 'saturday' | 'monday', extraWeeks = 0): SpokenDate => ({
   kind: 'weekday',
@@ -35,4 +35,19 @@ it('takes the next month that has the day', () => {
 it('matches a past weekday to an order already due', () => {
   expect(matchesDate('2027-01-30', weekday('saturday'), '2027-01-31')).toBe(true)
   expect(matchesDate('2027-01-29', weekday('saturday'), '2027-01-31')).toBe(false)
+})
+
+it.each([
+  // Wednesday
+  ['this_week', '2027-01-27', '2027-01-27', '2027-01-31'],
+  ['next_week', '2027-01-27', '2027-02-01', '2027-02-07'],
+  ['weekend', '2027-01-27', '2027-01-30', '2027-01-31'],
+  ['next_month', '2027-01-27', '2027-02-01', '2027-02-28'],
+  ['this_month', '2027-12-30', '2027-12-30', '2027-12-31'],
+  // Sunday
+  ['this_week', '2027-01-31', '2027-01-31', '2027-02-07'],
+  ['next_week', '2027-01-31', '2027-02-01', '2027-02-07'],
+  ['weekend', '2027-01-31', '2027-01-31', '2027-01-31'],
+] as const)('reads %s, said on %s, as %s to %s', (range, today, from, to) => {
+  expect(resolveRange(range, today)).toEqual({ from, to })
 })

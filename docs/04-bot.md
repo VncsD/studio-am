@@ -49,10 +49,10 @@ If Telegram itself is down, neither can reach her.
 | **`register_payment`** | "Carla pagou os 90 que faltavam" |
 | **`cancel_order`** | "cancela o bolo da Carla de sábado" |
 | **`query_receivables`** | "quem tá me devendo?" |
+| **`query_agenda`** | "quais pedidos tenho em aberto?", "o que tenho essa semana?", "tem pedido pra sábado?" |
 | `scan_receipt` | photo of a grocery receipt |
 | `create_expense` | "gastei 85 no mercado, leite condensado e morango" |
 | `query_expenses` | "quanto gastei esse mês?" |
-| `query_agenda` | "o que tenho essa semana?" |
 | `query_finance` | "quanto vendi em dezembro?" |
 | `help` | "ajuda" / anything not understood |
 
@@ -178,6 +178,16 @@ bot → ❌ Cancelar pedido?
 ```
 Read only, so it needs no confirmation. She contacts each customer herself, in her own words: neither the bot nor the app does it for her (ADR 051). The app shows the same list.
 
+### Open orders
+"quais pedidos tenho em aberto?" →
+```
+📋 Pedidos em aberto (3)
+• ⚠️ atrasado · sáb, 26/12 · tarde · Carla · Bolo + 100 docinhos · pago R$ 90,00
+• seg, 28/12 · manhã · João · Bolo de cenoura · nenhum valor pago
+• sáb, 02/01 · noite · Marina · 50 brigadeiros · pago R$ 40,00
+```
+Read only. By date, so the late ones (still open after their day) come first. If she says a day or a period (this or next week, the weekend, this or next month), only the orders of those days; if she says a name, only that customer's. The code computes the days: "essa semana" goes from today to Sunday, and on a Sunday it is the week about to start.
+
 ### Receipt photo (personal vs. business)
 ```
 her → [receipt photo]
@@ -233,4 +243,4 @@ bot → 💸 Gastos de dezembro até hoje (27/12)
 - Run it with `pnpm bot:parser` on every prompt or model change. It calls the real API (about US$ 0.015 each time), so neither `pnpm test` nor the CI runs it.
 - A message counts as right only when every field the bot uses is right. Target: 90%.
 - After tuning the prompt with some examples, add new ones: only those tell whether it really improved.
-- Last result (2026-12-27, Claude Haiku 5.5): 43 of 44 right (98%), twice in a row. The one mistake makes no difference: the bot asks the same question either way.
+- Last result (2026-12-27, Claude Haiku 5.5): 50 of 51 right (98%), twice in a row. The one mistake makes no difference: the bot asks the same question either way.

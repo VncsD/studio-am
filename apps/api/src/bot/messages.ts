@@ -47,6 +47,19 @@ interface SummaryOrder extends Omit<ExistingOrder, 'customerName'> {
   customer: { name: string }
 }
 
+const summaryLine = ({ customer, description, receivedCents }: SummaryOrder, when: string) =>
+  [
+    `• ${when}`,
+    shorten(customer.name, 30),
+    shorten(description, 60),
+    receivedCents ? `pago ${formatCents(receivedCents)}` : 'nenhum valor pago',
+  ].join(' · ')
+
+interface AgendaFilter {
+  days?: { from: string; to: string }
+  customerName?: string | null
+}
+
 const orderLine = ({ description, customerName, dueDate }: ExistingOrder, today: string) =>
   `• ${description} · ${customerName} · ${formatDay(dueDate, today)}`
 
@@ -78,6 +91,7 @@ export const botMessages = {
     '• “Carla pagou os 90 que faltavam”',
     '• “Cancela o bolo da Carla de sábado”',
     '• “Quem tá me devendo?”',
+    '• “Quais pedidos tenho em aberto?” ou “o que tenho essa semana?”',
     '',
     'Para corrigir um pedido ou qualquer outra coisa, use o app.',
   ].join('\n'),
@@ -95,27 +109,44 @@ export const botMessages = {
   cancelled: 'Tudo bem, cancelei. Nada foi salvo.',
   periods,
   dailySummary: (orders: SummaryOrder[], today: string) => {
-    const line = (order: SummaryOrder) =>
-      [
-        order.dueDate === today
-          ? periods[order.duePeriod]
-          : `${weekdayOf(order.dueDate)}, ${periods[order.duePeriod]}`,
-        shorten(order.customer.name, 40),
-        shorten(order.description, 60),
-        order.receivedCents ? `pago ${formatCents(order.receivedCents)}` : 'nenhum valor pago',
-      ].join(' · ')
     const shown = orders.slice(0, MAX_LISTED)
     const section = (title: string, isToday: boolean) => {
       const inSection = (order: SummaryOrder) => (order.dueDate === today) === isToday
       const count = orders.filter(inSection).length
       if (count === 0) return []
-      return [`${title} (${count})`, ...shown.filter(inSection).map((order) => `• ${line(order)}`)]
+      return [
+        `${title} (${count})`,
+        ...shown.filter(inSection).map((order) => {
+          const when = periods[order.duePeriod]
+          return summaryLine(order, isToday ? when : `${weekdayOf(order.dueDate)}, ${when}`)
+        }),
+      ]
     }
     const forToday = section('☀️ Bom dia! Pedidos de hoje', true)
     const others = orders.length - shown.length
     return [
       ...(forToday.length > 0 ? forToday : ['☀️ Bom dia! Nenhum pedido para hoje.']),
       ...section('Próximas 48h', false),
+      ...(others > 0 ? [`… e mais ${others} no app.`] : []),
+    ].join('\n')
+  },
+  agenda: (orders: SummaryOrder[], today: string, { days, customerName }: AgendaFilter) => {
+    const about = [
+      customerName ? ` de ${shorten(customerName, 40)}` : '',
+      !days
+        ? ''
+        : days.from === days.to
+          ? ` para ${formatDay(days.from, today)}`
+          : ` de ${formatDay(days.from, today)} a ${formatDay(days.to, today)}`,
+    ].join('')
+    if (orders.length === 0) return `Nenhum pedido em aberto${about}.`
+    const others = orders.length - MAX_LISTED
+    return [
+      `📋 Pedidos em aberto${about} (${orders.length})`,
+      ...orders.slice(0, MAX_LISTED).map((order) => {
+        const when = `${formatDay(order.dueDate, today)} · ${periods[order.duePeriod]}`
+        return summaryLine(order, order.dueDate < today ? `⚠️ atrasado · ${when}` : when)
+      }),
       ...(others > 0 ? [`… e mais ${others} no app.`] : []),
     ].join('\n')
   },

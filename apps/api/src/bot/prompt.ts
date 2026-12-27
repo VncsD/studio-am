@@ -17,6 +17,7 @@ intent
 - register_payment: money received for an order that already exists, without saying that it was delivered now ("Carla pagou os 90 que faltavam").
 - cancel_order: an order that already exists will not happen ("cancela o bolo da Carla de sábado").
 - query_receivables: who still owes her ("quem tá me devendo?").
+- query_agenda: which orders she still has to deliver, all of them or in some period ("quais pedidos tenho em aberto?", "o que tenho essa semana?", "tem pedido pra sábado?").
 - several_orders: more than one order in the same message, for different customers or days.
 - other: anything else. That includes correcting an order, expenses, other questions and greetings.
 
@@ -30,6 +31,7 @@ Fields: use null for anything the message does not say. Never guess or complete.
   - "sábado", "sábado que vem", "próximo sábado": weekday, with extraWeeks 0. "sábado da outra semana", "sem ser esse sábado, o outro": extraWeeks 1.
   - "dia 27", "27/12", "5 de janeiro": calendar, with null for a month or year that was not said.
 - duePeriod: morning ("manhã", "cedo", or a time before 12h), afternoon ("tarde", or 12h to 17h59), evening ("noite", or 18h or later).
+- range: only for query_agenda about more than one day: this_week, next_week, weekend, this_month or next_month. For a single day, use dueDate instead. With no period, or one that is none of these, leave both null.
 - payment: money already received for this order. For complete_order and register_payment, money received now.
   - An amount on its own ("90 reais") is what was already paid: paid.
   - Copy the amount as written, digits only, with the comma or period it had, without "R$" or "reais": "90", "90,50", "1.250". Write out an amount in words: "noventa" becomes "90". Never add, subtract or take a percentage: when that would be needed, use paid with a null amount.
