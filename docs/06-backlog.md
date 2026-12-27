@@ -166,10 +166,11 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] Domain: manual entries (expenses and other income), reversals, `is_personal` (tested)
 - [ ] Screen: Caixa (Ateliê/Pessoal filter)
 - [ ] Bot intent: `create_expense` (text)
+- [ ] Bot intent: `query_expenses`: the current month so far, business and personal apart; only when she asks
 - [ ] **AC:** business profit equals completed sales + other income − business expenses; personal spending shows separately; deposits on open orders never appear in the cash book
 
 ### 3.2 Receipts
-- [ ] `receipts` and `receipt_items` tables; R2 for photos
+- [ ] `receipts` and `receipt_items` tables; R2 for photos, deleted after 30 days (R2 lifecycle rule)
 - [ ] **Receipt photo:** vision extraction (store, date, total, items) + personal-item suggestions
 - [ ] Bot flow: numbered list → she marks personal items ("os sugeridos", "nenhum", "todos" or numbers) → business × personal summary → confirm
 - [ ] Group items by (personal, category) into entries; reconcile against the receipt total
@@ -189,7 +190,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ## Part 4: Extras
 
 - [ ] Bot queries (`query_agenda`, `query_finance`)
-- [ ] Financial summary via the bot (weekly/monthly)
+- [ ] Expense summary of several months via the bot
 - [ ] Web push in the PWA
 - [ ] CSV export
 - [ ] Customer CSV import
