@@ -28,15 +28,52 @@ interface OrderSummary {
   paidCents?: number
 }
 
+interface ExistingOrder {
+  description: string
+  customerName: string
+  dueDate: string
+  receivedCents: number
+}
+
+interface MoneyReceived {
+  order: ExistingOrder
+  amountCents: number
+  today: string
+}
+
+const orderLine = ({ description, customerName, dueDate }: ExistingOrder, today: string) =>
+  `• ${description} · ${customerName} · ${formatDay(dueDate, today)}`
+
+const registered = ({ receivedCents }: ExistingOrder) =>
+  receivedCents ? `Já registrado: ${formatCents(receivedCents)}` : 'Nenhum valor registrado'
+
+const moneySummary = (title: string, { order, amountCents, today }: MoneyReceived) =>
+  [
+    title,
+    orderLine(order, today),
+    `• ${registered(order)}`,
+    `• Recebido agora: ${formatCents(amountCents)}`,
+    `• Soma: ${formatCents(order.receivedCents + amountCents)}`,
+  ].join('\n')
+
+const shorten = (text: string, length: number) =>
+  text.length > length ? `${text.slice(0, length - 1)}…` : text
+
+/** Telegram refuses more than 4096 characters. */
+const MAX_LISTED = 25
+
 /** Every text the bot sends lives here (pt-BR). */
 export const botMessages = {
   textOnly: 'Por enquanto só entendo mensagens de texto.',
   help: [
-    'Por enquanto eu só anoto pedidos novos. Me mande tudo em uma mensagem, por exemplo:',
-    '“Carla, bolo + 100 docinhos, sábado à tarde, 90 reais”',
-    '(90 reais é o que já foi pago.)',
+    'Eu cuido dos pedidos. Você pode me mandar, por exemplo:',
+    '• “Carla, bolo + 100 docinhos, sábado à tarde, 90 reais” (90 já pagos)',
+    '• “Entregue pedido da Carla, 90 reais” (90 recebidos agora)',
+    '• “Carla pagou os 90 que faltavam”',
+    '• “Cancela o bolo da Carla de sábado”',
+    '• “Quem tá me devendo?”',
     '',
-    'Para o resto, use o app.',
+    'Para corrigir um pedido ou qualquer outra coisa, use o app.',
   ].join('\n'),
   oneOrderAtATime: 'Parece que tem mais de um pedido aí. Me mande um de cada vez, por favor.',
   llmUnavailable:
@@ -91,5 +128,70 @@ export const botMessages = {
     invalidAmount: 'Não entendi o valor. Mande só o número, por exemplo: 90 ou 90,50.',
     invalidDate: 'Não entendi o dia. Mande, por exemplo: sábado, amanhã ou 27/12.',
     invalidEdit: 'Não entendi o que mudar. Mande, por exemplo: é para domingo de manhã.',
+  },
+  orderAction: {
+    askCustomerName: 'De quem é o pedido?',
+    whichOrder: 'Encontrei mais de um pedido. Qual deles?',
+    orderChoice: ({ description, customerName, dueDate }: ExistingOrder, today: string) =>
+      `${formatDay(dueDate, today)} · ${customerName} · ${shorten(description, 40)}`,
+    notFound: (customerName?: string) =>
+      `Não encontrei nenhum pedido em aberto ou a cobrar${customerName ? ` de ${customerName}` : ''}. Se ele já foi finalizado, dá para corrigir pelo app.`,
+    notActive: 'Esse pedido já foi finalizado ou cancelado. Nada mudou. Para corrigir, use o app.',
+    cannotCancel: (customerName: string) =>
+      `O pedido de ${customerName} já foi entregue e tem valor pago, então não dá para cancelar.`,
+    askReceived: (order: ExistingOrder, today: string) =>
+      [
+        '📦 Pedido entregue',
+        orderLine(order, today),
+        `• ${registered(order)}`,
+        order.receivedCents ? 'Recebeu mais algum valor?' : 'Recebeu algum valor?',
+      ].join('\n'),
+    receivedMore: 'sim',
+    alreadyPaid: 'já estava pago',
+    paysLater: 'vai pagar depois',
+    askAmount: (order: ExistingOrder, today: string) =>
+      [orderLine(order, today), `• ${registered(order)}`, 'Qual foi o valor recebido?'].join('\n'),
+    deliverySummary: (received: MoneyReceived) => moneySummary('📦 Pedido entregue', received),
+    paymentSummary: (received: MoneyReceived) => moneySummary('💰 Pagamento', received),
+    isSettled: 'Ficou tudo pago?',
+    settled: 'sim, finalizar',
+    owes: 'ainda falta',
+    confirm: 'confirmar',
+    edit: 'editar',
+    cancelSummary: (order: ExistingOrder, today: string) =>
+      [
+        '❌ Cancelar pedido?',
+        orderLine(order, today),
+        ...(order.receivedCents
+          ? [
+              `• O sinal de ${formatCents(order.receivedCents)} será desconsiderado (não entra no caixa)`,
+            ]
+          : []),
+      ].join('\n'),
+    confirmCancel: 'sim, cancelar',
+    keep: 'não',
+    giveUp: 'desistir',
+    kept: 'Tudo bem, o pedido continua como estava.',
+    cancelWhat: 'Para não ter dúvida, escolha uma das opções.',
+    changedMeanwhile: 'O pedido mudou no app, e nada foi salvo ainda. Agora ele está assim:',
+    saved: {
+      complete: '✅ Pedido finalizado! A venda entrou no caixa.',
+      owe: '⏳ Anotado. O pedido está em A cobrar.',
+      pay: '✅ Pagamento registrado!',
+      cancel: 'Pedido cancelado.',
+    },
+    receivables: (orders: (ExistingOrder & { customerPhone: string | null })[]) => {
+      if (orders.length === 0) return 'Ninguém está te devendo. 🎉'
+      const lines = orders.slice(0, MAX_LISTED).map((order) => {
+        const phone = order.customerPhone ? formatPhone(order.customerPhone) : 'sem telefone'
+        const received = order.receivedCents
+          ? `já registrado: ${formatCents(order.receivedCents)}`
+          : 'nenhum valor registrado'
+        return `• ${shorten(order.customerName, 40)} · ${phone} · ${shorten(order.description, 60)} · ${received}`
+      })
+      const others = orders.length - lines.length
+      if (others > 0) lines.push(`… e mais ${others} no app.`)
+      return [`💸 A cobrar (${orders.length})`, ...lines].join('\n')
+    },
   },
 } as const

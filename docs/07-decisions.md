@@ -73,6 +73,7 @@
 | 071 | 2026-12-27 | **The bot says when it is in trouble:** once when a message starts to fail, and again if it gives up on it | otherwise an order could be lost without her knowing. It cannot warn her while Telegram itself is down |
 | 072 | 2026-12-27 | **Vinícius and the pastry chef use the same production bot**, each with their own pending question. The 08:00 summary goes only to her | one bot to look after; an answer from one never confirms an order of the other |
 | 073 | 2026-12-27 | **The LLM does not get the list of customers** when an order is created: the code looks up the name, ignoring accents. Two saved names that differ only in accents are still two people (042), so the bot asks which one | less personal data leaves the app, fewer tokens, and the same name always finds the same people |
+| 074 | 2026-12-27 | **The LLM does not get the open orders either** (extends 073): it says which name, day and description the message mentions, and the code finds the order, asking when several match | same reasons, and the LLM cannot pick the wrong order by itself |
 
 ## Open questions
 

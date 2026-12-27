@@ -1,7 +1,7 @@
 // The LLM says which day she meant; the code computes the date (docs/04-bot.md, "LLM parsing").
 import type { SpokenDate } from '@studio-am/shared'
 import { expect, it } from 'vitest'
-import { resolveDate } from './due-date'
+import { matchesDate, resolveDate } from './due-date'
 
 const weekday = (weekday: 'saturday' | 'monday', extraWeeks = 0): SpokenDate => ({
   kind: 'weekday',
@@ -29,4 +29,10 @@ it.each([
 // January 31: the 30th of this month is gone and February has none.
 it('takes the next month that has the day', () => {
   expect(resolveDate(calendar(30), '2027-01-31')).toBe('2027-03-30')
+})
+
+// Finding an order, the day may be gone: "o de sábado", said on a Sunday, was yesterday.
+it('matches a past weekday to an order already due', () => {
+  expect(matchesDate('2027-01-30', weekday('saturday'), '2027-01-31')).toBe(true)
+  expect(matchesDate('2027-01-29', weekday('saturday'), '2027-01-31')).toBe(false)
 })

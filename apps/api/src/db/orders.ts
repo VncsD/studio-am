@@ -1,5 +1,5 @@
 import type { CreateOrder, ListOrders, OrderCustomer, SOURCES } from '@studio-am/shared'
-import { and, asc, eq, gte, isNull, lte, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lte, ne, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { ulid } from 'ulid'
 import { type OrderChange, OrderError } from '../domain/orders'
@@ -105,6 +105,28 @@ export function listOrders(db: Db, { from, to, status }: ListOrders) {
   )
 }
 
+/** Orders still to be closed: open, or delivered and not fully paid. */
+export const listActiveOrders = (db: Db) =>
+  db
+    .select({
+      id: orders.id,
+      description: orders.description,
+      dueDate: orders.dueDate,
+      status: orders.status,
+      updatedAt: orders.updatedAt,
+      customerName: customers.name,
+      customerPhone: customers.phone,
+      receivedCents: sql<number>`coalesce(sum(${orderPayments.amountCents}), 0)`,
+    })
+    .from(orders)
+    .innerJoin(customers, eq(customers.id, orders.customerId))
+    .leftJoin(orderPayments, eq(orderPayments.orderId, orders.id))
+    .where(inArray(orders.status, ['open', 'delivered']))
+    .groupBy(orders.id)
+    .orderBy(asc(orders.dueDate), asc(orders.id))
+
+export type ActiveOrder = Awaited<ReturnType<typeof listActiveOrders>>[number]
+
 /** Every order that was not cancelled, past ones included: the calendar is also a history. */
 export const listCalendarOrders = (db: Db) =>
   db
@@ -157,12 +179,14 @@ export type OrderWithPayments = NonNullable<Awaited<ReturnType<typeof findOrder>
 /**
  * Reads an order, asks a domain rule what changes, and saves it all in one atomic batch:
  * `changeOrder(db, id, 'app', (order) => complete(order, new Date()))`.
+ * `alsoSave` goes in the same batch.
  */
 export async function changeOrder(
   db: Db,
   id: string,
   source: Source,
   decide: (order: OrderWithPayments) => OrderChange,
+  alsoSave: Write[] = [],
 ): Promise<void> {
   const order = await findOrder(db, id)
   if (!order) throw new OrderError('order_not_found')
@@ -209,7 +233,7 @@ export async function changeOrder(
   }
   if (sale) writes.push(db.insert(ledgerEntries).values({ ...saleEntry, ...sale, kind: 'sale' }))
 
-  await saveAll(db, writes, {
+  await saveAll(db, [...writes, ...alsoSave], {
     ...CUSTOMER_ERRORS,
     'NOT NULL constraint failed: orders.status': 'conflict',
   })

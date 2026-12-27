@@ -142,9 +142,9 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 2.2 Orders
 - [x] `lib/llm.ts`: Claude Haiku call with structured output
 - [x] `create_order` (typed or pasted): date + **period**; amount = already paid; asks about payment when missing
-- [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
-- [ ] `register_payment` and `cancel_order`
-- [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
+- [x] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
+- [x] `register_payment` and `cancel_order`
+- [x] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
 - [x] Buttons for the options (`callback_query`, also in the `allowed_updates` of the webhook), with the same secret and allowlist checks
 - [x] Tell her when a message starts to fail, and when the bot gives up on it
 - [x] Match her answer (button, text or emoji) to the options of the question, without the LLM
@@ -161,6 +161,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** the 08:00 summary lists the right orders
 
 ### 2.4 Release
+- [ ] Link to the order when she asks to correct a completed one (needs the address of the app)
 - [ ] Bot and its secrets in `prod`
 - [ ] **AC:** she logs and closes orders by message for one week
 
