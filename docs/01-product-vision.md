@@ -37,7 +37,7 @@ The user is a pastry chef who serves every customer over WhatsApp (Business acco
 - Log via the bot (text or a **photo of the grocery receipt**) or in the app.
 - **Keep personal and business spending apart**, item by item within the same receipt. Personal expenses are recorded but excluded from profit.
 - **Dashboard** in the app: completed sales vs. expenses, monthly profit, spending by category, **to collect**, **deposits on hand** (received for orders not yet completed), orders per month and average ticket.
-- Later: **financial summary via the bot** (weekly/monthly).
+- **Expense summary via the bot, only when she asks**: the current month so far, with business and personal apart. Later: several months together.
 
 ### Customers (lightweight)
 
@@ -65,7 +65,7 @@ She buys groceries for home and for the business on the same receipt.
 2. The LLM extracts store, date, total and **the item list**, and suggests which items look personal.
 3. The bot shows a numbered list; she replies with the **personal** items ("3, 5 e 7", "nenhum", "todos").
 4. The bot shows the split: *Ateliê R$ 98,40 · Pessoal R$ 43,90*. She confirms.
-5. On confirm: the receipt is stored (photo in R2 + items) and separate expense entries are booked. Personal spending is recorded but **does not affect business profit**.
+5. On confirm: the receipt is stored (items for good, photo in R2 for 30 days) and separate expense entries are booked. Personal spending is recorded but **does not affect business profit**.
 
 ### Cancel an order (rare)
 1. She cancels in the app or via the bot (*"cancela o bolo da Carla de sábado"*).

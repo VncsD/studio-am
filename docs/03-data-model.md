@@ -104,7 +104,7 @@ Entries are **never deleted or edited**: database triggers block `UPDATE`, `DELE
 | store | text, nullable | |
 | purchased_on | text | `YYYY-MM-DD` |
 | total_cents | integer | total printed on the receipt |
-| attachment_key | text | photo key in R2 |
+| attachment_key | text | photo key in R2; the photo is deleted after 30 days, the receipt and its items stay |
 | source | text | `bot` \| `app` |
 
 ### `receipt_items`

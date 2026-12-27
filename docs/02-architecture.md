@@ -57,7 +57,7 @@ The front end (`apps/web`) is served as static assets by the same Worker, behind
 |---|---|
 | Database | Cloudflare D1 (SQLite) |
 | ORM | Drizzle ORM + drizzle-kit (versioned migrations) |
-| Files | Cloudflare R2 (receipt photos, weekly backups) |
+| Files | Cloudflare R2 (receipt photos, deleted after 30 days; weekly backups) |
 
 ## Repository layout
 

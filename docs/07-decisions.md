@@ -64,6 +64,9 @@
 | 061 | 2026-12-26 | **A customer is edited on its own screen**, and the change applies to all of their orders. A phone can be replaced but not removed | an order never overwrites a saved phone (056), so fixing a wrong one needs its own place |
 | 063 | 2026-12-26 | **Vinícius designs, Claude delivers:** Vinícius owns the product and the architecture, and Claude builds, tests, reviews, merges and deploys the approved tasks, stopping only in the cases listed in `06-backlog.md`. Merging without Vinícius starts when the quality gates are in place | approving each PR did not help Vinícius understand how the parts connect; decisions belong in the design, and automatic checks protect the delivery |
 | 064 | 2026-12-26 | **The bot is on Telegram** | free, needs no company registration, and has chat, notifications and photos ready. Trade-offs: one more app for her, customer messages are pasted instead of forwarded, and conversations are not end-to-end encrypted |
+| 065 | 2026-12-27 | **The bot sends the expense summary only when she asks**, with the current month so far. The only message it starts by itself is the 08:00 summary (025) | the morning message stays short and about orders; several months together can come later |
+| 066 | 2026-12-27 | **The first bot release handles orders only**; expenses and receipt photos come in part 3 | she can use the bot sooner |
+| 067 | 2026-12-27 | **Receipt photos are kept for 30 days at most**; the receipt and its items stay in the database | the photo only serves to check the items |
 
 ## Open questions
 
@@ -71,10 +74,7 @@
 - [ ] **Path of a message:** which services does it go through, from her phone to the database and back?
 - [ ] **Who is allowed:** how does the bot know it is really her, and that the message really came from Telegram?
 - [ ] **Failures:** what happens when the AI, the database or Telegram is down? What does she see?
-- [ ] **Daily summary:** at what time, and which days does it cover? What does it say on a day without orders?
-- [ ] **Notifications:** anything besides the summary?
 - [ ] **Answers:** text and emoji only (045), or also Telegram's buttons?
-- [ ] **Expenses and receipt photos:** in the first release, or later? How long is a photo kept?
 
 ## Public repository
 

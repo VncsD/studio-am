@@ -37,6 +37,7 @@ bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
 | **`query_receivables`** | "quem tá me devendo?" |
 | `scan_receipt` | photo of a grocery receipt |
 | `create_expense` | "gastei 85 no mercado, leite condensado e morango" |
+| `query_expenses` | "quanto gastei esse mês?" |
 | `query_agenda` | "o que tenho essa semana?" |
 | `query_finance` | "quanto vendi em dezembro?" |
 | `help` | "ajuda" / anything not understood |
@@ -187,6 +188,16 @@ bot → Resumo
 - Blurry or cropped photo → the bot asks for another one.
 - Long receipts: the list is split across messages if it exceeds Telegram's limit.
 - Model: start with Claude Haiku (vision). If accuracy on real receipts is poor, switch only this intent to a larger model.
+
+### Expense summary (only when she asks)
+```
+her → "quanto gastei esse mês?"
+bot → 💸 Gastos de dezembro até hoje (27/12)
+      • Ateliê: R$ 98,40 (insumos R$ 82,50 · embalagem R$ 15,90)
+      • Pessoal: R$ 43,90
+```
+- The bot never sends it by itself (ADR 065). Read only, so it needs no confirmation.
+- Covers the 1st of the current month up to today. Expenses only: no sales and no profit. Several months together may come later.
 
 ## LLM parsing
 
