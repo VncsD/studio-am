@@ -111,6 +111,8 @@ const pendingRow = (o: object = {}) =>
     id: uid(),
     intent: 'create_order',
     payload: { description: 'Bolo fictício' },
+    chatId: 900000001,
+    questionId: 'question-1',
     messageId: `telegram:fake-${uid()}`,
     expiresAt: '2026-12-11T12:00:00.000Z',
     ...o,

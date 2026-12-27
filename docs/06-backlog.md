@@ -140,19 +140,19 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] **AC:** a message to the bot gets an answer, and one from anybody else gets none
 
 ### 2.2 Orders
-- [ ] `lib/llm.ts`: Claude Haiku call with structured output
-- [ ] `create_order` (typed or pasted): date + **period**; amount = already paid; asks about payment when missing
+- [x] `lib/llm.ts`: Claude Haiku call with structured output
+- [x] `create_order` (typed or pasted): date + **period**; amount = already paid; asks about payment when missing
 - [ ] `complete_order`: with and without amount; always asks about payment and only completes when she confirms it is fully paid; disambiguation across several orders
 - [ ] `register_payment` and `cancel_order`
 - [ ] `query_receivables` ("quem tá me devendo?"): name, phone and amount registered; read only
-- [ ] Buttons for the options (`callback_query`, also in the `allowed_updates` of the webhook), with the same secret and allowlist checks
-- [ ] Tell her when a message starts to fail, and when the bot gives up on it
-- [ ] Match her answer (button, text or emoji) to the options of the question, without the LLM
-- [ ] An answer only counts for a question asked before it was sent: compare the time of the message, in case they arrive out of order
-- [ ] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
-- [ ] Period question when missing
-- [ ] Pending-action flow: summary + Confirm/Edit/Cancel
-- [ ] Cost guards from `08-setup-and-costs.md`: `max_tokens`, low effort, daily call cap, usage log
+- [x] Buttons for the options (`callback_query`, also in the `allowed_updates` of the webhook), with the same secret and allowlist checks
+- [x] Tell her when a message starts to fail, and when the bot gives up on it
+- [x] Match her answer (button, text or emoji) to the options of the question, without the LLM
+- [x] An answer only counts for a question asked before it was sent: compare the time of the message, in case they arrive out of order
+- [x] One pending question at a time: a new request waits until the current one is confirmed, cancelled or expired
+- [x] Period question when missing
+- [x] Pending-action flow: summary + Confirm/Edit/Cancel
+- [x] Cost guards from `08-setup-and-costs.md`: `max_tokens`, low effort, daily call cap, usage log
 - [ ] Fictional message fixtures + parser regression test (run by hand, never in CI)
 - [ ] **AC:** ≥ 90% accuracy on 30 sample messages; nothing saved without confirmation
 

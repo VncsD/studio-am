@@ -40,8 +40,16 @@ async function resolveCustomer(
   }
 }
 
-/** Saves an order and, when needed, its customer and deposit. Returns the order id. */
-export async function createOrder(db: Db, input: CreateOrder, source: Source): Promise<string> {
+/**
+ * Saves an order and, when needed, its customer and deposit. Returns the order id.
+ * `alsoSave` goes in the same batch: either all of it is saved or nothing is.
+ */
+export async function createOrder(
+  db: Db,
+  input: CreateOrder,
+  source: Source,
+  { rawMessage, alsoSave = [] }: { rawMessage?: string; alsoSave?: Write[] } = {},
+): Promise<string> {
   const { id = ulid(), customer, deposit, ...fields } = input
   // The same request sent again after a lost answer: the order is already there.
   if (input.id) {
@@ -50,14 +58,14 @@ export async function createOrder(db: Db, input: CreateOrder, source: Source): P
   }
   const { customerId, writes } = await resolveCustomer(db, customer)
 
-  writes.push(db.insert(orders).values({ ...fields, id, customerId, source }))
+  writes.push(db.insert(orders).values({ ...fields, id, customerId, source, rawMessage }))
   if (deposit) {
     writes.push(
       db.insert(orderPayments).values({ ...deposit, orderId: id, kind: 'deposit', source }),
     )
   }
 
-  await saveAll(db, writes, CUSTOMER_ERRORS)
+  await saveAll(db, [...writes, ...alsoSave], CUSTOMER_ERRORS)
   return id
 }
 

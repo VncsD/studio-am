@@ -90,3 +90,25 @@ it('fails when the queue fails, so that Telegram sends it again', async () => {
 
   expect(response.status).toBeGreaterThanOrEqual(500)
 })
+
+// A tap on a button goes through the same checks as a message.
+it.each([
+  ['enqueues', 'her', HER_ID, 1],
+  ['drops', 'a stranger', STRANGER_ID, 0],
+])('%s a button tap from %s, with a 200', async (_, __, userId, calls) => {
+  const { bindings, send } = setup()
+  const tap = {
+    update_id: 1003,
+    callback_query: {
+      id: 'fictional-tap',
+      from: { id: userId, is_bot: false, first_name: 'Pessoa Fictícia' },
+      message: { message_id: 8, chat: { id: userId, type: 'private' } },
+      data: 'fictional-data',
+    },
+  }
+
+  const response = await post(tap, SECRET, bindings)
+
+  expect(response.status).toBe(200)
+  expect(send).toHaveBeenCalledTimes(calls)
+})

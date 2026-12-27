@@ -4,3 +4,5 @@ TELEGRAM_BOT_TOKEN=
 TELEGRAM_WEBHOOK_SECRET=
 # Telegram user ids (numbers), separated by commas.
 TELEGRAM_ALLOWED_USER_IDS=
+# From the Claude Console. It pays for the calls, so never export it in the shell.
+ANTHROPIC_API_KEY=

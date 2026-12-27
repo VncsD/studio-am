@@ -19,6 +19,7 @@
     "db:reset": "rm -rf .wrangler/state/v3/d1 && pnpm db:migrate && wrangler d1 execute DB --local --file seeds/dev.sql"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@hono/zod-validator": "^0.9.2",
     "@studio-am/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",

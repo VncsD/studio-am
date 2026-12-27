@@ -71,6 +71,8 @@
 | 069 | 2026-12-27 | **Telegram delivers to a webhook, and a queue does the work.** A secret header proves the request is from Telegram, and an allowlist of user ids that it is her. One bot per environment | the webhook has to answer fast and the LLM is slow; a bot has only one webhook address, so tests cannot share hers |
 | 070 | 2026-12-27 | **Answers by Telegram button, text or emoji** (extends 045): each option of a question is a button, and typing it still works | one tap, and the button tells exactly which question it answers |
 | 071 | 2026-12-27 | **The bot says when it is in trouble:** once when a message starts to fail, and again if it gives up on it | otherwise an order could be lost without her knowing. It cannot warn her while Telegram itself is down |
+| 072 | 2026-12-27 | **Vinícius and the pastry chef use the same production bot**, each with their own pending question. The 08:00 summary goes only to her | one bot to look after; an answer from one never confirms an order of the other |
+| 073 | 2026-12-27 | **The LLM does not get the list of customers** when an order is created: the code looks up the name, ignoring accents. Two saved names that differ only in accents are still two people (042), so the bot asks which one | less personal data leaves the app, fewer tokens, and the same name always finds the same people |
 
 ## Open questions
 

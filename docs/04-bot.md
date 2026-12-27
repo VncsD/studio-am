@@ -25,6 +25,9 @@ her → "João, bolo de cenoura, segunda de manhã"
 bot → Antes, preciso terminar o pedido da Carla. Depois me mande esse de novo.
       (repeats the summary and its options)
 ```
+- **Typing "cancelar" always works**, even when it is not among the options.
+- **One question at a time per person** (ADR 072): whoever else uses the bot has their own.
+- When the question asks for free text (a name, a phone, the day, what to change), whatever she writes is taken as the answer, and the summary shows it before anything is saved. The day and what to change are read by the LLM, so another order sent at that moment does reach it. An answer about the day only sets the day and the period; if it is about another order, the bot asks her to finish this one first.
 - A question left unanswered expires after 24 hours, so it never blocks the bot for good.
 
 ## When something fails
@@ -213,9 +216,10 @@ bot → 💸 Gastos de dezembro até hoje (27/12)
 ## LLM parsing
 
 - **Claude Haiku** with **structured output**, using the Zod schemas from `packages/shared`.
-- The prompt gets: current date in `America/Sao_Paulo`, known customers, **open and to-collect orders** (to match "pedido da Carla"), valid categories and periods.
+- The prompt gets the current date in `America/Sao_Paulo` and the valid periods. The code, not the LLM, looks up the customer (ADR 073). To close, pay or cancel, it will also get the **open and to-collect orders** (to match "pedido da Carla").
 - Output **always** goes through `schema.safeParse()` before becoming a pending action.
-- The LLM returns "next Saturday" in structured form; **the code computes the actual date**.
+- The LLM returns "next Saturday" in structured form; **the code computes the actual date**, counting from the day she sent the message. The next one always counts: "sábado" said on a Saturday is a week later. A date ("dia 27") said on that very day is today.
+- The LLM copies the amount as written; **the code turns it into cents**. If it is not clear, the bot asks.
 - Prompts and pt-BR message texts live in `apps/api/src/bot/`.
 
 ## Parser regression suite
