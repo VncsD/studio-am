@@ -4,6 +4,7 @@ import { HTTPException } from 'hono/http-exception'
 import { requireAccess } from './access'
 import { createDb } from './db/client'
 import { listOrders } from './db/orders'
+import { salesSummary } from './db/sales'
 import { OrderError, type OrderErrorCode } from './domain/orders'
 import { calendarFeed, calendarRoutes } from './routes/calendar'
 import { customerRoutes } from './routes/customers'
@@ -37,6 +38,7 @@ export const app = new Hono<{ Bindings: Env }>()
   .get('/api/receivables', async (c) =>
     c.json(await listOrders(createDb(c.env.DB), { status: 'delivered' }), 200),
   )
+  .get('/api/sales', async (c) => c.json(await salesSummary(createDb(c.env.DB)), 200))
 
 app.onError((error, c) => {
   if (error instanceof OrderError) return c.json({ error: error.code }, ERROR_STATUS[error.code])

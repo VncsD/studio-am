@@ -203,5 +203,8 @@ All cash-book sums use signed amounts (reversals subtract).
 - **To collect:** `delivered` orders with customer, phone and `received` (or "nothing registered"). No balance and no due date.
 - **Deposits on hand:** Σ `received` of `open` and `delivered` orders (money received for sales not yet completed). Shown separately on the dashboard.
 - **Monthly sales:** Σ income with `category = sale` and `occurred_on` in the month (by completion date).
+- **Number of sales:** completed orders, counted from the same entries: a sale counts 1 and its reversal −1. A corrected order is still one sale, in its original month; a reopened one is none.
+- **Average ticket:** monthly sales ÷ number of sales. With no sales there is no average.
+- **Customers:** everyone registered, with or without orders.
 - **Monthly profit (business):** Σ income − Σ expenses in the month, excluding `is_personal`.
 - **Monthly personal spending:** Σ expenses with `is_personal`, shown separately and for information only.

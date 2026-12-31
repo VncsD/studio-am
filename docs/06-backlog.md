@@ -169,6 +169,13 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ## Part 3: Financial
 
+### 3.0 Sales dashboard and backup (first, ADR 077)
+- [x] `GET /api/sales`: sales of each month (number and amount) and the total of customers
+- [ ] Screen: Início, with the totals of the year, the monthly charts and a year selector
+- [ ] Daily backup of D1 to R2, and a tested way to restore it
+- [ ] **AC:** a sale of 180 corrected to 170 counts as 1 sale of R$ 170 in the original month; a reopened order counts as none; an empty database restored from a backup equals the original
+- [ ] Later: compare the years in one chart
+
 ### 3.1 Cash book
 - [ ] Domain: manual entries (expenses and other income), reversals, `is_personal` (tested)
 - [ ] Screen: Caixa (Ateliê/Pessoal filter)
