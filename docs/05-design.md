@@ -46,9 +46,9 @@ The brand colors are light. As text or button fills on a light background they *
 | Finalizado (`completed`) | teal (`primary-soft` + `primary`) | main color = "done" |
 | Cancelado (`cancelled`) | gray | faded |
 
-### Charts (d3)
+### Charts (Recharts)
 
-Categorical scale: `#2E7472` (teal), `#857BAB` (lavender), `#E0876A` (mid peach), `#6B6875` (gray). Income in teal, expenses in peach, personal spending in gray.
+Categorical scale: `#2E7472` (teal), `#857BAB` (lavender), `#E0876A` (mid peach), `#6B6875` (gray). Income in teal, number of sales in lavender, expenses in peach, personal spending in gray.
 
 ## Typography
 
@@ -74,7 +74,7 @@ Screen headers are a solid `primary` band with a **scalloped lower edge**, like 
 
 The menu has five options: **Início**, **Pedidos**, **A cobrar**, **Novo** and **Ajustes**.
 
-1. **Início (Home)**, `/`: the financial summary (d3 charts). Blank until part 3.
+1. **Início (Home)**, `/`: the totals of the year (sales in R$, number of sales) and of customers, a year selector, and one card with two charts: number of sales (line) above revenue (bars), with the same months. Tapping a month highlights it in both and shows its exact numbers and average ticket. Expenses come later in part 3.
 2. **Pedidos (Orders)**, `/orders`: the order list by day, starting today, with the days of the week on top.
 3. **A cobrar (To collect)**, `/receivables` (an order opened from it is `/receivables/<id>`): customer, order, phone, amount already registered (or none), link to the order. She contacts the customer herself.
 4. **Pedido (Order)**, opened from a list: details, payments, deliver, complete, cancel; correct or reopen a completed order.

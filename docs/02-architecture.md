@@ -38,7 +38,7 @@ The front end (`apps/web`) is served as static assets by the same Worker, behind
 | Styling | Tailwind CSS + shadcn/ui | tokens in `05-design.md` |
 | Forms | React Hook Form + Zod | schemas from `packages/shared` |
 | Dates | date-fns + pt-BR locale | |
-| Charts | d3 | financial dashboard |
+| Charts | Recharts | sales dashboard; loaded only on Início (ADR 078) |
 | PWA | static manifest + icons | no service worker for now (ADR 053) |
 
 ### Back end: `apps/api`

@@ -171,7 +171,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 
 ### 3.0 Sales dashboard and backup (first, ADR 077)
 - [x] `GET /api/sales`: sales of each month (number and amount) and the total of customers
-- [ ] Screen: Início, with the totals of the year, the monthly charts and a year selector
+- [x] Screen: Início, with the totals of the year, the monthly charts and a year selector
 - [ ] Daily backup of D1 to R2, and a tested way to restore it
 - [ ] **AC:** a sale of 180 corrected to 170 counts as 1 sale of R$ 170 in the original month; a reopened order counts as none; an empty database restored from a backup equals the original
 - [ ] Later: compare the years in one chart
@@ -191,7 +191,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [ ] Receipt fixtures: **made-up or fully anonymized** images only
 - [ ] Screen: receipt details with items
 
-### 3.3 Dashboard (d3)
+### 3.3 Dashboard (Recharts)
 - [ ] Prototype of the Caixa screen and the Início summary
 - [ ] Aggregation endpoints (by month, by category, to collect, deposits on hand)
 - [ ] Charts: completed sales vs. expenses by month, spending by category, profit, to collect, deposits on hand
