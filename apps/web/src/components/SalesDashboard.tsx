@@ -1,4 +1,5 @@
 import { formatCents } from '@studio-am/shared'
+import { CatchBoundary } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 import { useSales } from '../hooks/useSales'
 import { useToday } from '../hooks/useToday'
@@ -48,11 +49,14 @@ export function SalesDashboard({ year: chosenYear }: { year: number | undefined 
       {months.length === 0 ? (
         <p className="py-6 text-center">{text.empty(year)}</p>
       ) : (
-        // The same height as the charts, so nothing jumps when they arrive.
-        <Suspense fallback={<div className="min-h-120" />}>
-          {/* A new key starts over: the selected month belongs to one year. */}
-          <SalesCharts key={year} months={months} />
-        </Suspense>
+        // If the charts fail to download, the totals stay on the screen.
+        <CatchBoundary getResetKey={() => year} errorComponent={LoadError}>
+          {/* The same height as the charts, so nothing jumps when they arrive. */}
+          <Suspense fallback={<div className="min-h-120" />}>
+            {/* A new key starts over: the selected month belongs to one year. */}
+            <SalesCharts key={year} months={months} />
+          </Suspense>
+        </CatchBoundary>
       )}
     </Screen>
   )
