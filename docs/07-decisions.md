@@ -77,6 +77,7 @@
 | 075 | 2026-12-27 | **`TELEGRAM_OWNER_USER_ID` tells the bot who gets the 08:00 summary.** The cron puts it in the queue instead of sending it | two people use the same bot (072), and the summary is only hers; the queue tries again, while a cron only comes back the next day |
 | 076 | 2026-12-27 | **The bot lists the open orders** (`query_agenda`, brought forward from part 4), late ones included | she had to open the app to see them, and the 08:00 summary does not show the late ones |
 | 077 | 2026-12-31 | **The sales dashboard comes first in part 3**, before expenses and receipts. Months and years are calculated from the cash book, not stored | the sales are already there; a stored total could disagree with the cash book after a correction |
+| 078 | 2026-12-31 | **Recharts instead of d3** for the charts. Number of sales and revenue are two charts in one card, not one chart with two scales | the charts are ordinary bars and lines, and Recharts is made of React components; two charts never cross and each keeps a simple scale |
 
 ## Open questions
 

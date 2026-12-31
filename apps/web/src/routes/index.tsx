@@ -1,13 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Screen } from '../components/Screen'
-import { ptBR } from '../i18n/pt-BR'
+import { SalesDashboard } from '../components/SalesDashboard'
 
-export const Route = createFileRoute('/')({ component: HomePage })
+export const Route = createFileRoute('/')({
+  // The selected year lives in the URL (?year=2026). Anything that is not a year counts as none.
+  validateSearch: (search: Record<string, unknown>): { year?: number } => {
+    const year = Number(search.year)
+    return { year: Number.isInteger(year) && year > 0 ? year : undefined }
+  },
+  component: HomePage,
+})
 
 function HomePage() {
-  return (
-    <Screen title={ptBR.home.title}>
-      <p className="text-muted-foreground">{ptBR.home.empty}</p>
-    </Screen>
-  )
+  const { year } = Route.useSearch()
+  return <SalesDashboard year={year} />
 }

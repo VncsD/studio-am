@@ -23,6 +23,12 @@ export const shortDay = (day: string): string =>
 export const longDay = (day: string): string =>
   format(parseISO(day), "EEEE, d 'de' MMMM", { locale })
 
+/** "Dezembro", from a month such as 2026-12. */
+export function monthName(month: string): string {
+  const name = format(parseISO(`${month}-01`), 'LLLL', { locale })
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
 /** "Hoje", "Amanhã" or "Segunda-feira, 28 de dezembro" */
 export function dayTitle(day: string, today: string): string {
   if (day === today) return ptBR.dates.today

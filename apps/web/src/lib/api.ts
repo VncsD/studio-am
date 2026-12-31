@@ -15,6 +15,8 @@ export type OrderDetails = InferResponseType<(typeof api.orders)[':id']['$get'],
 
 export type Customer = InferResponseType<typeof api.customers.$get, 200>[number]
 
+export type SalesSummary = InferResponseType<typeof api.sales.$get, 200>
+
 /** A refusal from the API. `code` is e.g. `invalid_status`; the UI turns it into pt-BR. */
 export class ApiError extends Error {
   override name = 'ApiError'

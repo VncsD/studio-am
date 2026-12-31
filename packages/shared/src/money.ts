@@ -8,6 +8,15 @@ export function formatCents(cents: number): string {
   return brl.format(cents / 100)
 }
 
+const wholeReais = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  maximumFractionDigits: 0,
+})
+
+/** "R$ 1.440": rounded, for charts, where the cents do not fit. The exact amount must be nearby. */
+export const formatReais = (cents: number): string => wholeReais.format(cents / 100)
+
 /**
  * Reads an amount typed in pt-BR ("90", "90,50", "1.234,56", "R$ 90") as integer cents. Anything
  * unclear is undefined: "90.50" could be 90,50 or a slip in 9.050, and the app never guesses money.

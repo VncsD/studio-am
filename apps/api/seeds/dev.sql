@@ -88,6 +88,21 @@ SELECT id, '01JG0000000000000000000' || order_id, amount_cents,
   strftime('%Y-%m-%dT%H:%M:%fZ', 'now', paid || ' days')
 FROM seed;
 
+-- Older sales, about a year of them, so that the charts have something to show. One payment each.
+WITH RECURSIVE seed(n) AS (VALUES (1) UNION ALL SELECT n + 1 FROM seed WHERE n < 45)
+INSERT INTO orders (id, customer_id, description, due_date, due_period, status, delivered_at,
+  completed_at, source, created_at, updated_at)
+SELECT printf('01JG0000000000000000000H%02d', n), printf('01JG0000000000000000000C%02d', 1 + n % 8),
+  'Encomenda antiga', date('now', '-3 hours', day), 'morning', 'completed',
+  strftime('%Y-%m-%dT%H:%M:%fZ', 'now', day), strftime('%Y-%m-%dT%H:%M:%fZ', 'now', day), 'app',
+  strftime('%Y-%m-%dT%H:%M:%fZ', 'now', day), strftime('%Y-%m-%dT%H:%M:%fZ', 'now', day)
+FROM (SELECT n, printf('-%d days', 85 + n * 8 + n * n % 13) AS day FROM seed);
+
+INSERT INTO order_payments (id, order_id, amount_cents, paid_on, kind, source, created_at, updated_at)
+SELECT replace(id, 'H', 'Q'), id, 6000 + 500 * (substr(id, -2) * 17 % 41), due_date, 'final', 'app',
+  completed_at, completed_at
+FROM orders WHERE description = 'Encomenda antiga';
+
 -- D12 was completed with R$ 180 and later corrected to R$ 170: the first sale and its reversal.
 INSERT INTO ledger_entries (id, type, kind, amount_cents, occurred_on, category, description,
   order_id, source, created_at)

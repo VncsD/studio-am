@@ -29,7 +29,7 @@ This file is loaded automatically by Claude Code. It summarizes the project and 
 ## Stack (summary)
 
 - **Monorepo:** pnpm workspaces (`apps/web`, `apps/api`, `packages/shared`)
-- **Front (`apps/web`):** React 19 + Vite + TypeScript, TanStack Router, TanStack Query, Tailwind CSS + shadcn/ui, React Hook Form + Zod, date-fns (pt-BR locale), d3, vite-plugin-pwa
+- **Front (`apps/web`):** React 19 + Vite + TypeScript, TanStack Router, TanStack Query, Tailwind CSS + shadcn/ui, React Hook Form + Zod, date-fns (pt-BR locale), Recharts, vite-plugin-pwa
 - **Back (`apps/api`):** Cloudflare Workers + Hono, Zod + @hono/zod-validator, Hono RPC (`hc`), Cloudflare Queues, Cron Triggers
 - **Data:** Cloudflare D1 (SQLite) + Drizzle ORM / drizzle-kit; Cloudflare R2 for receipt photos and backups
 - **AI:** Claude Haiku (Anthropic SDK) with structured output; vision for receipt photos
