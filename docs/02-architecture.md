@@ -57,7 +57,7 @@ The front end (`apps/web`) is served as static assets by the same Worker, behind
 |---|---|
 | Database | Cloudflare D1 (SQLite) |
 | ORM | Drizzle ORM + drizzle-kit (versioned migrations) |
-| Files | Cloudflare R2 (receipt photos, deleted after 30 days; weekly backups) |
+| Files | Cloudflare R2 (receipt photos, deleted after 30 days; daily backups) |
 
 ## Repository layout
 
@@ -187,5 +187,8 @@ Alert (`VALARM`): **48 hours before the start of the period**. iOS decides when 
 
 ## Backup and data export
 
-- **Weekly cron** (postponed, ADR 058): exports D1 to JSON/CSV in R2.
+- **Last 7 days:** D1 Time Travel, always on, goes back to any minute.
+- **Daily cron** (03:30 São Paulo, `src/backup.ts`, ADR 079): saves the whole database as one SQL file in a private R2 bucket, `daily/<day>.sql`, and deletes the ones over 90 days old, only after the new one is safe. The copy has customer names and phones; no route of the app reads it.
+- **It cannot run away:** only the cron starts it. A run makes at most 1 read, 1 write and 1 delete (free) in R2, skips a day that is already saved, never tries again by itself, and refuses a copy over 20 MB. Even at that size, 90 copies are 1.8 GB of the 10 GB that are free. Only after 30 days in a row without a backup can a few older copies stay behind.
+- **Restore:** by hand, into a new database ("Restore a backup" in `08-setup-and-costs.md`).
 - **Export screen** in the app: downloads orders and cash-book entries as CSV (opens in Excel/Numbers).

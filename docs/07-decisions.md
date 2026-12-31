@@ -78,6 +78,7 @@
 | 076 | 2026-12-27 | **The bot lists the open orders** (`query_agenda`, brought forward from part 4), late ones included | she had to open the app to see them, and the 08:00 summary does not show the late ones |
 | 077 | 2026-12-31 | **The sales dashboard comes first in part 3**, before expenses and receipts. Months and years are calculated from the cash book, not stored | the sales are already there; a stored total could disagree with the cash book after a correction |
 | 078 | 2026-12-31 | **Recharts instead of d3** for the charts. Number of sales and revenue are two charts in one card, not one chart with two scales | the charts are ordinary bars and lines, and Recharts is made of React components; two charts never cross and each keeps a simple scale |
+| 079 | 2026-12-31 | **Daily backup to R2, kept for 90 days** (replaces 058). The Worker writes a SQL file by itself, instead of using Cloudflare's export API | Time Travel only covers 7 days and is lost with the database. The export API needs a token that can reach the database from outside; the Worker already has access. SQL is restored with `wrangler`, without code of ours. Limit: the copies are in the same Cloudflare account |
 
 ## Open questions
 

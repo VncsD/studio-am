@@ -65,11 +65,37 @@ One bot for development and another for her, so tests never reach her chat. For 
    ```
    `getWebhookInfo`, in the same address, shows what is registered and the last delivery error.
 
+### Turn the backup on (step 3.0)
+
+In this order: the deploy fails while the bucket does not exist.
+
+1. In the Cloudflare dashboard, **Storage & databases → R2 → Overview**: finish the checkout. The free monthly amount is included; only what goes over it is charged.
+2. Create the private bucket:
+   ```sh
+   pnpm --filter @studio-am/api exec wrangler r2 bucket create studio-am-backups
+   ```
+3. `pnpm deploy:prod`.
+4. The next day, check that the copy is there (in the dashboard, inside the bucket).
+
+### Restore a backup
+
+For a mistake of the last 7 days, D1 Time Travel is simpler and more precise: `wrangler d1 time-travel --help`. It overwrites the database, so read about it first.
+
+Otherwise, always into a **new** database, so nothing is lost if the copy is not the right one. What was saved after the copy (03:30 of that day) is not in it, so nobody should use the app or the bot until the end. Tried with a local database; not yet with a remote one. From `apps/api`:
+
+1. `pnpm exec wrangler r2 object get studio-am-backups/daily/<day>.sql --remote --file ../../exports/backup.sql`. It has real customer data (`exports/` is git-ignored).
+2. `pnpm exec wrangler d1 create studio-am-restored`
+3. `pnpm exec wrangler d1 execute studio-am-restored --remote --file ../../exports/backup.sql`
+4. Check it: `pnpm exec wrangler d1 execute studio-am-restored --remote --command "SELECT count(*) FROM orders"`.
+5. Put its name and id in `[[env.prod.d1_databases]]` of `wrangler.toml`, and run `pnpm deploy:prod` from the root.
+6. Delete `exports/backup.sql`.
+
 ## Costs
 
 | Item | Cost | When |
 |---|---|---|
 | Cloudflare Workers, D1, Queues, R2, Access | free at this scale | n/a |
+| R2 in detail: 31 writes, 31 reads and about 13 MB a month | free: up to 1 million writes, 10 million reads and 10 GB | step 3.0 |
 | Domain `.com.br` (optional) | about R$ 40/year | step 1.3 |
 | Telegram bot | free | step 2.1 |
 | Claude Haiku 5.5 | US$ 0.10 / 1M input tokens, US$ 0.50 / 1M output tokens | step 2.2 |

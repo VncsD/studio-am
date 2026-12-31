@@ -121,7 +121,7 @@ Manual steps and costs: `08-setup-and-costs.md`.
 - [x] Cloudflare Access in front of the app; the API checks the login too
 - [x] `prod` environment (D1, secrets, real brand from `brand/`)
 - [x] `/calendar/*` reachable without the Access login
-- [ ] Weekly D1 backup to R2 (postponed, ADR 058)
+- [x] D1 backup to R2 (daily, in step 3.0)
 - [ ] Automatic deploy from `main`
 - [ ] **AC:** she uses it in production for one week
 
@@ -172,7 +172,8 @@ Manual steps and costs: `08-setup-and-costs.md`.
 ### 3.0 Sales dashboard and backup (first, ADR 077)
 - [x] `GET /api/sales`: sales of each month (number and amount) and the total of customers
 - [x] Screen: Início, with the totals of the year, the monthly charts and a year selector
-- [ ] Daily backup of D1 to R2, and a tested way to restore it
+- [x] Daily backup of D1 to R2, and a tested way to restore it
+- [ ] Turn the backup on in production (needs R2 enabled by hand), and try a restore with a remote database
 - [ ] **AC:** a sale of 180 corrected to 170 counts as 1 sale of R$ 170 in the original month; a reopened order counts as none; an empty database restored from a backup equals the original
 - [ ] Later: compare the years in one chart
 
